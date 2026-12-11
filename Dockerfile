@@ -7,10 +7,13 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY src/ .
 
-EXPOSE 7860
+EXPOSE 8501
 
 ENV PYTHONPATH=/app
 
+RUN useradd -m appuser
+USER appuser
+
 CMD ["python", "-m", "streamlit", "run", "chatbot/app.py", \
-     "--server.port=7860", \
+     "--server.port=8501", \
      "--server.address=0.0.0.0"]
