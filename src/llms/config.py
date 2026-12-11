@@ -29,6 +29,7 @@ class Settings:
     FAST_API: str
     SUPABASE_URL: str
     SUPABASE_KEY: str
+    SELF_URL: str
 
 
 
@@ -50,6 +51,7 @@ class Settings:
             FAST_API=fast_api,
             SUPABASE_URL=supabase_url,
             SUPABASE_KEY=supabase_key,
+            SELF_URL=os.getenv("SELF_URL", "http://localhost:8000"),
         )
 
 
