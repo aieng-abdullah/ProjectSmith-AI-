@@ -1,6 +1,10 @@
 myvenv/
+.venv/
 __pycache__/
 *.pyc
 .env
+.pytest_cache/
 data/
 .vscode/
+*.log
+scatc/
