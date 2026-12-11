@@ -23,7 +23,7 @@ def trim(messages: list) -> list:
             include_system=True,
             allow_partial=False,
         )
-    except Exception as e:
+    except Exception:
         logger.exception("trim failed, returning original")
         return messages
 

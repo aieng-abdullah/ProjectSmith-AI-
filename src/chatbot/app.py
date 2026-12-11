@@ -12,7 +12,6 @@ from memory.ltm_manager import summarize_and_save, load_memories
 from memory.ltm import init_ltm, delete_memories, list_memories
 from fpdf import FPDF
 import requests as req
-from llms.config import settings
 
 st.set_page_config(page_title="ProjectSmith AI", page_icon="🔨", layout="centered")
 

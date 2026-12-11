@@ -1,7 +1,7 @@
 """Supervisor graph — intent routing, parallel fan-out (cost/edge), doc assembly."""
 
 # agents/supervisor/supervisor.py
-from langgraph.graph import StateGraph, START, END
+from langgraph.graph import StateGraph, END
 from langgraph.types import Send
 from langchain_core.messages import AIMessage
 from agents.supervisor_state import SupervisorState
@@ -11,7 +11,6 @@ from agents.sub_agents.cost_agent import CostAgent
 from agents.sub_agents.edge_case_agent import EdgeCaseAgent
 from agents.sub_agents.doc_agent import DocAgent
 from agents.sub_agents.chat_agent import ChatAgent
-from agents.sub_agents.memory_agent import MemoryAgent
 from memory.stm import checkpointer
 
 

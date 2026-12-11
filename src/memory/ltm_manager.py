@@ -58,7 +58,7 @@ Summary:""")
         saved   = save_summary(user_id, persona, summary)
         logger.info(f"Summary saved for user: {user_id}")
         return saved
-    except Exception as e:
+    except Exception:
         logger.exception("summarize_and_save failed")
         return False
 
@@ -115,7 +115,7 @@ Facts:""")
         logger.info(f"Facts saved for user: {user_id}")
         return saved
 
-    except Exception as e:
+    except Exception:
         logger.exception("extract_and_save_facts failed")
         return False
 

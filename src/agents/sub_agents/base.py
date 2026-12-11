@@ -2,7 +2,6 @@
 
 # agents/sub_agents/base.py
 import logging
-from typing import Optional
 from agents.supervisor_state import SubAgentResult
 
 logger = logging.getLogger(__name__)

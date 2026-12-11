@@ -46,7 +46,7 @@ def get_thread(thread_id: str) -> dict | None:
                     "metadata":      row[2],
                 }
 
-    except Exception as e:
+    except Exception:
         logger.exception(f"get_thread failed: {thread_id}")
         return None
 
@@ -70,7 +70,7 @@ def get_messages(thread_id: str) -> list:
         logger.info(f"Found {len(messages)} messages for thread: {thread_id}")
         return messages
 
-    except Exception as e:
+    except Exception:
         logger.exception(f"get_messages failed: {thread_id}")
         return []
 
@@ -107,7 +107,7 @@ def list_threads(user_id: str) -> list[dict]:
                     for row in rows
                 ]
 
-    except Exception as e:
+    except Exception:
         logger.exception(f"list_threads failed: {user_id}")
         return []
 
@@ -128,7 +128,7 @@ def list_all_threads() -> list[str]:
                 rows = cur.fetchall()
                 return [row[0] for row in rows]
 
-    except Exception as e:
+    except Exception:
         logger.exception("list_all_threads failed")
         return []
 
@@ -152,7 +152,7 @@ def delete_thread(thread_id: str) -> bool:
                 logger.info(f"Deleted {deleted} rows for thread: {thread_id}")
                 return True
 
-    except Exception as e:
+    except Exception:
         logger.exception(f"delete_thread failed: {thread_id}")
         return False
 
@@ -174,6 +174,6 @@ def delete_all_threads(user_id: str) -> bool:
                 logger.info(f"Deleted {deleted} rows for user: {user_id}")
                 return True
 
-    except Exception as e:
+    except Exception:
         logger.exception(f"delete_all_threads failed: {user_id}")
         return False
