@@ -1,10 +1,12 @@
 """edge_case_node — streams risk analysis from plan and cost context."""
 
 import logging
+import time
+
 from langchain_core.messages import AIMessage
+
 from agents.state import AgentState
 from llms.model import LLMService
-import time
 
 logger = logging.getLogger(__name__)
 

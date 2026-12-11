@@ -3,21 +3,22 @@ FastAPI entry point — exposes chat, planning, streaming, and memory endpoints.
 Connects the LangGraph agent (graph), short-term config, and long-term memory (LTM).
 """
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import StreamingResponse
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
-from typing import List
-from agents.supervisor.supervisor import supervisor as graph
-from llms.config import settings
-from memory.ltm_manager import summarize_and_save, load_memories
-from memory.ltm import init_ltm, list_memories
-from langchain_core.messages import HumanMessage, AIMessage
-from contextlib import asynccontextmanager
 import asyncio
-import httpx
 import json
 import logging
+from contextlib import asynccontextmanager
+
+import httpx
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from langchain_core.messages import AIMessage, HumanMessage
+from pydantic import BaseModel
+
+from agents.supervisor.supervisor import supervisor as graph
+from llms.config import settings
+from memory.ltm import init_ltm, list_memories
+from memory.ltm_manager import load_memories, summarize_and_save
 
 logger = logging.getLogger(__name__)
 
@@ -91,7 +92,7 @@ class SaveRequest(BaseModel):
     """Persists a conversation session to long-term memory."""
 
     user_id: str
-    messages: List[MessageItem]
+    messages: list[MessageItem]
 
 
 # ─── Helpers ───────────────────────────────────────────────────────────────────

@@ -1,7 +1,8 @@
 """DuckDuckGo web-search helpers for pricing and competitor context."""
 
-from langchain_community.tools import DuckDuckGoSearchRun
 import logging
+
+from langchain_community.tools import DuckDuckGoSearchRun
 
 logger = logging.getLogger(__name__)
 

@@ -2,6 +2,7 @@
 
 # agents/sub_agents/base.py
 import logging
+
 from agents.supervisor_state import SubAgentResult
 
 logger = logging.getLogger(__name__)
@@ -24,7 +25,7 @@ class BaseSubAgent:
             logger.info(f"[{self.name}] done | success={result['success']}")
             return result
         except Exception as e:
-            logger.error(f"[{self.name}] failed | error={str(e)}")
+            logger.error(f"[{self.name}] failed | error={e!s}")
             return SubAgentResult(
                 agent_name=self.name,
                 output="",

@@ -1,10 +1,10 @@
 """DocAgent — runs doc_node to assemble the final PRD from pipeline results."""
 
 # agents/sub_agents/doc_agent.py
-from agents.sub_agents.base import BaseSubAgent
-from agents.supervisor_state import SubAgentResult
 from agents.node.doc_node import doc_node
 from agents.state import AgentState
+from agents.sub_agents.base import BaseSubAgent
+from agents.supervisor_state import SubAgentResult
 
 
 class DocAgent(BaseSubAgent):

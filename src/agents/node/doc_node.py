@@ -1,10 +1,12 @@
 """doc_node — streams the final PRD assembled from plan, cost, and edges."""
 
 import logging
+import time
+
 from langchain_core.messages import AIMessage
+
 from agents.state import AgentState
 from llms.model import LLMService
-import time
 
 logger = logging.getLogger(__name__)
 

@@ -1,10 +1,10 @@
 """EdgeCaseAgent — runs edge_case_node against plan and cost context."""
 
 # agents/sub_agents/edge_case_agent.py
-from agents.sub_agents.base import BaseSubAgent
-from agents.supervisor_state import SubAgentResult
 from agents.node.edge_case import edge_case_node
 from agents.state import AgentState
+from agents.sub_agents.base import BaseSubAgent
+from agents.supervisor_state import SubAgentResult
 
 
 class EdgeCaseAgent(BaseSubAgent):

@@ -1,6 +1,7 @@
 """STM helpers — message trimming plus thread stubs (persistence not wired)."""
 
 import logging
+
 from langchain_core.messages import trim_messages
 
 logger = logging.getLogger(__name__)

@@ -4,13 +4,21 @@ Handles prompt selection, LLM initialization, and response streaming.
 """
 
 import logging
-from typing import Optional, List
-from langchain_groq import ChatGroq
-from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+
 from langchain_core.output_parsers import StrOutputParser
-from llms.config import settings
-from llms.prompts import advisor_prompt, planner_prompt, cost_prompt, edge_case_prompt, doc_prompt, chat_prompt
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_groq import ChatGroq
+
 from agents.state import AgentState
+from llms.config import settings
+from llms.prompts import (
+    advisor_prompt,
+    chat_prompt,
+    cost_prompt,
+    doc_prompt,
+    edge_case_prompt,
+    planner_prompt,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -22,7 +30,7 @@ class LLMService:
         self,
         prompt_type: str,
         streaming: bool = True,
-        callbacks: Optional[List] = None,
+        callbacks: list | None = None,
     ):
         """Build the chain for the given prompt type on construction."""
         self.prompt_type = prompt_type

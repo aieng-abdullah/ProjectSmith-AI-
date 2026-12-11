@@ -4,7 +4,9 @@ Queries the checkpoints table that LangGraph creates automatically.
 No custom table needed — LangGraph manages storage.
 """
 import logging
+
 import psycopg
+
 from llms.config import settings
 
 logger = logging.getLogger(__name__)
@@ -22,9 +24,8 @@ def get_thread(thread_id: str) -> dict | None:
     Returns full state dict or None if not found.
     """
     try:
-        with _connect() as conn:
-            with conn.cursor() as cur:
-                cur.execute("""
+        with _connect() as conn, conn.cursor() as cur:
+            cur.execute("""
                     SELECT checkpoint_id,
                            checkpoint,
                            metadata
@@ -34,17 +35,17 @@ def get_thread(thread_id: str) -> dict | None:
                     LIMIT 1
                 """, (thread_id,))
 
-                row = cur.fetchone()
-                if not row:
-                    logger.info(f"No checkpoint found: {thread_id}")
-                    return None
+            row = cur.fetchone()
+            if not row:
+                logger.info(f"No checkpoint found: {thread_id}")
+                return None
 
-                return {
-                    "thread_id":     thread_id,
-                    "checkpoint_id": row[0],
-                    "checkpoint":    row[1],
-                    "metadata":      row[2],
-                }
+            return {
+                "thread_id":     thread_id,
+                "checkpoint_id": row[0],
+                "checkpoint":    row[1],
+                "metadata":      row[2],
+            }
 
     except Exception:
         logger.exception(f"get_thread failed: {thread_id}")
@@ -80,9 +81,8 @@ def list_threads(user_id: str) -> list[dict]:
     List all threads for a specific user.
     """
     try:
-        with _connect() as conn:
-            with conn.cursor() as cur:
-                cur.execute("""
+        with _connect() as conn, conn.cursor() as cur:
+            cur.execute("""
                     SELECT DISTINCT ON (thread_id)
                         thread_id,
                         checkpoint_id,
@@ -92,20 +92,20 @@ def list_threads(user_id: str) -> list[dict]:
                     ORDER BY thread_id, checkpoint_id DESC
                 """, (user_id,))
 
-                rows = cur.fetchall()
+            rows = cur.fetchall()
 
-                if not rows:
-                    logger.info(f"No threads found for user: {user_id}")
-                    return []
+            if not rows:
+                logger.info(f"No threads found for user: {user_id}")
+                return []
 
-                return [
-                    {
-                        "thread_id":     row[0],
-                        "checkpoint_id": row[1],
-                        "metadata":      row[2],
-                    }
-                    for row in rows
-                ]
+            return [
+                {
+                    "thread_id":     row[0],
+                    "checkpoint_id": row[1],
+                    "metadata":      row[2],
+                }
+                for row in rows
+            ]
 
     except Exception:
         logger.exception(f"list_threads failed: {user_id}")
@@ -118,15 +118,14 @@ def list_all_threads() -> list[str]:
     Useful for debugging.
     """
     try:
-        with _connect() as conn:
-            with conn.cursor() as cur:
-                cur.execute("""
+        with _connect() as conn, conn.cursor() as cur:
+            cur.execute("""
                     SELECT DISTINCT thread_id
                     FROM checkpoints
                     ORDER BY thread_id
                 """)
-                rows = cur.fetchall()
-                return [row[0] for row in rows]
+            rows = cur.fetchall()
+            return [row[0] for row in rows]
 
     except Exception:
         logger.exception("list_all_threads failed")
@@ -141,16 +140,15 @@ def delete_thread(thread_id: str) -> bool:
     Permanent — cannot be undone.
     """
     try:
-        with _connect() as conn:
-            with conn.cursor() as cur:
-                cur.execute("""
+        with _connect() as conn, conn.cursor() as cur:
+            cur.execute("""
                     DELETE FROM checkpoints
                     WHERE thread_id = %s
                 """, (thread_id,))
 
-                deleted = cur.rowcount
-                logger.info(f"Deleted {deleted} rows for thread: {thread_id}")
-                return True
+            deleted = cur.rowcount
+            logger.info(f"Deleted {deleted} rows for thread: {thread_id}")
+            return True
 
     except Exception:
         logger.exception(f"delete_thread failed: {thread_id}")
@@ -163,16 +161,15 @@ def delete_all_threads(user_id: str) -> bool:
     Permanent — cannot be undone.
     """
     try:
-        with _connect() as conn:
-            with conn.cursor() as cur:
-                cur.execute("""
+        with _connect() as conn, conn.cursor() as cur:
+            cur.execute("""
                     DELETE FROM checkpoints
                     WHERE metadata->>'user_id' = %s
                 """, (user_id,))
 
-                deleted = cur.rowcount
-                logger.info(f"Deleted {deleted} rows for user: {user_id}")
-                return True
+            deleted = cur.rowcount
+            logger.info(f"Deleted {deleted} rows for user: {user_id}")
+            return True
 
     except Exception:
         logger.exception(f"delete_all_threads failed: {user_id}")

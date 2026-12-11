@@ -1,0 +1,12 @@
+# Ruff configuration — ProjectSmith AI
+# Matches CI: ruff check src/
+
+[lint]
+# BLE001 (catch blind Exception): intentional fault-tolerance pattern —
+# BaseSubAgent._safe_run, web_search graceful degradation, UI error display,
+# keep-alive loop. Documented in AGENTS.md "Sub-agents and fault tolerance".
+# FURB162 (timezone replace): Python 3.10 datetime.fromisoformat cannot
+# parse "Z" suffix — the replace must stay until runtime moves to 3.11+.
+# SIM114 (combine if branches): explicit elif chain in
+# supervisor.route_from_supervisor is clearer than one long or-condition.
+ignore = ["BLE001", "FURB162", "SIM114"]

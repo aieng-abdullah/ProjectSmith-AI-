@@ -9,9 +9,10 @@ The module also configures global logging behavior.
 """
 
 
-import os
 import logging
+import os
 from dataclasses import dataclass
+
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -45,7 +46,7 @@ class Settings:
         return Settings(
             GROQ_API_KEY=groq_api_key,
             MODEL_NAME=os.getenv("MODEL_NAME", "openai/gpt-oss-120b"),
-            TEMPERATURE=float(os.getenv("TEMPERATURE", 0.7)),
+            TEMPERATURE=float(os.getenv("TEMPERATURE", "0.7")),
             STREAMING=os.getenv("STREAMING", "true").lower() == "true",
             POSTGRES_URL=postgres_url,
             FAST_API=fast_api,

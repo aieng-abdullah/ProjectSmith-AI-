@@ -1,11 +1,13 @@
 """cost_node — streams budget/stack advice from plan and web pricing data."""
 
 import logging
-from langchain_core.messages import AIMessage
-from agents.state import AgentState
-from llms.model import LLMService
 import time
+
+from langchain_core.messages import AIMessage
+
+from agents.state import AgentState
 from agents.tools.web_search import search_pricing
+from llms.model import LLMService
 
 logger = logging.getLogger(__name__)
 

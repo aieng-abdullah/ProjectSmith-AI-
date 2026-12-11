@@ -1,7 +1,7 @@
 """SupervisorState TypedDict and SubAgentResult — supervisor graph contracts."""
 
 # agents/supervisor_state.py
-from typing import TypedDict, Optional
+from typing import TypedDict
 
 
 class SubAgentResult(TypedDict):
@@ -10,7 +10,7 @@ class SubAgentResult(TypedDict):
     agent_name: str
     output: str
     success: bool
-    error: Optional[str]
+    error: str | None
 
 
 class SupervisorState(TypedDict):
@@ -20,15 +20,15 @@ class SupervisorState(TypedDict):
     idea: str
     context: str
     intent: str
-    plan: Optional[str]
-    cost: Optional[str]
-    edges: Optional[str]
-    prd: Optional[str]
+    plan: str | None
+    cost: str | None
+    edges: str | None
+    prd: str | None
 
     # Sub-agent results
-    planner_result: Optional[SubAgentResult]
-    cost_result: Optional[SubAgentResult]
-    edge_case_result: Optional[SubAgentResult]
-    doc_result: Optional[SubAgentResult]
-    chat_result: Optional[SubAgentResult]
-    memory_result: Optional[SubAgentResult]
+    planner_result: SubAgentResult | None
+    cost_result: SubAgentResult | None
+    edge_case_result: SubAgentResult | None
+    doc_result: SubAgentResult | None
+    chat_result: SubAgentResult | None
+    memory_result: SubAgentResult | None

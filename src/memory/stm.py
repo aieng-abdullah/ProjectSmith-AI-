@@ -1,6 +1,7 @@
 """STM — in-memory LangGraph checkpointer (lost on restart)."""
 
 import logging
+
 from langgraph.checkpoint.memory import MemorySaver
 
 logger = logging.getLogger(__name__)
