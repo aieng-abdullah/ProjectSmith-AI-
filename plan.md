@@ -16,16 +16,16 @@
 ## Tasks
 
 ### Phase G — Guardrails & harness (land first)
-- [ ] G1.1 Remove CLI path: delete `src/cli.py`, `src/agents/graph.py`, `src/agents/node/router.py`, root `main.py`, `pre-deploy.py` (only CLI consumes them; tests import neither)
-- [ ] G1.2 Strip token-streaming `print()` from `agents/node/{chat_node,planner,cost,edge_case,doc_node}.py` — keep chunk accumulation + return values (API behavior unchanged)
-- [ ] G1.3 Update docs after CLI removal: AGENTS.md two-graph section, README structure block
-- [ ] G2 Docstrings: file-level docstring on every module; single-line docstring on every class/function. Style references: `src/api/main.py`, `src/llms/config.py`. Deep pass on `src/chatbot/app.py` skipped (archived Phase 4) — header only
-- [ ] G3 No silent failures: empty `except: pass` → `logger.exception` + explicit return/raise (`supervisor/router.py:43`, `api/main.py:30`); `str(e)` out of HTTP 500s → generic detail + server log (`api/main.py:163,186,229`); `_safe_run` fault-tolerance pattern stays (documented design, not silent)
-- [ ] G4 No hardcoded: keep-alive URL → `SELF_URL` env (`api/main.py:29`, merges with T1.8); create `.env.example` with placeholder keys (never edit real `.env`)
-- [ ] G5 Git hygiene: expand `.gitignore` (`.venv/`, `.pytest_cache/`, `*.log`, `.scatc/`); delete `scatc/` scratch dir; commit `plan.md`; atomic conventional commits; `git status` clean before each commit
-- [ ] G6 Docker hygiene: add `.dockerignore` (`.git`, `.venv`, `tests`, `scatc`, `.env`); non-root `USER` in both Dockerfiles; fix `Dockerfile` `EXPOSE 7860` → `8501`; drop unused `GROQ_API_KEY` from frontend service; remove obsolete `version:` key
-- [ ] G7 Harness: add `ruff` to `requirements.txt` + CI step `ruff check src/` (approved exception to no-new-packages); pin requirements `package>=X,<Y` format
-- [ ] G8 Verify gate: `PYTHONPATH=src pytest` green · `ruff check src/` green · grep gates (no empty except, no `str(e)` in HTTPException, no hardcoded URL literals in `src/`) · `git status` clean
+- [x] G1.1 Remove CLI path: delete `src/cli.py`, `src/agents/graph.py`, `src/agents/node/router.py`, root `main.py`, `pre-deploy.py` (only CLI consumes them; tests import neither)
+- [x] G1.2 Strip token-streaming `print()` from `agents/node/{chat_node,planner,cost,edge_case,doc_node}.py` — keep chunk accumulation + return values (API behavior unchanged)
+- [x] G1.3 Update docs after CLI removal: AGENTS.md two-graph section, README structure block
+- [x] G2 Docstrings: file-level docstring on every module; single-line docstring on every class/function. Style references: `src/api/main.py`, `src/llms/config.py`. Deep pass on `src/chatbot/app.py` skipped (archived Phase 4) — header only
+- [x] G3 No silent failures: empty `except: pass` → `logger.exception` + explicit return/raise (`supervisor/router.py:43`, `api/main.py:30`); `str(e)` out of HTTP 500s → generic detail + server log (`api/main.py:163,186,229`); `_safe_run` fault-tolerance pattern stays (documented design, not silent)
+- [x] G4 No hardcoded: keep-alive URL → `SELF_URL` env (`api/main.py:29`, merges with T1.8); create `.env.example` with placeholder keys (never edit real `.env`)
+- [x] G5 Git hygiene: expand `.gitignore` (`.venv/`, `.pytest_cache/`, `*.log`, `.scatc/`); delete `scatc/` scratch dir; commit `plan.md`; atomic conventional commits; `git status` clean before each commit
+- [x] G6 Docker hygiene: add `.dockerignore` (`.git`, `.venv`, `tests`, `scatc`, `.env`); non-root `USER` in both Dockerfiles; fix `Dockerfile` `EXPOSE 7860` → `8501`; drop unused `GROQ_API_KEY` from frontend service; remove obsolete `version:` key
+- [x] G7 Harness: add `ruff` to `requirements.txt` + CI step `ruff check src/` (approved exception to no-new-packages); pin requirements `package>=X,<Y` format
+- [x] G8 Verify gate: `PYTHONPATH=src pytest` green · `ruff check src/` green · grep gates (no empty except, no `str(e)` in HTTPException, no hardcoded URL literals in `src/`) · `git status` clean
 
 ### Phase 0 — Dashboard setup (manual, user)
 - [ ] T0.1 Google Cloud: OAuth client ID (Web). Origins: localhost:3000 + Render frontend URL. Redirect: `https://<ref>.supabase.co/auth/v1/callback`

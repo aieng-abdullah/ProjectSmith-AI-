@@ -24,7 +24,7 @@ docker-compose up --build
 
 ### Code
 - **Reuse first**: search existing utils/helpers/patterns before writing new ones. Match local idioms. Docstring style: file-level module docstring, one-line docstring on every class/function (references: `src/api/main.py`, `src/llms/config.py`).
-- **No new packages** unless explicitly approved. Stick to `requirements.txt`. (`ruff` is the approved exception — plan.md G7.)
+- **No new packages** unless explicitly approved. Stick to `requirements.txt` (pinned `>=X,<Y`). `ruff` is enforced via CI.
 - **No silent failures**: never empty `except`/`pass` or silent fallback — `logger.exception` + explicit return/raise. `str(e)` never reaches API responses (generic 500 detail + server log).
 - **No hardcoded URLs/paths/secrets** in `src/`. Env vars only. New vars get placeholder keys in `.env.example` — never edit real `.env`.
 - **Layer ownership**: `agents/` = graph logic, `api/` = HTTP, `memory/` = persistence, `llms/` = prompts/model, `chatbot/` = Streamlit UI (legacy). No cross-layer imports downward.
@@ -101,6 +101,9 @@ Optional with defaults:
 - `MODEL_NAME` → `openai/gpt-oss-120b`
 - `TEMPERATURE` → `0.7`
 - `FAST_API` → `http://localhost:8000`
+- `SELF_URL` → `http://localhost:8000` (keep-alive ping target)
+
+All vars are documented in `.env.example` — copy it, fill values, never commit `.env`.
 
 ## Testing notes
 
@@ -117,13 +120,13 @@ Optional with defaults:
 
 ## Docker details
 
-- `Dockerfile` — Streamlit frontend, exposes port 7860 (but docker-compose maps 8501) — mismatch fixed in plan.md G6
+- `Dockerfile` — Streamlit frontend, port 8501 (matches compose mapping); both images run non-root `appuser`
 - `Dockerfile.api` — FastAPI backend, respects `$PORT` env var, defaults to 8000
 - Docker Compose runs three services: `postgres`, `backend`, `frontend`
-- The API has a keep-alive ping to prevent Render free-tier sleeping
+- The API keep-alive pings `SELF_URL` env to prevent Render free-tier sleeping
 
 ## CI / PR conventions
 
 - CI triggers on push/PR to `main` or `develop`
 - Conventional commits: `feat:`, `fix:`, etc.
-- Linting: none yet — `ruff` lands with plan.md G7 (`ruff check src/` in CI).
+- Linting: `ruff` — `ruff check src/` runs in CI (fails build on findings).
