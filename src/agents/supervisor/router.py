@@ -1,9 +1,12 @@
 """Supervisor intent router — deterministic command matching with LLM fallback."""
 
 # agents/supervisor/router.py
+import logging
 from langchain_core.messages import HumanMessage
 from llms.model import LLMService
 import re
+
+logger = logging.getLogger(__name__)
 
 llm = LLMService(prompt_type="chat")
 
@@ -43,7 +46,7 @@ def classify_intent(messages: list) -> str:
         if intent in valid_intents:
             return intent
     except Exception:
-        pass
-    
+        logger.warning("LLM intent classification failed; defaulting to validate", exc_info=True)
+
     # Default to validate
     return "validate"

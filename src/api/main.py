@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List
 from agents.supervisor.supervisor import supervisor as graph
+from llms.config import settings
 from memory.ltm_manager import summarize_and_save, load_memories
 from memory.ltm import init_ltm, list_memories
 from langchain_core.messages import HumanMessage, AIMessage
@@ -16,6 +17,9 @@ from contextlib import asynccontextmanager
 import asyncio
 import httpx
 import json
+import logging
+
+logger = logging.getLogger(__name__)
 
 # ─── Keep-alive ping ───────────────────────────────────────────────────────────
 
@@ -26,9 +30,9 @@ async def keep_alive():
     while True:
         try:
             async with httpx.AsyncClient() as client:
-                await client.get("https://projectsmith-ai.onrender.com/")
+                await client.get(settings.SELF_URL)
         except Exception:
-            pass
+            logger.warning("keep-alive ping failed", exc_info=True)
         await asyncio.sleep(600)
 
 
@@ -161,8 +165,9 @@ def chat(req: ChatRequest):
         result = graph.invoke(base_state(req.message), config=config)
         response = result["messages"][-1].content if result.get("messages") else ""
         return {"response": response}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("/chat failed")
+        raise HTTPException(status_code=500, detail="Internal server error")
 
 
 @app.post("/plan")
@@ -184,8 +189,9 @@ def plan(req: PlanRequest):
             "edges": result.get("edges", ""),
             "prd": result.get("prd", ""),
         }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("/plan failed")
+        raise HTTPException(status_code=500, detail="Internal server error")
 
 
 @app.post("/plan/stream")
@@ -228,8 +234,9 @@ def save_memory(req: SaveRequest):
         ]
         summarize_and_save(msgs, req.user_id, "advisor")
         return {"status": "saved"}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("/memory/save failed")
+        raise HTTPException(status_code=500, detail="Internal server error")
 
 
 @app.get("/memory/{user_id}")
