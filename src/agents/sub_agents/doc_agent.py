@@ -1,14 +1,19 @@
+"""DocAgent — runs doc_node to assemble the final PRD from pipeline results."""
+
 # agents/sub_agents/doc_agent.py
-from agents.sub_agents.base import BaseSubAgent
-from agents.supervisor_state import SubAgentResult
 from agents.node.doc_node import doc_node
 from agents.state import AgentState
+from agents.sub_agents.base import BaseSubAgent
+from agents.supervisor_state import SubAgentResult
 
 
 class DocAgent(BaseSubAgent):
+    """Wraps doc_node; parses PLAN:/COST:/EDGES: lines out of context."""
+
     name = "doc"
 
     def run(self, idea: str, context: str) -> SubAgentResult:
+        """Parse prefixed context into fields, run doc_node, return PRD."""
         # context should contain plan, cost, edges results
         # Parse context to extract individual components
         lines = context.split('\n') if context else []

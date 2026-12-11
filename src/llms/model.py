@@ -1,158 +1,81 @@
+"""LLM Service — Groq-backed LangChain pipeline: PromptTemplate -> LLM -> OutputParser.
+
+Handles prompt selection, LLM initialization, and response streaming.
 """
-
-LLM Service Module
-
-
-
-This module provides a service layer for interacting with Groq-hosted
-
-language models through LangChain. It handles:
-
-
-
-- Prompt selection
-
-- LLM initialization
-
-- Response streaming
-
-- Output parsing
-
-
-
-The service builds a LangChain pipeline composed of:
-
-PromptTemplate -> LLM -> OutputParser
-
-"""
-
-
-
-
-
-
-
-
 
 import logging
-from typing import Optional, List
-from langchain_groq import ChatGroq
-from langchain_core.prompts import ChatPromptTemplate
+
 from langchain_core.output_parsers import StrOutputParser
-from llms.config import settings
-from llms.prompts import advisor_prompt, planner_prompt, cost_prompt, edge_case_prompt, doc_prompt,chat_prompt
-from agents.state import AgentState
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_groq import ChatGroq
 
-
+from agents.state import AgentState
+from llms.config import settings
+from llms.prompts import (
+    advisor_prompt,
+    chat_prompt,
+    cost_prompt,
+    doc_prompt,
+    edge_case_prompt,
+    planner_prompt,
+)
 
 logger = logging.getLogger(__name__)
 
 
-
-
-
 class LLMService:
-
-    """
-
-    Docstring for LLMServic
-
-    """
-
-
+    """Streams completions from a Groq model using a prompt_type template."""
 
     def __init__(
-
         self,
-
-        prompt_type:str,
-
+        prompt_type: str,
         streaming: bool = True,
-
-        callbacks: Optional[List] = None,
-
-        ):
-
-        
-
-
-
+        callbacks: list | None = None,
+    ):
+        """Build the chain for the given prompt type on construction."""
         self.prompt_type = prompt_type
-
-        self.streaming=streaming
-
-        self.callbacks =callbacks or []
-
-        self.chain =self.build_chain()
-
-        
-
-
-
-
-
-
+        self.streaming = streaming
+        self.callbacks = callbacks or []
+        self.chain = self.build_chain()
 
     def build_chain(self):
-
-        self.llm=ChatGroq(
-
+        """Compose ChatGroq + prompt template + output parser into one runnable."""
+        self.llm = ChatGroq(
             groq_api_key=settings.GROQ_API_KEY,
-
             model_name=settings.MODEL_NAME,
-
             temperature=settings.TEMPERATURE,
-
             streaming=self.streaming
-
         )
-        
 
-
-
-
-
-        prompt=self.get_prompt(self.prompt_type)
-
-        
+        prompt = self.get_prompt(self.prompt_type)
 
         parser = StrOutputParser()
-
         return prompt | self.llm | parser
 
-
-
-
-
-
-
     def get_prompt(self, prompt_type: str):
+        """Return ChatPromptTemplate for prompt_type; raise ValueError if unknown."""
         templates = {
-         "advisor":   advisor_prompt,
-         "chat":      chat_prompt,
-         "planner":   planner_prompt,
-         "cost":      cost_prompt,
-         "edge_case": edge_case_prompt,
-         "doc":       doc_prompt,
-}
+            "advisor":   advisor_prompt,
+            "chat":      chat_prompt,
+            "planner":   planner_prompt,
+            "cost":      cost_prompt,
+            "edge_case": edge_case_prompt,
+            "doc":       doc_prompt,
+        }
 
         if prompt_type not in templates:
             raise ValueError(f"Invalid prompt type: '{prompt_type}'")
 
         return ChatPromptTemplate.from_messages([
-        ("system", templates[prompt_type] + "\n\n{ltm_context}"),
-        MessagesPlaceholder(variable_name="messages"),
-        ("human", "{input}"),
-         ])
- 
-
-    #responce genarating function
+            ("system", templates[prompt_type] + "\n\n{ltm_context}"),
+            MessagesPlaceholder(variable_name="messages"),
+            ("human", "{input}"),
+        ])
 
     def generate(self, state: AgentState):
+        """Yield streamed chunks; on failure yield an error marker, never raise."""
         try:
             ltm = state.get("ltm_context", "")
-            
 
             payload = {
                 "input":       state["user_input"],
@@ -168,6 +91,6 @@ class LLMService:
             logger.error(f"Missing key in state: {e}")
             yield f"\n[Error: Missing state key {e}]"
 
-        except Exception as e:
+        except Exception:
             logger.exception("Streaming failed")
             yield "\n[Error: Model response interrupted.]"

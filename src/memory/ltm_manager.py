@@ -3,12 +3,13 @@ LTM Manager — summarize, extract facts, load memories.
 Called by main.py on session start and end.
 """
 import logging
+
 from langchain_core.messages import AIMessage, HumanMessage
-from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
-from memory.ltm import supabase_load_memories
-from memory.ltm import save_summary, save_fact
+from langchain_core.prompts import ChatPromptTemplate
+
 from llms.model import LLMService
+from memory.ltm import save_fact, save_summary, supabase_load_memories
 
 logger = logging.getLogger(__name__)
 
@@ -58,7 +59,7 @@ Summary:""")
         saved   = save_summary(user_id, persona, summary)
         logger.info(f"Summary saved for user: {user_id}")
         return saved
-    except Exception as e:
+    except Exception:
         logger.exception("summarize_and_save failed")
         return False
 
@@ -115,7 +116,7 @@ Facts:""")
         logger.info(f"Facts saved for user: {user_id}")
         return saved
 
-    except Exception as e:
+    except Exception:
         logger.exception("extract_and_save_facts failed")
         return False
 

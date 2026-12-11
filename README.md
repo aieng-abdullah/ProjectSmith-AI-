@@ -341,7 +341,7 @@ cd src
 python -m streamlit run chatbot/app.py
 ```
 
-### CLI commands
+### Chat commands
 
 | Command | Action |
 |---------|--------|
@@ -382,27 +382,29 @@ curl -X POST https://projectsmith-ai.onrender.com/chat \
 
 ```
 src/
-├── main.py                    # CLI entry point
 ├── api/
 │   └── main.py                # FastAPI server
 ├── agents/
-│   ├── graph.py               # LangGraph state machine
-│   ├── state.py               # AgentState TypedDict
+│   ├── supervisor/
+│   │   ├── supervisor.py      # Supervisor LangGraph state machine
+│   │   └── router.py          # Intent classification / plan triggers
+│   ├── sub_agents/            # Planner, Cost, EdgeCase, Doc, Chat agents
+│   ├── state.py               # AgentState TypedDict (node inputs)
+│   ├── supervisor_state.py    # SupervisorState + SubAgentResult
 │   └── node/
-│       ├── router.py          # Conditional routing logic
 │       ├── chat_node.py       # Conversational advisor node
 │       ├── planner.py         # Phase and milestone planner
 │       ├── cost.py            # Budget and stack advisor
 │       ├── edge_case.py       # Risk analysis node
 │       └── doc_node.py        # PRD generator node
 ├── agents/tools/
-│   └── web_search.py          # DuckDuckGo search tool
+│   └── web_search.py          # Web search tool (DuckDuckGo)
 ├── chatbot/
-│   └── app.py                 # Streamlit web UI
+│   └── app.py                 # Streamlit web UI (legacy — archive planned)
 ├── llms/
 │   ├── config.py              # Settings from .env
 │   ├── model.py               # LLMService wrapper
-│   └── prompts.py             # 6 specialized prompt templates
+│   └── prompts.py             # Specialized prompt templates
 └── memory/
     ├── stm.py                 # In-memory STM checkpointer
     ├── stm_manager.py         # Message trimming (500 tokens)

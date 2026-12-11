@@ -1,14 +1,19 @@
+"""CostAgent — runs cost_node with the planner's plan as context."""
+
 # agents/sub_agents/cost_agent.py
-from agents.sub_agents.base import BaseSubAgent
-from agents.supervisor_state import SubAgentResult
 from agents.node.cost import cost_node
 from agents.state import AgentState
+from agents.sub_agents.base import BaseSubAgent
+from agents.supervisor_state import SubAgentResult
 
 
 class CostAgent(BaseSubAgent):
+    """Wraps cost_node; treats context as the plan to price out."""
+
     name = "cost"
 
     def run(self, idea: str, context: str) -> SubAgentResult:
+        """Build plan-mode AgentState (plan=context) and return cost output."""
         state = AgentState(
             messages=[],
             user_input=idea,

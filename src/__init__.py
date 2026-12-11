@@ -1,0 +1,1 @@
+"""ProjectSmith AI package root."""

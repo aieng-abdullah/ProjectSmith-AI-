@@ -1,15 +1,21 @@
+"""ChatAgent — runs chat_node for single-turn conversational responses."""
+
 # agents/sub_agents/chat_agent.py
 from langchain_core.runnables import RunnableConfig
-from agents.sub_agents.base import BaseSubAgent
-from agents.supervisor_state import SubAgentResult
+
 from agents.node.chat_node import chat_node
 from agents.state import AgentState
+from agents.sub_agents.base import BaseSubAgent
+from agents.supervisor_state import SubAgentResult
 
 
 class ChatAgent(BaseSubAgent):
+    """Wraps chat_node; injects context as LTM memory for the turn."""
+
     name = "chat"
 
     def run(self, idea: str, context: str) -> SubAgentResult:
+        """Build chat-mode AgentState and return the assistant reply."""
         state = AgentState(
             messages=[],
             user_input=idea,

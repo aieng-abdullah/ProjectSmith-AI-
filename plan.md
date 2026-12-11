@@ -1,0 +1,159 @@
+# ProjectSmith AI → Enterprise Plan
+
+## Decisions
+- Frontend: Next.js (FluvoSoft design)
+- Auth: Supabase Auth + Google provider + JWT
+- Deploy: Everything Render
+- Scope: Auth + secure API, rate limiting, profiles table
+
+## Design tokens (from fluvosoft.com)
+- BG `#0a0a0a`, text white, Poppins body, Instrument Serif headings
+- Accent gradient `#ff6b3e → #fb923c`, teal `#2A9D9F`
+- Sticky header, `border-white/10` sections, rounded-2xl cards, radial orange glow hero
+
+---
+
+## Tasks
+
+### Phase G — Guardrails & harness (land first)
+- [x] G1.1 Remove CLI path: delete `src/cli.py`, `src/agents/graph.py`, `src/agents/node/router.py`, root `main.py`, `pre-deploy.py` (only CLI consumes them; tests import neither)
+- [x] G1.2 Strip token-streaming `print()` from `agents/node/{chat_node,planner,cost,edge_case,doc_node}.py` — keep chunk accumulation + return values (API behavior unchanged)
+- [x] G1.3 Update docs after CLI removal: AGENTS.md two-graph section, README structure block
+- [x] G2 Docstrings: file-level docstring on every module; single-line docstring on every class/function. Style references: `src/api/main.py`, `src/llms/config.py`. Deep pass on `src/chatbot/app.py` skipped (archived Phase 4) — header only
+- [x] G3 No silent failures: empty `except: pass` → `logger.exception` + explicit return/raise (`supervisor/router.py:43`, `api/main.py:30`); `str(e)` out of HTTP 500s → generic detail + server log (`api/main.py:163,186,229`); `_safe_run` fault-tolerance pattern stays (documented design, not silent)
+- [x] G4 No hardcoded: keep-alive URL → `SELF_URL` env (`api/main.py:29`, merges with T1.8); create `.env.example` with placeholder keys (never edit real `.env`)
+- [x] G5 Git hygiene: expand `.gitignore` (`.venv/`, `.pytest_cache/`, `*.log`, `.scatc/`); delete `scatc/` scratch dir; commit `plan.md`; atomic conventional commits; `git status` clean before each commit
+- [x] G6 Docker hygiene: add `.dockerignore` (`.git`, `.venv`, `tests`, `scatc`, `.env`); non-root `USER` in both Dockerfiles; fix `Dockerfile` `EXPOSE 7860` → `8501`; drop unused `GROQ_API_KEY` from frontend service; remove obsolete `version:` key
+- [x] G7 Harness: add `ruff` to `requirements.txt` + CI step `ruff check src/` (approved exception to no-new-packages); pin requirements `package>=X,<Y` format
+- [x] G8 Verify gate: `PYTHONPATH=src pytest` green · `ruff check src/` green · grep gates (no empty except, no `str(e)` in HTTPException, no hardcoded URL literals in `src/`) · `git status` clean
+
+### Phase 0 — Dashboard setup (manual, user)
+- [ ] T0.1 Google Cloud: OAuth client ID (Web). Origins: localhost:3000 + Render frontend URL. Redirect: `https://<ref>.supabase.co/auth/v1/callback`
+- [ ] T0.2 Supabase: enable Google provider (paste Client ID/Secret)
+- [ ] T0.3 Supabase: Auth URL config — Site URL + allowlist `/auth/callback`
+- [ ] T0.4 Supabase SQL: reversible migration for profiles table + RLS + `handle_new_user` trigger — single file with `up` + `down` statements (drop trigger → drop RLS → drop table)
+- [ ] T0.5 Collect env: SUPABASE_URL, anon key, SUPABASE_JWT_SECRET
+
+### Phase 1 — Backend hardening
+- [ ] T1.1 New `src/api/auth.py` — require_user dependency (get_claims / JWKS fallback HS256)
+- [ ] T1.2 Remove user_id from ChatRequest/PlanRequest/SaveRequest — derive from JWT sub
+- [ ] T1.3 `/memory/{user_id}` → `/memory` (token sub). Close IDOR
+- [ ] T1.4 CORS lockdown — FRONTEND_URL env, no `*`
+- [ ] T1.5 slowapi rate limiting — `/chat`,`/plan` 10/min per sub, global 60/min, in-memory
+- [ ] T1.6 Error handling — 500s generic detail + server log, no `str(e)`
+- [ ] T1.7 GET `/me` endpoint (profile from public.profiles)
+- [ ] T1.8 Keep-alive SELF_URL from env
+- [ ] T1.9 requirements.txt: +slowapi, +pyjwt
+- [ ] T1.10 Update `tests/integration/test_api_contract.py` — auth headers, mock claims
+- [ ] T1.11 New unit tests: auth dependency, rate limit, IDOR blocked
+
+### Phase 2 — Next.js frontend (`frontend/`)
+- [ ] T2.1 Scaffold: Next.js 15 + TS + Tailwind + `@supabase/ssr`, `.nvmrc` (22)
+- [ ] T2.2 Design system: globals.css tokens, fonts (Poppins + Instrument Serif)
+- [ ] T2.3 Supabase client utils (browser + server), middleware session refresh
+- [ ] T2.4 `/login` — Continue with Google button (`signInWithOAuth`)
+- [ ] T2.5 `/auth/callback` route.ts — `exchangeCodeForSession`
+- [ ] T2.6 Protected `/app` — middleware redirect if no session
+- [ ] T2.7 Landing page `/` — hero, features, FAQ, footer (FluvoSoft style)
+- [ ] T2.8 Chat app shell — sidebar (threads, memory browser, New Project, logout)
+- [ ] T2.9 Chat pane — messages, plan trigger, 4-tab result view
+- [ ] T2.10 `/plan/stream` NDJSON client — real streaming
+- [ ] T2.11 API client with Bearer token; never send user_id
+- [ ] T2.12 PDF export — call `POST /plan/export`
+- [ ] T2.13 Backend: `POST /plan/export` endpoint (port generate_pdf)
+
+### Phase 3 — Deploy (Render)
+- [ ] T3.1 `render.yaml` — api (docker) + frontend (node) services
+- [ ] T3.2 Frontend env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `FAST_API`
+- [ ] T3.3 Api env: `GROQ_API_KEY`, `SUPABASE_*`, `FRONTEND_URL`, `SELF_URL`, `MODEL_NAME`, `TEMPERATURE`
+- [ ] T3.4 Deploy both, update Supabase Site URL to live frontend
+- [ ] T3.5 CI: add frontend lint+build job to `ci.yml`
+- [ ] T3.6 Smoke: Google login → chat → plan → verify user A cannot read user B memory
+
+### Phase 4 — Cleanup + portfolio
+- [ ] T4.1 Archive `src/chatbot/` → `legacy/streamlit/`, remove from docker-compose
+- [ ] T4.2 Delete dead code: `src/core/`, `stm_crude.py` (root `main.py` + `pre-deploy.py` already deleted in G1.1)
+- [ ] T4.3 README rewrite — architecture, auth flow, deploy steps, fix false e2e claims
+- [ ] T4.4 Screenshots of new UI for README
+
+---
+
+## Verify gates
+- Phase G gate green (G8) before anything else
+- `PYTHONPATH=src python -m pytest tests/ -v` → green
+- `cd frontend && npm run build` → clean
+- Live: login → chat → plan → memory isolation test
+
+---
+---
+
+# Plan 2 — Planning Quality Overhaul
+
+Product promise: turn startup idea into validated plan — stress-test assumptions, phases, costs, edge cases, downloadable PRD. Edge cases + plan must be very good.
+
+## Decisions
+- Search: **Brave Search API** (free 2k/mo) replaces DuckDuckGo
+- Pipeline: **Hybrid sequential** — Planner first → Cost+EdgeCase parallel (see real plan) → Doc
+- Quality: **Prompts + output contracts + bugfixes** (no Critic agent)
+- New feature: **Live streaming progress** (wire existing unused `/plan/stream`)
+
+---
+
+## Phase A — Bugfixes (land first)
+- [ ] A1 DocAgent parser: pass structured dict through supervisor state; kill line-prefix parsing + `[:500]` truncation — `sub_agents/doc_agent.py`, `supervisor/supervisor.py`, `supervisor_state.py`
+- [ ] A2 Router LLM fallback: `llm.generate()` returns generator → `next(...)`; align triggers (`go`, `build it`, `plan this`, `start planning`) — `supervisor/router.py`
+- [ ] A3 Remove `time.sleep(5)` from cost/edge/doc nodes — `node/cost.py:14`, `edge_case.py:14`, `doc_node.py:13`
+- [ ] A4 Therapy leftovers → startup-advisor framing — `ltm_manager.py:43,95`
+- [ ] A5 Chat LTM injection: load real LTM, not user message — `chat_agent.py:23`, `model.py:154`
+
+## Phase B — Hybrid sequential pipeline
+- [ ] B1 `SupervisorState` gains `planner_output: str`
+- [ ] B2 `route_from_supervisor`: planner node first → `route_after_planner` → fan-out Send(cost), Send(edge) → doc
+- [ ] B3 Cost/Edge prompts receive real plan as `Plan:` input (not truncated conversation)
+- [ ] B4 Fault tolerance: planner fails → cost/edge fall back to raw idea; doc degrades gracefully
+
+## Phase C — Brave Search + honest failures
+- [ ] C1 Rewrite `src/agents/tools/web_search.py` → Brave API (`X-Subscription-Token: BRAVE_API_KEY`), 8s timeout, max 2 results
+- [ ] C2 Env `BRAVE_API_KEY` optional — missing → `{"ok": false, "reason": "not_configured"}`
+- [ ] C3 Query builder: short idea title only (~120 chars), never full transcript
+- [ ] C4 `search_pricing(idea)` → `pricing {idea} cost 2026`; wire `search_competitors` into edge/market context (currently dead)
+- [ ] C5 Prompts rule: empty results → tag all numbers `[estimate]`, never invent precise prices
+- [ ] C6 requirements: `-duckduckgo-search -ddgs`; add `.env.example` with `BRAVE_API_KEY`
+
+## Phase D — Prompt rewrites + output contracts (`src/llms/prompts.py`)
+- [ ] D1 **Planner** (~600w): sections `## Assumptions` (statement | risk | validation) · `## Phases` (3-5: goal, deliverables, deps, timeline, success metric) · `## Scope` in/out · `## First 5 steps`
+- [ ] D2 **Cost**: `## One-time` / `## Monthly` / `## Free-tier path` / `## Total (3 months)` — every line tagged `[search]` or `[estimate]`; delete hardcoded example prices (`prompts.py:144-145`); arithmetic must add up
+- [ ] D3 **Edge cases** (~450w): each risk = `Severity × Likelihood` + what/impact/mitigation/trigger signal; MUST cover ≥1 of: technical · adoption · cost blowout · legal · abuse/security · platform risk; **minimum 6 risks**; no filler
+- [ ] D4 **Doc/PRD**: real 9-section PRD (Summary, Problem, Assumptions, Requirements, Phases, Cost, Risks, Non-goals, Open questions) — not 280-word brief
+- [ ] D5 Fix "FULL CONVERSATION LOG" lie in all 4 prompts → "conversation or single idea"
+- [ ] D6 Validation gate: required headers present, else one retry with missing-headers message; `success=True` only if pass
+
+## Phase E — Live streaming progress
+- [ ] E1 `plan_stream` emits status events: `{"node", "status": "started"|"done", "data"}` — `api/main.py`
+- [ ] E2 Supervisor progress callbacks on each node start/end
+- [ ] E3 Streamlit: replace fake char-typing (`app.py:509-514`) with real NDJSON reader + per-agent status chips
+- [ ] E4 Keep blocking `/plan` as fallback
+
+## Phase F — Tests + cleanup
+- [ ] F1 Unit: query builder (no transcript leak), Brave client mock, header gate, router triggers
+- [ ] F2 Integration: hybrid pipeline mocked — cost receives planner_output; DocAgent gets full plan
+- [ ] F3 Fix `MemoryAgent` signature bug (`memory_agent.py:24`) or delete dead code
+- [ ] F4 Dead code sweep: unused `web_search()` fn, unused router paths
+
+---
+
+## Execution order
+```
+A → B → C → D → E → F   (each phase independently committable)
+```
+
+## Verify gates (Plan 2)
+- `PYTHONPATH=src python -m pytest tests/ -v` → green after each phase
+- Live plan: ≥6 edge cases with severity, 3-5 phases with metrics, costs tagged, PRD has 9 sections
+- Search failure: simulate no API key → output says `[estimate]`, no fabricated precise prices
+
+## Env needed
+- `BRAVE_API_KEY` → https://brave.com/search/api/
+
+## Out of scope
+Critic agent, source-citations UI, auth/frontend work (Plan 1 above).

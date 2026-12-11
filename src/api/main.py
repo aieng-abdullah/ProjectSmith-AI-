@@ -3,19 +3,24 @@ FastAPI entry point — exposes chat, planning, streaming, and memory endpoints.
 Connects the LangGraph agent (graph), short-term config, and long-term memory (LTM).
 """
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import StreamingResponse
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
-from typing import List
-from agents.supervisor.supervisor import supervisor as graph
-from memory.ltm_manager import summarize_and_save, load_memories
-from memory.ltm import init_ltm, list_memories
-from langchain_core.messages import HumanMessage, AIMessage
-from contextlib import asynccontextmanager
 import asyncio
-import httpx
 import json
+import logging
+from contextlib import asynccontextmanager
+
+import httpx
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from langchain_core.messages import AIMessage, HumanMessage
+from pydantic import BaseModel
+
+from agents.supervisor.supervisor import supervisor as graph
+from llms.config import settings
+from memory.ltm import init_ltm, list_memories
+from memory.ltm_manager import load_memories, summarize_and_save
+
+logger = logging.getLogger(__name__)
 
 # ─── Keep-alive ping ───────────────────────────────────────────────────────────
 
@@ -26,14 +31,15 @@ async def keep_alive():
     while True:
         try:
             async with httpx.AsyncClient() as client:
-                await client.get("https://projectsmith-ai.onrender.com/")
+                await client.get(settings.SELF_URL)
         except Exception:
-            pass
+            logger.warning("keep-alive ping failed", exc_info=True)
         await asyncio.sleep(600)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    """Start keep-alive task on startup; nothing to tear down on shutdown."""
     asyncio.create_task(keep_alive())
     yield
 
@@ -77,6 +83,7 @@ class PlanRequest(BaseModel):
 
 
 class MessageItem(BaseModel):
+    """Single chat message with role and content."""
     role: str
     content: str
 
@@ -85,7 +92,7 @@ class SaveRequest(BaseModel):
     """Persists a conversation session to long-term memory."""
 
     user_id: str
-    messages: List[MessageItem]
+    messages: list[MessageItem]
 
 
 # ─── Helpers ───────────────────────────────────────────────────────────────────
@@ -159,8 +166,9 @@ def chat(req: ChatRequest):
         result = graph.invoke(base_state(req.message), config=config)
         response = result["messages"][-1].content if result.get("messages") else ""
         return {"response": response}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("/chat failed")
+        raise HTTPException(status_code=500, detail="Internal server error")
 
 
 @app.post("/plan")
@@ -182,8 +190,9 @@ def plan(req: PlanRequest):
             "edges": result.get("edges", ""),
             "prd": result.get("prd", ""),
         }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("/plan failed")
+        raise HTTPException(status_code=500, detail="Internal server error")
 
 
 @app.post("/plan/stream")
@@ -198,6 +207,7 @@ def plan_stream(req: PlanRequest):
     context = req.conversation if req.conversation else req.message
 
     def generate():
+        """Yield one NDJSON line per graph node update."""
         for event in graph.stream(
             plan_state(context), config=config, stream_mode="updates"
         ):
@@ -225,8 +235,9 @@ def save_memory(req: SaveRequest):
         ]
         summarize_and_save(msgs, req.user_id, "advisor")
         return {"status": "saved"}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("/memory/save failed")
+        raise HTTPException(status_code=500, detail="Internal server error")
 
 
 @app.get("/memory/{user_id}")

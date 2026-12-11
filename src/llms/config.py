@@ -9,9 +9,10 @@ The module also configures global logging behavior.
 """
 
 
-import os
 import logging
+import os
 from dataclasses import dataclass
+
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -19,6 +20,8 @@ load_dotenv()
 
 @dataclass(frozen=True)
 class Settings:
+    """Immutable runtime configuration loaded from environment variables."""
+
     GROQ_API_KEY: str
     MODEL_NAME: str
     TEMPERATURE: float
@@ -27,11 +30,13 @@ class Settings:
     FAST_API: str
     SUPABASE_URL: str
     SUPABASE_KEY: str
+    SELF_URL: str
 
 
 
     @staticmethod
     def load() -> "Settings":
+        """Read env vars (with dev defaults) into a Settings instance."""
         groq_api_key = os.getenv("GROQ_API_KEY", "")
         postgres_url = os.getenv("POSTGRES_URL", "postgresql://test:test@localhost:5432/test")
         fast_api = os.getenv("FAST_API", "http://localhost:8000")
@@ -41,12 +46,13 @@ class Settings:
         return Settings(
             GROQ_API_KEY=groq_api_key,
             MODEL_NAME=os.getenv("MODEL_NAME", "openai/gpt-oss-120b"),
-            TEMPERATURE=float(os.getenv("TEMPERATURE", 0.7)),
+            TEMPERATURE=float(os.getenv("TEMPERATURE", "0.7")),
             STREAMING=os.getenv("STREAMING", "true").lower() == "true",
             POSTGRES_URL=postgres_url,
             FAST_API=fast_api,
             SUPABASE_URL=supabase_url,
             SUPABASE_KEY=supabase_key,
+            SELF_URL=os.getenv("SELF_URL", "http://localhost:8000"),
         )
 
 

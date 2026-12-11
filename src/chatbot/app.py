@@ -1,16 +1,19 @@
+"""Streamlit chat UI — legacy frontend (archive planned, plan.md T4.1)."""
+
 import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-import streamlit as st
-import uuid
 import time
-from datetime import datetime, date, timedelta
-from memory.ltm_manager import summarize_and_save, load_memories
-from memory.ltm import init_ltm, delete_memories, list_memories
-from fpdf import FPDF
+import uuid
+from datetime import date, datetime, timedelta
+
 import requests as req
-from llms.config import settings
+import streamlit as st
+from fpdf import FPDF
+
+from memory.ltm import delete_memories, init_ltm, list_memories
+from memory.ltm_manager import load_memories, summarize_and_save
 
 st.set_page_config(page_title="ProjectSmith AI", page_icon="🔨", layout="centered")
 
@@ -41,6 +44,7 @@ def escape_dollars(text: str) -> str:
 
 # ─── Build full conversation context for planning nodes ────────────────────────
 def build_context(messages: list) -> str:
+    """Flatten chat messages into one planning-context string."""
     lines = []
     for msg in messages:
         role = "User" if msg["role"] == "user" else "ProjectSmith"
@@ -83,7 +87,9 @@ div[data-testid="stSidebar"] button[kind="secondary"]:hover {
 
 # ─── PDF generator ─────────────────────────────────────────────────────────────
 def generate_pdf(plan, cost, edges, prd, idea):
+    """Build an in-memory PDF of the four result tabs; return BytesIO."""
     def clean(text):
+        """Strip markdown-ish markers PDF layout can't render."""
         return (
             text.replace("—", "-")
             .replace("–", "-")
@@ -148,6 +154,7 @@ def generate_pdf(plan, cost, edges, prd, idea):
 
 # ─── Date grouping helper ──────────────────────────────────────────────────────
 def group_by_date(mems):
+    """Bucket memory rows into Today / Yesterday / This week / Older."""
     today = date.today()
     yesterday = today - timedelta(days=1)
     week_ago = today - timedelta(days=7)
@@ -173,6 +180,7 @@ def group_by_date(mems):
 
 
 def session_title(m):
+    """Derive a ≤35-char thread title from the first line of content."""
     content = m.get("content", "").strip()
     first_line = content.split("\n")[0].strip()
     return first_line[:32] + ("..." if len(first_line) > 32 else "")
