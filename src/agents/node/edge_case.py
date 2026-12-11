@@ -22,10 +22,7 @@ Plan: {state.get('plan', '')[:500]}
 Cost: {state.get('cost', '')[:500]}
 """
     }):
-        print(chunk, end="", flush=True)
         full_response += chunk
-
-    print()
 
     return {
         "messages": [AIMessage(content=full_response)],

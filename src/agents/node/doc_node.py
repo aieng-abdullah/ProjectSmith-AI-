@@ -23,10 +23,7 @@ Cost advice: {state.get('cost', '')[:500]}
 Risks and edge cases: {state.get('edges', '')[:500]}
 """
     }):
-        print(chunk, end="", flush=True)
         full_response += chunk
-
-    print()
 
     return {
         "messages": [AIMessage(content=full_response)],

@@ -23,10 +23,8 @@ Plan: {state.get('plan', '')[:500]}
 Real pricing data from web: {pricing_data}
 """
     }):
-        print(chunk, end="", flush=True)
         full_response += chunk
 
-    print()
     return {
         "messages": [AIMessage(content=full_response)],
         "cost": full_response

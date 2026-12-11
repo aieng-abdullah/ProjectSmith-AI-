@@ -18,12 +18,10 @@ def planner_node(state: AgentState) -> dict:
         "messages": [],
         "user_input": state.get("user_input", "")
     }):
-        print(chunk, end="", flush=True)
         full_response += chunk
         if callback:
             callback("planner", chunk)  # ← send chunk to UI
 
-    print()
     return {
         "messages": [AIMessage(content=full_response)],
         "plan": full_response
