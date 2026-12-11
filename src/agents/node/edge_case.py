@@ -1,3 +1,5 @@
+"""edge_case_node — streams risk analysis from plan and cost context."""
+
 import logging
 from langchain_core.messages import AIMessage
 from agents.state import AgentState
@@ -11,6 +13,7 @@ llm = LLMService(prompt_type="edge_case")
 
 
 def edge_case_node(state: AgentState) -> dict:
+    """Stream risk analysis from idea + plan/cost context."""
     time.sleep(5)
     full_response = ""
     for chunk in llm.generate({

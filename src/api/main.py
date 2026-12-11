@@ -34,6 +34,7 @@ async def keep_alive():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    """Start keep-alive task on startup; nothing to tear down on shutdown."""
     asyncio.create_task(keep_alive())
     yield
 
@@ -77,6 +78,7 @@ class PlanRequest(BaseModel):
 
 
 class MessageItem(BaseModel):
+    """Single chat message with role and content."""
     role: str
     content: str
 
@@ -198,6 +200,7 @@ def plan_stream(req: PlanRequest):
     context = req.conversation if req.conversation else req.message
 
     def generate():
+        """Yield one NDJSON line per graph node update."""
         for event in graph.stream(
             plan_state(context), config=config, stream_mode="updates"
         ):

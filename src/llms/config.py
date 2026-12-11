@@ -19,6 +19,8 @@ load_dotenv()
 
 @dataclass(frozen=True)
 class Settings:
+    """Immutable runtime configuration loaded from environment variables."""
+
     GROQ_API_KEY: str
     MODEL_NAME: str
     TEMPERATURE: float
@@ -32,6 +34,7 @@ class Settings:
 
     @staticmethod
     def load() -> "Settings":
+        """Read env vars (with dev defaults) into a Settings instance."""
         groq_api_key = os.getenv("GROQ_API_KEY", "")
         postgres_url = os.getenv("POSTGRES_URL", "postgresql://test:test@localhost:5432/test")
         fast_api = os.getenv("FAST_API", "http://localhost:8000")

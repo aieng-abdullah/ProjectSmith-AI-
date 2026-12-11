@@ -1,3 +1,5 @@
+"""MemoryAgent — persists the session summary to LTM via ltm_manager."""
+
 # agents/sub_agents/memory_agent.py
 from agents.sub_agents.base import BaseSubAgent
 from agents.supervisor_state import SubAgentResult
@@ -5,9 +7,12 @@ from memory.ltm_manager import summarize_and_save
 
 
 class MemoryAgent(BaseSubAgent):
+    """Extracts USER_ID/THREAD_ID from context and saves the session."""
+
     name = "memory"
 
     def run(self, idea: str, context: str) -> SubAgentResult:
+        """Parse ids from context lines and call summarize_and_save."""
         try:
             # context should contain user_id and thread_id
             lines = context.split('\n') if context else []

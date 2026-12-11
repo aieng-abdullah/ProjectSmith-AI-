@@ -1,3 +1,5 @@
+"""planner_node — streams the phased project plan from the raw idea."""
+
 # planner.py
 import logging
 from langchain_core.messages import AIMessage
@@ -10,6 +12,7 @@ _service = LLMService(prompt_type="planner")
 
 
 def planner_node(state: AgentState) -> dict:
+    """Stream phased plan; forward chunks to stream_callback when set."""
     full_response = ""
     callback = state.get("stream_callback")
 

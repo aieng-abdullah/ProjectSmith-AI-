@@ -1,3 +1,5 @@
+"""Supervisor graph — intent routing, parallel fan-out (cost/edge), doc assembly."""
+
 # agents/supervisor/supervisor.py
 from langgraph.graph import StateGraph, START, END
 from langgraph.types import Send

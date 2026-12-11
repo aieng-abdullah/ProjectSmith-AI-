@@ -1,3 +1,5 @@
+"""Base class for supervisor sub-agents with fault-tolerant execution."""
+
 # agents/sub_agents/base.py
 import logging
 from typing import Optional
@@ -7,12 +9,16 @@ logger = logging.getLogger(__name__)
 
 
 class BaseSubAgent:
+    """Abstract sub-agent: subclasses implement run(); _safe_run wraps it."""
+
     name: str
 
     def run(self, idea: str, context: str) -> SubAgentResult:
+        """Execute the agent. Must be overridden by subclasses."""
         raise NotImplementedError
 
     def _safe_run(self, idea: str, context: str) -> SubAgentResult:
+        """Run the agent, catching exceptions into a failed SubAgentResult."""
         try:
             logger.info(f"[{self.name}] start | idea={idea[:50]}...")
             result = self.run(idea, context)

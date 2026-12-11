@@ -1,3 +1,5 @@
+"""doc_node — streams the final PRD assembled from plan, cost, and edges."""
+
 import logging
 from langchain_core.messages import AIMessage
 from agents.state import AgentState
@@ -10,6 +12,7 @@ llm = LLMService(prompt_type="doc")
 
 
 def doc_node(state: AgentState) -> dict:
+    """Stream PRD from idea + plan/cost/edges (each truncated to 500 chars)."""
     time.sleep(5)
     full_response = ""
 

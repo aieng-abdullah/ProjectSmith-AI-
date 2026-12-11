@@ -1,3 +1,5 @@
+"""Supervisor intent router — deterministic command matching with LLM fallback."""
+
 # agents/supervisor/router.py
 from langchain_core.messages import HumanMessage
 from llms.model import LLMService

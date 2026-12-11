@@ -1,3 +1,5 @@
+"""Prompt templates for each agent persona (advisor, chat, planner, cost, edge_case, doc)."""
+
 advisor_prompt = """
 SYSTEM ROLE:
 You are a friendly startup advisor helping non-technical founders plan their project or business idea.

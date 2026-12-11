@@ -1,3 +1,5 @@
+"""PlannerAgent — runs planner_node to produce the phased project plan."""
+
 # agents/sub_agents/planner_agent.py
 from agents.sub_agents.base import BaseSubAgent
 from agents.supervisor_state import SubAgentResult
@@ -6,9 +8,12 @@ from agents.state import AgentState
 
 
 class PlannerAgent(BaseSubAgent):
+    """Wraps planner_node; context param unused (plan generated from idea)."""
+
     name = "planner"
 
     def run(self, idea: str, context: str) -> SubAgentResult:
+        """Build plan-mode AgentState and return planner output."""
         state = AgentState(
             messages=[],
             user_input=idea,

@@ -11,6 +11,7 @@ logger = logging.getLogger(__name__)
 
 
 def _create_client():
+    """Return Supabase client, or None if unconfigured/failed (never raises)."""
     if not settings.SUPABASE_URL or not settings.SUPABASE_KEY:
         logger.warning(
             "Supabase LTM disabled: SUPABASE_URL and SUPABASE_KEY are required"
@@ -28,6 +29,7 @@ client = _create_client()
 
 
 def init_ltm():
+    """Log whether LTM is active; call once at API startup."""
     if client:
         logger.info("Supabase LTM ready")
     else:
@@ -40,6 +42,7 @@ def init_ltm():
 
 
 def save_summary(user_id: str, persona: str, summary: str) -> bool:
+    """Insert a summary row; False if unconfigured or insert fails."""
     if client is None:
         logger.warning("Skipping save_summary because Supabase is not configured")
         return False
@@ -61,6 +64,7 @@ def save_summary(user_id: str, persona: str, summary: str) -> bool:
 
 
 def save_fact(user_id: str, persona: str, facts: str) -> bool:
+    """Insert a fact row; False if unconfigured or insert fails."""
     if client is None:
         logger.warning("Skipping save_fact because Supabase is not configured")
         return False
