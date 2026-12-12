@@ -1,10 +1,11 @@
-"""edge_case_node — streams risk analysis from plan and cost context."""
+"""edge_case_node — streams risk analysis from plan, cost, and competitor context."""
 
 import logging
 
 from langchain_core.messages import AIMessage
 
 from agents.state import AgentState
+from agents.tools.web_search import format_search, search_competitors
 from llms.model import LLMService
 
 logger = logging.getLogger(__name__)
@@ -13,7 +14,8 @@ llm = LLMService(prompt_type="edge_case")
 
 
 def edge_case_node(state: AgentState) -> dict:
-    """Stream risk analysis from idea + full plan (cost empty — parallel stage)."""
+    """Stream risk analysis from idea + full plan + competitor context."""
+    competitor_data = format_search(search_competitors(state.get("user_input", "")))
     full_response = ""
     for chunk in llm.generate({
         **state,
@@ -22,6 +24,7 @@ def edge_case_node(state: AgentState) -> dict:
 Project idea: {state.get('user_input', '')}
 Plan: {state.get('plan', '')}
 Cost: {state.get('cost', '')}
+Competitor context: {competitor_data}
 """
     }):
         full_response += chunk

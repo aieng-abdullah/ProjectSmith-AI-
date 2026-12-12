@@ -113,12 +113,12 @@ Product promise: turn startup idea into validated plan — stress-test assumptio
 - [x] B4 Fault tolerance: planner fails → cost/edge fall back to raw idea; doc degrades gracefully
 
 ## Phase C — Brave Search + honest failures
-- [ ] C1 Rewrite `src/agents/tools/web_search.py` → Brave API (`X-Subscription-Token: BRAVE_API_KEY`), 8s timeout, max 2 results
-- [ ] C2 Env `BRAVE_API_KEY` optional — missing → `{"ok": false, "reason": "not_configured"}`
-- [ ] C3 Query builder: short idea title only (~120 chars), never full transcript
-- [ ] C4 `search_pricing(idea)` → `pricing {idea} cost 2026`; wire `search_competitors` into edge/market context (currently dead)
-- [ ] C5 Prompts rule: empty results → tag all numbers `[estimate]`, never invent precise prices
-- [ ] C6 requirements: `-duckduckgo-search -ddgs`; add `.env.example` with `BRAVE_API_KEY`
+- [x] C1 Rewrite `src/agents/tools/web_search.py` → Brave API (`X-Subscription-Token: BRAVE_API_KEY`), 8s timeout, max 2 results
+- [x] C2 Env `BRAVE_API_KEY` optional — missing → `{"ok": false, "reason": "not_configured"}`
+- [x] C3 Query builder: short idea title only (~120 chars), never full transcript
+- [x] C4 `search_pricing(idea)` → `pricing {idea} cost 2026`; wire `search_competitors` into edge/market context (currently dead)
+- [x] C5 Prompts rule: empty results → tag all numbers `[estimate]`, never invent precise prices
+- [x] C6 requirements: `-duckduckgo-search -ddgs`; add `.env.example` with `BRAVE_API_KEY`
 
 ## Phase D — Prompt rewrites + output contracts (`src/llms/prompts.py`)
 - [ ] D1 **Planner** (~600w): sections `## Assumptions` (statement | risk | validation) · `## Phases` (3-5: goal, deliverables, deps, timeline, success metric) · `## Scope` in/out · `## First 5 steps`

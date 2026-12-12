@@ -21,7 +21,12 @@ def test_sub_agents_run_standalone(monkeypatch):
         cost_node.llm, "generate", lambda *args, **kwargs: iter(["cost-output"])
     )
     monkeypatch.setattr(
-        "agents.tools.web_search.search_pricing", lambda query: "pricing-data"
+        "agents.tools.web_search.search_pricing",
+        lambda query: {"ok": True, "results": [{"title": "T", "url": "u", "snippet": "S"}]},
+    )
+    monkeypatch.setattr(
+        "agents.tools.web_search.search_competitors",
+        lambda query: {"ok": True, "results": []},
     )
     monkeypatch.setattr(
         edge_case_node.llm, "generate", lambda *args, **kwargs: iter(["edges-output"])

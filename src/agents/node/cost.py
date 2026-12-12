@@ -5,7 +5,7 @@ import logging
 from langchain_core.messages import AIMessage
 
 from agents.state import AgentState
-from agents.tools.web_search import search_pricing
+from agents.tools.web_search import format_search, search_pricing
 from llms.model import LLMService
 
 logger = logging.getLogger(__name__)
@@ -15,7 +15,7 @@ llm = LLMService(prompt_type="cost")
 
 def cost_node(state: AgentState) -> dict:
     """Stream cost advice from idea + full plan + web pricing data."""
-    pricing_data = search_pricing(state.get("user_input", ""))
+    pricing_data = format_search(search_pricing(state.get("user_input", "")))
     full_response = ""
     for chunk in llm.generate({
         **state,
