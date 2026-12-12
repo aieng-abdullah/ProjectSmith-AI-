@@ -121,12 +121,12 @@ Product promise: turn startup idea into validated plan — stress-test assumptio
 - [x] C6 requirements: `-duckduckgo-search -ddgs`; add `.env.example` with `BRAVE_API_KEY`
 
 ## Phase D — Prompt rewrites + output contracts (`src/llms/prompts.py`)
-- [ ] D1 **Planner** (~600w): sections `## Assumptions` (statement | risk | validation) · `## Phases` (3-5: goal, deliverables, deps, timeline, success metric) · `## Scope` in/out · `## First 5 steps`
-- [ ] D2 **Cost**: `## One-time` / `## Monthly` / `## Free-tier path` / `## Total (3 months)` — every line tagged `[search]` or `[estimate]`; delete hardcoded example prices (`prompts.py:144-145`); arithmetic must add up
-- [ ] D3 **Edge cases** (~450w): each risk = `Severity × Likelihood` + what/impact/mitigation/trigger signal; MUST cover ≥1 of: technical · adoption · cost blowout · legal · abuse/security · platform risk; **minimum 6 risks**; no filler
-- [ ] D4 **Doc/PRD**: real 9-section PRD (Summary, Problem, Assumptions, Requirements, Phases, Cost, Risks, Non-goals, Open questions) — not 280-word brief
-- [ ] D5 Fix "FULL CONVERSATION LOG" lie in all 4 prompts → "conversation or single idea"
-- [ ] D6 Validation gate: required headers present, else one retry with missing-headers message; `success=True` only if pass
+- [x] D1 **Planner** (~600w): sections `## Assumptions` (statement | risk | validation) · `## Phases` (3-5: goal, deliverables, deps, timeline, success metric) · `## Scope` in/out · `## First 5 steps`
+- [x] D2 **Cost**: `## One-time` / `## Monthly` / `## Free-tier path` / `## Total (3 months)` — every line tagged `[search]` or `[estimate]`; delete hardcoded example prices (`prompts.py:144-145`); arithmetic must add up
+- [x] D3 **Edge cases** (~450w): each risk = `Severity × Likelihood` + what/impact/mitigation/trigger signal; MUST cover ≥1 of: technical · adoption · cost blowout · legal · abuse/security · platform risk; **minimum 6 risks**; no filler
+- [x] D4 **Doc/PRD**: real 9-section PRD (Summary, Problem, Assumptions, Requirements, Phases, Cost, Risks, Non-goals, Open questions) — not 280-word brief
+- [x] D5 Fix "FULL CONVERSATION LOG" lie in all 4 prompts → "conversation or single idea"
+- [x] D6 Validation gate: required headers present, else one retry with missing-headers message; `success=True` only if pass
 
 ## Phase E — Live streaming progress
 - [ ] E1 `plan_stream` emits status events: `{"node", "status": "started"|"done", "data"}` — `api/main.py`

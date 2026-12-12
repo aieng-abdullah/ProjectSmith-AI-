@@ -59,7 +59,7 @@ class TestLLMService:
         prompt = service.get_prompt("planner")
 
         assert isinstance(prompt, ChatPromptTemplate)
-        assert "phase 1 — build this first" in prompt.messages[0].prompt.template.lower()
+        assert "## assumptions" in prompt.messages[0].prompt.template.lower()
 
     def test_get_prompt_invalid(self):
         """Test that invalid prompt type raises ValueError."""
