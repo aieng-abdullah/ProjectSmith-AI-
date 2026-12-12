@@ -22,7 +22,6 @@ class PlannerAgent(BaseSubAgent):
             cost="",
             edges="",
             prd="",
-            mode="plan"
         )
         result = planner_node(state)
         output = result.get("plan", "")

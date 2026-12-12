@@ -13,15 +13,15 @@ llm = LLMService(prompt_type="edge_case")
 
 
 def edge_case_node(state: AgentState) -> dict:
-    """Stream risk analysis from idea + plan/cost context."""
+    """Stream risk analysis from idea + full plan (cost empty — parallel stage)."""
     full_response = ""
     for chunk in llm.generate({
         **state,
         "messages": [],
         "user_input": f"""
 Project idea: {state.get('user_input', '')}
-Plan: {state.get('plan', '')[:500]}
-Cost: {state.get('cost', '')[:500]}
+Plan: {state.get('plan', '')}
+Cost: {state.get('cost', '')}
 """
     }):
         full_response += chunk

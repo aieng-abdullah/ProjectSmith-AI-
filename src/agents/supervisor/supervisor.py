@@ -22,19 +22,21 @@ def supervisor_node(state: SupervisorState) -> dict:
 
 
 def run_planner(state: SupervisorState) -> dict:
-    """Runs PlannerAgent."""
+    """Runs PlannerAgent; stores output in planner_output for cost/edge fan-out."""
     agent = PlannerAgent()
     result = agent._safe_run(state["idea"], state.get("context", ""))
     return {
         "planner_result": result,
+        "planner_output": result["output"],
         "plan": result["output"],
     }
 
 
 def run_cost(state: SupervisorState) -> dict:
-    """Runs CostAgent."""
+    """Runs CostAgent with real plan (falls back to raw idea if planner failed)."""
     agent = CostAgent()
-    result = agent._safe_run(state["idea"], state.get("context", ""))
+    plan_ctx = state.get("planner_output") or state.get("context") or state.get("idea", "")
+    result = agent._safe_run(state["idea"], plan_ctx)
     return {
         "cost_result": result,
         "cost": result["output"],
@@ -42,9 +44,10 @@ def run_cost(state: SupervisorState) -> dict:
 
 
 def run_edge_case(state: SupervisorState) -> dict:
-    """Runs EdgeCaseAgent."""
+    """Runs EdgeCaseAgent with real plan (falls back to raw idea if planner failed)."""
     agent = EdgeCaseAgent()
-    result = agent._safe_run(state["idea"], state.get("context", ""))
+    plan_ctx = state.get("planner_output") or state.get("context") or state.get("idea", "")
+    result = agent._safe_run(state["idea"], plan_ctx)
     return {
         "edge_case_result": result,
         "edges": result["output"],
@@ -82,11 +85,7 @@ def route_from_supervisor(state: SupervisorState):
     intent = state.get("intent", "validate")
 
     if intent == "plan":
-        return [
-            Send("planner", state),
-            Send("cost", state),
-            Send("edge_case", state),
-        ]
+        return "planner"
     elif intent == "validate":
         return "chat"
     elif intent == "new":
@@ -101,9 +100,12 @@ def route_from_supervisor(state: SupervisorState):
     return "chat"
 
 
-def route_after_parallel(state: SupervisorState):
-    """After parallel agents complete, route to doc."""
-    return "doc"
+def route_after_planner(state: SupervisorState):
+    """After planner completes, fan-out cost and edge_case in parallel."""
+    return [
+        Send("cost", state),
+        Send("edge_case", state),
+    ]
 
 
 def route_after_doc(state: SupervisorState):
@@ -137,12 +139,13 @@ def build_supervisor():
     # Entry point
     builder.set_entry_point("supervisor")
 
-    # Supervisor routing
+    # Supervisor routing: plan → planner; others → chat/memory
     builder.add_conditional_edges("supervisor", route_from_supervisor)
 
-    # Parallel agents → doc
-    for agent in ["planner", "cost", "edge_case"]:
-        builder.add_edge(agent, "doc")
+    # Planner → fan-out cost + edge_case (parallel) → doc
+    builder.add_conditional_edges("planner", route_after_planner)
+    builder.add_edge("cost", "doc")
+    builder.add_edge("edge_case", "doc")
 
     # Doc → END
     builder.add_edge("doc", END)

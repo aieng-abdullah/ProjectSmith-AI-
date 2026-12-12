@@ -14,7 +14,7 @@ llm = LLMService(prompt_type="cost")
 
 
 def cost_node(state: AgentState) -> dict:
-    """Stream cost advice from idea + plan[:500] + web pricing data."""
+    """Stream cost advice from idea + full plan + web pricing data."""
     pricing_data = search_pricing(state.get("user_input", ""))
     full_response = ""
     for chunk in llm.generate({
@@ -22,7 +22,7 @@ def cost_node(state: AgentState) -> dict:
         "messages": [],
         "user_input": f"""
 Project idea: {state.get('user_input', '')}
-Plan: {state.get('plan', '')[:500]}
+Plan: {state.get('plan', '')}
 Real pricing data from web: {pricing_data}
 """
     }):
