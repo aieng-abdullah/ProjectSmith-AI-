@@ -8,36 +8,32 @@ from agents.supervisor_state import SubAgentResult
 
 
 class DocAgent(BaseSubAgent):
-    """Wraps doc_node; parses PLAN:/COST:/EDGES: lines out of context."""
+    """Wraps doc_node; accepts structured plan/cost/edges dict as context."""
 
     name = "doc"
 
-    def run(self, idea: str, context: str) -> SubAgentResult:
-        """Parse prefixed context into fields, run doc_node, return PRD."""
-        # context should contain plan, cost, edges results
-        # Parse context to extract individual components
-        lines = context.split('\n') if context else []
-        plan = ""
-        cost = ""
-        edges = ""
-        
-        for line in lines:
-            if line.startswith("PLAN:"):
-                plan = line.replace("PLAN:", "").strip()
-            elif line.startswith("COST:"):
-                cost = line.replace("COST:", "").strip()
-            elif line.startswith("EDGES:"):
-                edges = line.replace("EDGES:", "").strip()
-        
+    def run(self, idea: str, context: dict) -> SubAgentResult:
+        """Build AgentState from structured context, run doc_node, return PRD."""
+        if not isinstance(context, dict):
+            return SubAgentResult(
+                agent_name=self.name,
+                output="",
+                success=False,
+                error="DocAgent context must be a dict with plan/cost/edges",
+            )
+
+        plan = context.get("plan", "")
+        cost = context.get("cost", "")
+        edges = context.get("edges", "")
+
         state = AgentState(
             messages=[],
             user_input=idea,
             ready_to_plan=True,
-            plan=plan[:500],
-            cost=cost[:500],
-            edges=edges[:500],
+            plan=plan,
+            cost=cost,
+            edges=edges,
             prd="",
-            mode="plan"
         )
         result = doc_node(state)
         output = result.get("prd", "")

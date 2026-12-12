@@ -1,7 +1,6 @@
 """cost_node — streams budget/stack advice from plan and web pricing data."""
 
 import logging
-import time
 
 from langchain_core.messages import AIMessage
 
@@ -16,7 +15,6 @@ llm = LLMService(prompt_type="cost")
 
 def cost_node(state: AgentState) -> dict:
     """Stream cost advice from idea + plan[:500] + web pricing data."""
-    time.sleep(5)
     pricing_data = search_pricing(state.get("user_input", ""))
     full_response = ""
     for chunk in llm.generate({

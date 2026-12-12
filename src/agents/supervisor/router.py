@@ -9,6 +9,16 @@ logger = logging.getLogger(__name__)
 
 llm = LLMService(prompt_type="chat")
 
+PLAN_TRIGGERS = {
+    "plan it",
+    "plan this",
+    "build it",
+    "let's plan",
+    "lets plan",
+    "go",
+    "start planning",
+}
+
 
 def classify_intent(messages: list) -> str:
     """
@@ -23,7 +33,7 @@ def classify_intent(messages: list) -> str:
     content = last_message.content.lower() if hasattr(last_message, 'content') else str(last_message)
     
     # Deterministic routing for known commands
-    if "plan it" in content:
+    if content.strip() in PLAN_TRIGGERS:
         return "plan"
     elif content.strip() == "new":
         return "new"
@@ -36,10 +46,10 @@ def classify_intent(messages: list) -> str:
     
     # LLM fallback for ambiguous messages
     try:
-        response = llm.generate({
+        response = next(llm.generate({
             "messages": messages,
             "user_input": f"Classify this message as one of: plan, validate, new, memories, clearmemory, quit. Message: {content}"
-        })
+        }), "")
         intent = response.strip().lower()
         valid_intents = ["plan", "validate", "new", "memories", "clearmemory", "quit"]
         if intent in valid_intents:

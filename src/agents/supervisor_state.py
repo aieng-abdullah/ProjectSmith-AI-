@@ -14,7 +14,11 @@ class SubAgentResult(TypedDict):
 
 
 class SupervisorState(TypedDict):
-    """Supervisor graph state: idea, intent, and per-agent result slots."""
+    """Supervisor graph state: idea, intent, and per-agent result slots.
+
+    plan/cost/edges hold full agent outputs (no truncation) and feed DocAgent
+    as a structured dict via run_doc.
+    """
 
     messages: list
     idea: str
