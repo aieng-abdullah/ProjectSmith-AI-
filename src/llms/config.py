@@ -23,6 +23,8 @@ class Settings:
     """Immutable runtime configuration loaded from environment variables."""
 
     GROQ_API_KEY: str
+    BRAVE_API_KEY: str
+    BRAVE_API_URL: str
     MODEL_NAME: str
     TEMPERATURE: float
     STREAMING: bool
@@ -38,6 +40,10 @@ class Settings:
     def load() -> "Settings":
         """Read env vars (with dev defaults) into a Settings instance."""
         groq_api_key = os.getenv("GROQ_API_KEY", "")
+        brave_api_key = os.getenv("BRAVE_API_KEY", "")
+        brave_api_url = os.getenv(
+            "BRAVE_API_URL", "https://api.search.brave.com/res/v1/web/search"
+        )
         postgres_url = os.getenv("POSTGRES_URL", "postgresql://test:test@localhost:5432/test")
         fast_api = os.getenv("FAST_API", "http://localhost:8000")
         supabase_url = os.getenv("SUPABASE_URL", "")
@@ -45,6 +51,8 @@ class Settings:
 
         return Settings(
             GROQ_API_KEY=groq_api_key,
+            BRAVE_API_KEY=brave_api_key,
+            BRAVE_API_URL=brave_api_url,
             MODEL_NAME=os.getenv("MODEL_NAME", "openai/gpt-oss-120b"),
             TEMPERATURE=float(os.getenv("TEMPERATURE", "0.7")),
             STREAMING=os.getenv("STREAMING", "true").lower() == "true",

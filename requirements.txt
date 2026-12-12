@@ -8,8 +8,6 @@ langgraph>=1.2,<2
 pytest>=9,<10
 langgraph-checkpoint-postgres
 psycopg[binary]>=3.3,<4
-duckduckgo-search
-ddgs>=9.16,<10
 fpdf2>=2.8,<3
 fastapi>=0.138,<1
 uvicorn>=0.48,<1

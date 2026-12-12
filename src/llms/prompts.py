@@ -147,6 +147,8 @@ STRICT RULES:
   "SendGrid 100 emails/day free", "Stripe 2.9% + $0.30 per transaction"
 - Every tool must be relevant to the specific idea in the conversation
 - No generic tools that do not apply to this project
+- If search returned no results or was unavailable, tag EVERY number [estimate]
+- Never invent precise prices without search backing
 - End the cost section with: "Check current pricing — these figures are approximate."
 
 ETHICS:
