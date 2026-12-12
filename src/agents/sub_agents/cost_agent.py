@@ -8,7 +8,7 @@ from agents.supervisor_state import SubAgentResult
 
 
 class CostAgent(BaseSubAgent):
-    """Wraps cost_node; treats context as the plan to price out."""
+    """Wraps cost_node; context is the planner's full plan to price out."""
 
     name = "cost"
 
@@ -18,11 +18,10 @@ class CostAgent(BaseSubAgent):
             messages=[],
             user_input=idea,
             ready_to_plan=True,
-            plan=context,  # Use context as plan for cost node
+            plan=context,
             cost="",
             edges="",
             prd="",
-            mode="plan"
         )
         result = cost_node(state)
         output = result.get("cost", "")

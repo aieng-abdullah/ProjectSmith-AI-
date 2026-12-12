@@ -8,21 +8,20 @@ from agents.supervisor_state import SubAgentResult
 
 
 class EdgeCaseAgent(BaseSubAgent):
-    """Wraps edge_case_node; passes context as both plan and cost (truncated)."""
+    """Wraps edge_case_node; context is the planner's full plan (cost runs parallel, empty)."""
 
     name = "edge_case"
 
     def run(self, idea: str, context: str) -> SubAgentResult:
-        """Build plan-mode AgentState and return risk/edge-case output."""
+        """Build plan-mode AgentState with plan=context, cost empty; return risks."""
         state = AgentState(
             messages=[],
             user_input=idea,
             ready_to_plan=True,
-            plan=context[:500] if context else "",
-            cost=context[:500] if context else "",
+            plan=context,
+            cost="",
             edges="",
             prd="",
-            mode="plan"
         )
         result = edge_case_node(state)
         output = result.get("edges", "")

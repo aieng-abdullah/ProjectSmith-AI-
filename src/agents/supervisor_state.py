@@ -16,6 +16,7 @@ class SubAgentResult(TypedDict):
 class SupervisorState(TypedDict):
     """Supervisor graph state: idea, intent, and per-agent result slots.
 
+    planner_output holds the full planner result for cost/edge fan-out.
     plan/cost/edges hold full agent outputs (no truncation) and feed DocAgent
     as a structured dict via run_doc.
     """
@@ -24,6 +25,7 @@ class SupervisorState(TypedDict):
     idea: str
     context: str
     intent: str
+    planner_output: str | None
     plan: str | None
     cost: str | None
     edges: str | None

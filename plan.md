@@ -107,10 +107,10 @@ Product promise: turn startup idea into validated plan — stress-test assumptio
 - [x] A5 Chat LTM injection: load real LTM, not user message — `chat_agent.py:23`, `model.py:154`
 
 ## Phase B — Hybrid sequential pipeline
-- [ ] B1 `SupervisorState` gains `planner_output: str`
-- [ ] B2 `route_from_supervisor`: planner node first → `route_after_planner` → fan-out Send(cost), Send(edge) → doc
-- [ ] B3 Cost/Edge prompts receive real plan as `Plan:` input (not truncated conversation)
-- [ ] B4 Fault tolerance: planner fails → cost/edge fall back to raw idea; doc degrades gracefully
+- [x] B1 `SupervisorState` gains `planner_output: str`
+- [x] B2 `route_from_supervisor`: planner node first → `route_after_planner` → fan-out Send(cost), Send(edge) → doc
+- [x] B3 Cost/Edge prompts receive real plan as `Plan:` input (not truncated conversation)
+- [x] B4 Fault tolerance: planner fails → cost/edge fall back to raw idea; doc degrades gracefully
 
 ## Phase C — Brave Search + honest failures
 - [ ] C1 Rewrite `src/agents/tools/web_search.py` → Brave API (`X-Subscription-Token: BRAVE_API_KEY`), 8s timeout, max 2 results
