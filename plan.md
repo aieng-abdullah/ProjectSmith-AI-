@@ -100,11 +100,11 @@ Product promise: turn startup idea into validated plan — stress-test assumptio
 ---
 
 ## Phase A — Bugfixes (land first)
-- [ ] A1 DocAgent parser: pass structured dict through supervisor state; kill line-prefix parsing + `[:500]` truncation — `sub_agents/doc_agent.py`, `supervisor/supervisor.py`, `supervisor_state.py`
-- [ ] A2 Router LLM fallback: `llm.generate()` returns generator → `next(...)`; align triggers (`go`, `build it`, `plan this`, `start planning`) — `supervisor/router.py`
-- [ ] A3 Remove `time.sleep(5)` from cost/edge/doc nodes — `node/cost.py:14`, `edge_case.py:14`, `doc_node.py:13`
-- [ ] A4 Therapy leftovers → startup-advisor framing — `ltm_manager.py:43,95`
-- [ ] A5 Chat LTM injection: load real LTM, not user message — `chat_agent.py:23`, `model.py:154`
+- [x] A1 DocAgent parser: pass structured dict through supervisor state; kill line-prefix parsing + `[:500]` truncation — `sub_agents/doc_agent.py`, `supervisor/supervisor.py`, `supervisor_state.py`, `node/doc_node.py`
+- [x] A2 Router LLM fallback: `llm.generate()` returns generator → `next(...)`; align triggers (`go`, `build it`, `plan this`, `start planning`) — `supervisor/router.py`
+- [x] A3 Remove `time.sleep(5)` from cost/edge/doc nodes — `node/cost.py:14`, `edge_case.py:14`, `doc_node.py:13`
+- [x] A4 Therapy leftovers → startup-advisor framing — `ltm_manager.py:43,95`
+- [x] A5 Chat LTM injection: load real LTM, not user message — `chat_agent.py:23`, `model.py:154`
 
 ## Phase B — Hybrid sequential pipeline
 - [ ] B1 `SupervisorState` gains `planner_output: str`

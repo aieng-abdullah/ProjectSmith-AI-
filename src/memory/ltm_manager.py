@@ -41,9 +41,9 @@ def summarize_and_save(
     transcript_text = "\n".join(transcript)
 
     prompt = ChatPromptTemplate.from_messages([
-        ("system", "You summarize therapy conversations clearly and concisely."),
+        ("system", "You summarize startup planning conversations clearly and concisely."),
         ("human", """Summarize this conversation in 3-5 sentences.
-Focus on: key topics, user emotional state, important facts mentioned.
+Focus on: key topics, user goals, constraints, preferences, important facts mentioned.
 This summary will be injected into future sessions as memory context.
 
 Conversation:
@@ -93,7 +93,7 @@ def extract_and_save_facts(
     prompt = ChatPromptTemplate.from_messages([
         ("system", "You extract key facts about users from conversations."),
         ("human", """Extract key facts about the user from this conversation.
-Focus on: name, age, location, occupation, emotional state, life events, goals.
+Focus on: project interests, domain expertise, budget signals, goals, constraints.
 Write as short bullet points.
 If no clear facts found, return exactly: 'no facts found'
 

@@ -17,18 +17,15 @@ def test_sub_agents_run_standalone(monkeypatch):
     monkeypatch.setattr(
         planner_node._service, "generate", lambda *args, **kwargs: iter(["plan-output"])
     )
-    monkeypatch.setattr(cost_node.time, "sleep", lambda *_args, **_kwargs: None)
     monkeypatch.setattr(
         cost_node.llm, "generate", lambda *args, **kwargs: iter(["cost-output"])
     )
     monkeypatch.setattr(
         "agents.tools.web_search.search_pricing", lambda query: "pricing-data"
     )
-    monkeypatch.setattr(edge_case_node.time, "sleep", lambda *_args, **_kwargs: None)
     monkeypatch.setattr(
         edge_case_node.llm, "generate", lambda *args, **kwargs: iter(["edges-output"])
     )
-    monkeypatch.setattr(doc_node.time, "sleep", lambda *_args, **_kwargs: None)
     monkeypatch.setattr(
         doc_node.llm, "generate", lambda *args, **kwargs: iter(["prd-output"])
     )
@@ -43,7 +40,8 @@ def test_sub_agents_run_standalone(monkeypatch):
     cost_result = CostAgent().run("idea", "plan text")
     edge_result = EdgeCaseAgent().run("idea", "plan text")
     doc_result = DocAgent().run(
-        "idea", "PLAN: plan text\nCOST: cost text\nEDGES: edges text"
+        "idea",
+        {"plan": "plan text", "cost": "cost text", "edges": "edges text"},
     )
     chat_result = ChatAgent().run("idea", "ltm-context")
     memory_result = MemoryAgent().run("idea", "USER_ID:test\nTHREAD_ID:thread123")
@@ -57,3 +55,9 @@ def test_sub_agents_run_standalone(monkeypatch):
     assert chat_result["output"] == "chat-output"
     assert memory_result["success"] is True
     assert "thread123" in memory_result["output"]
+
+
+def test_doc_agent_rejects_non_dict_context():
+    result = DocAgent().run("idea", "PLAN: only first line")
+    assert result["success"] is False
+    assert result["output"] == ""

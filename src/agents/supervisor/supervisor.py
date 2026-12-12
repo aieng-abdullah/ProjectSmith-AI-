@@ -52,18 +52,13 @@ def run_edge_case(state: SupervisorState) -> dict:
 
 
 def run_doc(state: SupervisorState) -> dict:
-    """Runs DocAgent with whatever results arrived."""
+    """Runs DocAgent with structured plan/cost/edges from state."""
     agent = DocAgent()
-    # Build context from available results
-    context_parts = []
-    if state.get("planner_result") and state["planner_result"]["success"]:
-        context_parts.append(f"PLAN:{state['planner_result']['output']}")
-    if state.get("cost_result") and state["cost_result"]["success"]:
-        context_parts.append(f"COST:{state['cost_result']['output']}")
-    if state.get("edge_case_result") and state["edge_case_result"]["success"]:
-        context_parts.append(f"EDGES:{state['edge_case_result']['output']}")
-
-    context = "\n".join(context_parts)
+    context = {
+        "plan": state.get("plan") or "",
+        "cost": state.get("cost") or "",
+        "edges": state.get("edges") or "",
+    }
     result = agent._safe_run(state["idea"], context)
     return {
         "doc_result": result,
@@ -71,10 +66,11 @@ def run_doc(state: SupervisorState) -> dict:
     }
 
 
-def run_chat(state: SupervisorState) -> dict:
-    """Runs ChatAgent."""
+def run_chat(state: SupervisorState, config) -> dict:
+    """Runs ChatAgent with real LTM context from graph config."""
     agent = ChatAgent()
-    result = agent._safe_run(state["idea"], state.get("context", ""))
+    ltm_context = config.get("configurable", {}).get("ltm_context", "")
+    result = agent._safe_run(state["idea"], ltm_context)
     return {
         "chat_result": result,
         "messages": [AIMessage(content=result["output"])] if result["output"] else [],

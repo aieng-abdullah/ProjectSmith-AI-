@@ -1,7 +1,6 @@
 """doc_node — streams the final PRD assembled from plan, cost, and edges."""
 
 import logging
-import time
 
 from langchain_core.messages import AIMessage
 
@@ -14,8 +13,7 @@ llm = LLMService(prompt_type="doc")
 
 
 def doc_node(state: AgentState) -> dict:
-    """Stream PRD from idea + plan/cost/edges (each truncated to 500 chars)."""
-    time.sleep(5)
+    """Stream PRD from idea + full plan/cost/edges (no truncation)."""
     full_response = ""
 
     for chunk in llm.generate({
@@ -23,9 +21,9 @@ def doc_node(state: AgentState) -> dict:
         "messages": [],
         "user_input": f"""
 Project idea: {state.get('user_input', '')}
-Plan: {state.get('plan', '')[:500]}
-Cost advice: {state.get('cost', '')[:500]}
-Risks and edge cases: {state.get('edges', '')[:500]}
+Plan: {state.get('plan', '')}
+Cost advice: {state.get('cost', '')}
+Risks and edge cases: {state.get('edges', '')}
 """
     }):
         full_response += chunk
