@@ -18,3 +18,4 @@ class AgentState(TypedDict):
     cost:            str
     edges:           str
     prd:             str
+    retry_note:      str

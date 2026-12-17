@@ -112,6 +112,26 @@ def test_brave_search_http_error(monkeypatch):
     assert result == {"ok": False, "reason": "http_error"}
 
 
+def test_brave_search_bad_json_returns_parse_error(monkeypatch):
+    monkeypatch.setattr(
+        "agents.tools.web_search.settings",
+        type("S", (), {"BRAVE_API_KEY": "test-key", "BRAVE_API_URL": "https://example.com"})(),
+    )
+
+    class FakeResp:
+        status_code = 200
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            raise ValueError("not json")
+
+    with patch("agents.tools.web_search.httpx.get", return_value=FakeResp()):
+        result = brave_search("q")
+    assert result == {"ok": False, "reason": "parse_error"}
+
+
 def test_search_pricing_query_shape(monkeypatch):
     captured = {}
 

@@ -37,4 +37,3 @@ class SupervisorState(TypedDict):
     edge_case_result: SubAgentResult | None
     doc_result: SubAgentResult | None
     chat_result: SubAgentResult | None
-    memory_result: SubAgentResult | None

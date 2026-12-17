@@ -5,15 +5,28 @@ from agents.node.doc_node import doc_node
 from agents.state import AgentState
 from agents.sub_agents.base import BaseSubAgent
 from agents.supervisor_state import SubAgentResult
+from llms.validate import build_retry_note, validate_headers
+
+REQUIRED_HEADERS = [
+    "## Summary",
+    "## Problem",
+    "## Assumptions",
+    "## Requirements",
+    "## Phases",
+    "## Cost",
+    "## Risks",
+    "## Non-goals",
+    "## Open questions",
+]
 
 
 class DocAgent(BaseSubAgent):
-    """Wraps doc_node; accepts structured plan/cost/edges dict as context."""
+    """Wraps doc_node; accepts structured dict, validates 9-section PRD."""
 
     name = "doc"
 
     def run(self, idea: str, context: dict) -> SubAgentResult:
-        """Build AgentState from structured context, run doc_node, return PRD."""
+        """Build AgentState from structured context, gate on 9-section PRD."""
         if not isinstance(context, dict):
             return SubAgentResult(
                 agent_name=self.name,
@@ -34,12 +47,21 @@ class DocAgent(BaseSubAgent):
             cost=cost,
             edges=edges,
             prd="",
+            retry_note="",
         )
         result = doc_node(state)
         output = result.get("prd", "")
+
+        ok, missing = validate_headers(output, REQUIRED_HEADERS)
+        if not ok:
+            state["retry_note"] = build_retry_note(missing)
+            result = doc_node(state)
+            output = result.get("prd", "")
+            ok, missing = validate_headers(output, REQUIRED_HEADERS)
+
         return SubAgentResult(
             agent_name=self.name,
             output=output,
-            success=bool(output),
-            error=None
+            success=ok,
+            error=None if ok else f"missing headers: {', '.join(missing)}",
         )

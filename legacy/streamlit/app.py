@@ -1,9 +1,10 @@
-"""Streamlit chat UI — legacy frontend (archive planned, plan.md T4.1)."""
+"""Streamlit chat UI — archived frontend (plan.md T4.1; superseded by frontend/)."""
 
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
+import json
 import time
 import uuid
 from datetime import date, datetime, timedelta
@@ -407,6 +408,31 @@ if user_input:
         if is_planning:
             status = st.empty()
             status.markdown("🔨 **ProjectSmith is working on your plan...**")
+
+            chips_box = st.empty()
+            chip_state = {
+                "planner": "⏳",
+                "cost": "⏳",
+                "edge_case": "⏳",
+                "doc": "⏳",
+            }
+            chip_labels = {
+                "planner": "Planner",
+                "cost": "Cost",
+                "edge_case": "Edges",
+                "doc": "PRD",
+            }
+
+            def render_chips():
+                """Show per-agent started/done status chips."""
+                chips_box.markdown(
+                    " · ".join(
+                        f"{chip_labels[node]} {icon}"
+                        for node, icon in chip_state.items()
+                    )
+                )
+
+            render_chips()
             st.divider()
 
             st.markdown("**📋 Plan**")
@@ -425,40 +451,83 @@ if user_input:
             prd_box = st.empty()
             prd_box.markdown("_⏳ Waiting..._")
 
-            try:
-                conversation = build_context(st.session_state.messages)
+            acc = {"plan": "", "cost": "", "edges": "", "prd": ""}
 
-                result = req.post(
-                    f"{API}/plan",
+            def render_sections():
+                """Push accumulated agent output into the four result boxes."""
+                plan_box.markdown(
+                    escape_dollars(acc["plan"] or "_⏳ Analysing your idea..._")
+                )
+                cost_box.markdown(escape_dollars(acc["cost"] or "_⏳ Waiting..._"))
+                edges_box.markdown(escape_dollars(acc["edges"] or "_⏳ Waiting..._"))
+                prd_box.markdown(escape_dollars(acc["prd"] or "_⏳ Waiting..._"))
+
+            def stream_plan(conversation: str):
+                """POST /plan/stream; update chips and sections per NDJSON event."""
+                with req.post(
+                    f"{API}/plan/stream",
                     json={
                         "user_id": st.session_state.user_id,
                         "thread_id": st.session_state.thread_id,
                         "message": conversation,
                         "conversation": conversation,
                     },
-                    timeout=120,
-                ).json()
+                    timeout=180,
+                    stream=True,
+                ) as resp:
+                    resp.raise_for_status()
+                    resp.encoding = "utf-8"
+                    for line in resp.iter_lines(decode_unicode=True):
+                        if not line:
+                            continue
+                        event = json.loads(line)
+                        node = event.get("node", "")
+                        if node not in chip_state:
+                            continue
+                        if event.get("status") == "started":
+                            chip_state[node] = "🔄"
+                        elif event.get("status") == "done":
+                            chip_state[node] = "✅"
+                            data = event.get("data") or {}
+                            for key in acc:
+                                if key in data:
+                                    acc[key] = str(data[key])
+                        render_chips()
+                        render_sections()
 
-                plan_box.markdown(
-                    escape_dollars(result.get("plan", "_No plan returned._"))
-                )  # ← fixed
-                cost_box.markdown(
-                    escape_dollars(result.get("cost", "_No cost data returned._"))
-                )  # ← fixed
-                edges_box.markdown(
-                    escape_dollars(result.get("edges", "_No edge cases returned._"))
-                )  # ← fixed
-                prd_box.markdown(
-                    escape_dollars(result.get("prd", "_No brief returned._"))
-                )  # ← fixed
+            try:
+                conversation = build_context(st.session_state.messages)
+
+                try:
+                    stream_plan(conversation)
+                    if not any(acc.values()):
+                        raise RuntimeError("stream returned no plan data")
+                except (req.exceptions.RequestException, ValueError, RuntimeError):
+                    # E4 fallback: blocking /plan when streaming fails
+                    st.toast(
+                        "⚠️ Live stream unavailable — retrying without streaming.",
+                        icon="📡",
+                    )
+                    result = req.post(
+                        f"{API}/plan",
+                        json={
+                            "user_id": st.session_state.user_id,
+                            "thread_id": st.session_state.thread_id,
+                            "message": conversation,
+                            "conversation": conversation,
+                        },
+                        timeout=120,
+                    ).json()
+                    for key in acc:
+                        acc[key] = str(result.get(key, ""))
+                    for node in chip_state:
+                        chip_state[node] = "✅"
+                    render_chips()
+                    render_sections()
+
                 status.markdown("✅ **Your project plan is ready!**")
 
-                st.session_state.plan_result = {
-                    "plan": result.get("plan", ""),
-                    "cost": result.get("cost", ""),
-                    "edges": result.get("edges", ""),
-                    "prd": result.get("prd", ""),
-                }
+                st.session_state.plan_result = dict(acc)
                 st.session_state.messages.append(
                     {
                         "role": "assistant",

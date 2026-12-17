@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ink: #0a0a0a;
+  --color-surface: #111111;
+  --color-accent: #ff6b3e;
+  --color-accent-2: #fb923c;
+  --color-teal: #2a9d9f;
+  --color-hairline: rgba(255, 255, 255, 0.1);
+  --font-body: var(--font-poppins), sans-serif;
+  --font-heading: var(--font-instrument-serif), serif;
+}
+
+body {
+  background: #0a0a0a;
+  color: #ffffff;
+  font-family: var(--font-body), Poppins, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading), "Instrument Serif", serif;
+}
+
+.accent-gradient {
+  background-image: linear-gradient(90deg, #ff6b3e, #fb923c);
+}
+
+.hero-glow {
+  background: radial-gradient(
+    ellipse 60% 50% at 50% 0%,
+    rgba(255, 107, 62, 0.28),
+    transparent 70%
+  );
+}

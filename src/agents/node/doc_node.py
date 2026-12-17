@@ -15,6 +15,8 @@ llm = LLMService(prompt_type="doc")
 def doc_node(state: AgentState) -> dict:
     """Stream PRD from idea + full plan/cost/edges (no truncation)."""
     full_response = ""
+    retry = state.get("retry_note", "")
+    retry_block = f"\n\n{retry}" if retry else ""
 
     for chunk in llm.generate({
         **state,
@@ -24,6 +26,7 @@ Project idea: {state.get('user_input', '')}
 Plan: {state.get('plan', '')}
 Cost advice: {state.get('cost', '')}
 Risks and edge cases: {state.get('edges', '')}
+{retry_block}
 """
     }):
         full_response += chunk

@@ -23,50 +23,79 @@ class TestPrompts:
         assert "projectsmith" in chat_prompt.lower()
 
     def test_planner_prompt_exists(self):
-        """Test that planner_prompt is defined and non-empty."""
+        """Test planner_prompt has the 4 required section headers."""
         from llms.prompts import planner_prompt
 
         assert planner_prompt is not None
-        assert isinstance(planner_prompt, str)
-        assert len(planner_prompt) > 0
-        assert "phase 1 — build this first" in planner_prompt.lower()
+        lower = planner_prompt.lower()
+        assert "## assumptions" in lower
+        assert "## phases" in lower
+        assert "## scope" in lower
+        assert "## first 5 steps" in lower
 
     def test_cost_prompt_exists(self):
-        """Test that cost_prompt is defined and non-empty."""
+        """Test cost_prompt has the 4 required section headers."""
         from llms.prompts import cost_prompt
 
         assert cost_prompt is not None
-        assert isinstance(cost_prompt, str)
-        assert len(cost_prompt) > 0
-        assert "free to start" in cost_prompt.lower()
+        lower = cost_prompt.lower()
+        assert "## one-time" in lower
+        assert "## monthly" in lower
+        assert "## free-tier path" in lower
+        assert "## total (3 months)" in lower
 
     def test_edge_case_prompt_exists(self):
-        """Test that edge_case_prompt is defined and non-empty."""
+        """Test edge_case_prompt has severity/mitigation/trigger + min 6 risks."""
         from llms.prompts import edge_case_prompt
 
         assert edge_case_prompt is not None
-        assert isinstance(edge_case_prompt, str)
-        assert len(edge_case_prompt) > 0
-        assert "risk 1 —" in edge_case_prompt.lower()
+        lower = edge_case_prompt.lower()
+        assert "severity" in lower
+        assert "mitigation" in lower
+        assert "trigger signal" in lower
+        assert "minimum 6 risks" in lower
 
     def test_doc_prompt_exists(self):
-        """Test that doc_prompt is defined and non-empty."""
+        """Test doc_prompt has all 9 PRD section headers."""
         from llms.prompts import doc_prompt
 
         assert doc_prompt is not None
-        assert isinstance(doc_prompt, str)
-        assert len(doc_prompt) > 0
-        assert "what you're building:" in doc_prompt.lower()
+        lower = doc_prompt.lower()
+        for section in [
+            "## summary",
+            "## problem",
+            "## assumptions",
+            "## requirements",
+            "## phases",
+            "## cost",
+            "## risks",
+            "## non-goals",
+            "## open questions",
+        ]:
+            assert section in lower, f"missing {section}"
+
+    def test_no_full_conversation_log_lie(self):
+        """D5: no prompt claims FULL CONVERSATION LOG."""
+        from llms.prompts import (
+            cost_prompt,
+            doc_prompt,
+            edge_case_prompt,
+            planner_prompt,
+        )
+
+        for p in (planner_prompt, cost_prompt, edge_case_prompt, doc_prompt):
+            assert "FULL CONVERSATION LOG" not in p
+            assert "conversation or a single idea" in p
 
     def test_prompts_are_different(self):
         """Test that all prompts are different from each other."""
         from llms.prompts import (
             advisor_prompt,
             chat_prompt,
-            planner_prompt,
             cost_prompt,
-            edge_case_prompt,
             doc_prompt,
+            edge_case_prompt,
+            planner_prompt,
         )
 
         assert len({advisor_prompt, chat_prompt, planner_prompt, cost_prompt, edge_case_prompt, doc_prompt}) == 6

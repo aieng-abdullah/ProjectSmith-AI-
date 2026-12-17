@@ -1,0 +1,42 @@
+# Render blueprint — API (Docker) + Next.js frontend (Node).
+# Secrets (sync: false) are set once in the Render dashboard.
+services:
+  - type: web
+    name: projectsmith-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile.api
+    plan: free
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: POSTGRES_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: FRONTEND_URL
+        sync: false # set to live frontend URL (comma-separated if multiple)
+      - key: SELF_URL
+        sync: false # set to this service's own URL after first deploy
+      - key: MODEL_NAME
+        value: openai/gpt-oss-120b
+      - key: TEMPERATURE
+        value: "0.7"
+
+  - type: web
+    name: projectsmith-frontend
+    runtime: node
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    plan: free
+    envVars:
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: FAST_API
+        sync: false # set to live API service URL

@@ -1,1 +1,0 @@
-"""Empty — scheduled for deletion (plan.md T4.2)."""

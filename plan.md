@@ -35,45 +35,45 @@
 - [ ] T0.5 Collect env: SUPABASE_URL, anon key, SUPABASE_JWT_SECRET
 
 ### Phase 1 — Backend hardening
-- [ ] T1.1 New `src/api/auth.py` — require_user dependency (get_claims / JWKS fallback HS256)
-- [ ] T1.2 Remove user_id from ChatRequest/PlanRequest/SaveRequest — derive from JWT sub
-- [ ] T1.3 `/memory/{user_id}` → `/memory` (token sub). Close IDOR
-- [ ] T1.4 CORS lockdown — FRONTEND_URL env, no `*`
-- [ ] T1.5 slowapi rate limiting — `/chat`,`/plan` 10/min per sub, global 60/min, in-memory
-- [ ] T1.6 Error handling — 500s generic detail + server log, no `str(e)`
-- [ ] T1.7 GET `/me` endpoint (profile from public.profiles)
-- [ ] T1.8 Keep-alive SELF_URL from env
-- [ ] T1.9 requirements.txt: +slowapi, +pyjwt
-- [ ] T1.10 Update `tests/integration/test_api_contract.py` — auth headers, mock claims
-- [ ] T1.11 New unit tests: auth dependency, rate limit, IDOR blocked
+- [x] T1.1 New `src/api/auth.py` — require_user dependency (get_claims / JWKS fallback HS256)
+- [x] T1.2 Remove user_id from ChatRequest/PlanRequest/SaveRequest — derive from JWT sub
+- [x] T1.3 `/memory/{user_id}` → `/memory` (token sub). Close IDOR
+- [x] T1.4 CORS lockdown — FRONTEND_URL env, no `*`
+- [x] T1.5 slowapi rate limiting — `/chat`,`/plan` 10/min per sub, global 60/min, in-memory
+- [x] T1.6 Error handling — 500s generic detail + server log, no `str(e)`
+- [x] T1.7 GET `/me` endpoint (profile from public.profiles)
+- [x] T1.8 Keep-alive SELF_URL from env
+- [x] T1.9 requirements.txt: +slowapi, +pyjwt
+- [x] T1.10 Update `tests/integration/test_api_contract.py` — auth headers, mock claims
+- [x] T1.11 New unit tests: auth dependency, rate limit, IDOR blocked
 
 ### Phase 2 — Next.js frontend (`frontend/`)
-- [ ] T2.1 Scaffold: Next.js 15 + TS + Tailwind + `@supabase/ssr`, `.nvmrc` (22)
-- [ ] T2.2 Design system: globals.css tokens, fonts (Poppins + Instrument Serif)
-- [ ] T2.3 Supabase client utils (browser + server), middleware session refresh
-- [ ] T2.4 `/login` — Continue with Google button (`signInWithOAuth`)
-- [ ] T2.5 `/auth/callback` route.ts — `exchangeCodeForSession`
-- [ ] T2.6 Protected `/app` — middleware redirect if no session
-- [ ] T2.7 Landing page `/` — hero, features, FAQ, footer (FluvoSoft style)
-- [ ] T2.8 Chat app shell — sidebar (threads, memory browser, New Project, logout)
-- [ ] T2.9 Chat pane — messages, plan trigger, 4-tab result view
-- [ ] T2.10 `/plan/stream` NDJSON client — real streaming
-- [ ] T2.11 API client with Bearer token; never send user_id
-- [ ] T2.12 PDF export — call `POST /plan/export`
-- [ ] T2.13 Backend: `POST /plan/export` endpoint (port generate_pdf)
+- [x] T2.1 Scaffold: Next.js 15 + TS + Tailwind + `@supabase/ssr`, `.nvmrc` (22)
+- [x] T2.2 Design system: globals.css tokens, fonts (Poppins + Instrument Serif)
+- [x] T2.3 Supabase client utils (browser + server), middleware session refresh
+- [x] T2.4 `/login` — Continue with Google button (`signInWithOAuth`)
+- [x] T2.5 `/auth/callback` route.ts — `exchangeCodeForSession`
+- [x] T2.6 Protected `/app` — middleware redirect if no session
+- [x] T2.7 Landing page `/` — hero, features, FAQ, footer (FluvoSoft style)
+- [x] T2.8 Chat app shell — sidebar (threads, memory browser, New Project, logout)
+- [x] T2.9 Chat pane — messages, plan trigger, 4-tab result view
+- [x] T2.10 `/plan/stream` NDJSON client — real streaming
+- [x] T2.11 API client with Bearer token; never send user_id
+- [x] T2.12 PDF export — call `POST /plan/export`
+- [x] T2.13 Backend: `POST /plan/export` endpoint (port generate_pdf)
 
 ### Phase 3 — Deploy (Render)
-- [ ] T3.1 `render.yaml` — api (docker) + frontend (node) services
-- [ ] T3.2 Frontend env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `FAST_API`
-- [ ] T3.3 Api env: `GROQ_API_KEY`, `SUPABASE_*`, `FRONTEND_URL`, `SELF_URL`, `MODEL_NAME`, `TEMPERATURE`
+- [x] T3.1 `render.yaml` — api (docker) + frontend (node) services
+- [x] T3.2 Frontend env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `FAST_API`
+- [x] T3.3 Api env: `GROQ_API_KEY`, `SUPABASE_*`, `FRONTEND_URL`, `SELF_URL`, `MODEL_NAME`, `TEMPERATURE`
 - [ ] T3.4 Deploy both, update Supabase Site URL to live frontend
-- [ ] T3.5 CI: add frontend lint+build job to `ci.yml`
+- [x] T3.5 CI: add frontend lint+build job to `ci.yml`
 - [ ] T3.6 Smoke: Google login → chat → plan → verify user A cannot read user B memory
 
 ### Phase 4 — Cleanup + portfolio
-- [ ] T4.1 Archive `src/chatbot/` → `legacy/streamlit/`, remove from docker-compose
-- [ ] T4.2 Delete dead code: `src/core/`, `stm_crude.py` (root `main.py` + `pre-deploy.py` already deleted in G1.1)
-- [ ] T4.3 README rewrite — architecture, auth flow, deploy steps, fix false e2e claims
+- [x] T4.1 Archive `src/chatbot/` → `legacy/streamlit/`, remove from docker-compose
+- [x] T4.2 Delete dead code: `src/core/`, `stm_crude.py` (root `main.py` + `pre-deploy.py` already deleted in G1.1)
+- [x] T4.3 README rewrite — architecture, auth flow, deploy steps, fix false e2e claims
 - [ ] T4.4 Screenshots of new UI for README
 
 ---
@@ -121,24 +121,24 @@ Product promise: turn startup idea into validated plan — stress-test assumptio
 - [x] C6 requirements: `-duckduckgo-search -ddgs`; add `.env.example` with `BRAVE_API_KEY`
 
 ## Phase D — Prompt rewrites + output contracts (`src/llms/prompts.py`)
-- [ ] D1 **Planner** (~600w): sections `## Assumptions` (statement | risk | validation) · `## Phases` (3-5: goal, deliverables, deps, timeline, success metric) · `## Scope` in/out · `## First 5 steps`
-- [ ] D2 **Cost**: `## One-time` / `## Monthly` / `## Free-tier path` / `## Total (3 months)` — every line tagged `[search]` or `[estimate]`; delete hardcoded example prices (`prompts.py:144-145`); arithmetic must add up
-- [ ] D3 **Edge cases** (~450w): each risk = `Severity × Likelihood` + what/impact/mitigation/trigger signal; MUST cover ≥1 of: technical · adoption · cost blowout · legal · abuse/security · platform risk; **minimum 6 risks**; no filler
-- [ ] D4 **Doc/PRD**: real 9-section PRD (Summary, Problem, Assumptions, Requirements, Phases, Cost, Risks, Non-goals, Open questions) — not 280-word brief
-- [ ] D5 Fix "FULL CONVERSATION LOG" lie in all 4 prompts → "conversation or single idea"
-- [ ] D6 Validation gate: required headers present, else one retry with missing-headers message; `success=True` only if pass
+- [x] D1 **Planner** (~600w): sections `## Assumptions` (statement | risk | validation) · `## Phases` (3-5: goal, deliverables, deps, timeline, success metric) · `## Scope` in/out · `## First 5 steps`
+- [x] D2 **Cost**: `## One-time` / `## Monthly` / `## Free-tier path` / `## Total (3 months)` — every line tagged `[search]` or `[estimate]`; delete hardcoded example prices (`prompts.py:144-145`); arithmetic must add up
+- [x] D3 **Edge cases** (~450w): each risk = `Severity × Likelihood` + what/impact/mitigation/trigger signal; MUST cover ≥1 of: technical · adoption · cost blowout · legal · abuse/security · platform risk; **minimum 6 risks**; no filler
+- [x] D4 **Doc/PRD**: real 9-section PRD (Summary, Problem, Assumptions, Requirements, Phases, Cost, Risks, Non-goals, Open questions) — not 280-word brief
+- [x] D5 Fix "FULL CONVERSATION LOG" lie in all 4 prompts → "conversation or single idea"
+- [x] D6 Validation gate: required headers present, else one retry with missing-headers message; `success=True` only if pass
 
 ## Phase E — Live streaming progress
-- [ ] E1 `plan_stream` emits status events: `{"node", "status": "started"|"done", "data"}` — `api/main.py`
-- [ ] E2 Supervisor progress callbacks on each node start/end
-- [ ] E3 Streamlit: replace fake char-typing (`app.py:509-514`) with real NDJSON reader + per-agent status chips
-- [ ] E4 Keep blocking `/plan` as fallback
+- [x] E1 `plan_stream` emits status events: `{"node", "status": "started"|"done", "data"}` — `api/main.py`
+- [x] E2 Supervisor progress callbacks on each node start/end
+- [x] E3 Streamlit: replace fake char-typing (`app.py:509-514`) with real NDJSON reader + per-agent status chips
+- [x] E4 Keep blocking `/plan` as fallback
 
 ## Phase F — Tests + cleanup
-- [ ] F1 Unit: query builder (no transcript leak), Brave client mock, header gate, router triggers
-- [ ] F2 Integration: hybrid pipeline mocked — cost receives planner_output; DocAgent gets full plan
-- [ ] F3 Fix `MemoryAgent` signature bug (`memory_agent.py:24`) or delete dead code
-- [ ] F4 Dead code sweep: unused `web_search()` fn, unused router paths
+- [x] F1 Unit: query builder (no transcript leak), Brave client mock, header gate, router triggers
+- [x] F2 Integration: hybrid pipeline mocked — cost receives planner_output; DocAgent gets full plan
+- [x] F3 Fix `MemoryAgent` signature bug (`memory_agent.py:24`) or delete dead code
+- [x] F4 Dead code sweep: unused `web_search()` fn, unused router paths
 
 ---
 
