@@ -95,22 +95,9 @@ def run_chat(state: SupervisorState, config) -> dict:
 
 
 def route_from_supervisor(state: SupervisorState):
-    """Routes based on intent."""
-    intent = state.get("intent", "validate")
-
-    if intent == "plan":
+    """Routes plan intent to planner; everything else to chat."""
+    if state.get("intent", "validate") == "plan":
         return "planner"
-    elif intent == "validate":
-        return "chat"
-    elif intent == "new":
-        return "memory"
-    elif intent == "memories":
-        return "memory"
-    elif intent == "clearmemory":
-        return "memory"
-    elif intent == "quit":
-        return "memory"
-
     return "chat"
 
 
@@ -120,11 +107,6 @@ def route_after_planner(state: SupervisorState):
         Send("cost", state),
         Send("edge_case", state),
     ]
-
-
-def route_after_doc(state: SupervisorState):
-    """After doc completes, end."""
-    return END
 
 
 def build_supervisor():
@@ -138,22 +120,11 @@ def build_supervisor():
     builder.add_node("edge_case", _with_progress("edge_case", run_edge_case))
     builder.add_node("doc", _with_progress("doc", run_doc))
     builder.add_node("chat", run_chat)
-    builder.add_node(
-        "memory",
-        lambda s: {
-            "memory_result": {
-                "agent_name": "memory",
-                "output": "",
-                "success": True,
-                "error": None,
-            }
-        },
-    )
 
     # Entry point
     builder.set_entry_point("supervisor")
 
-    # Supervisor routing: plan → planner; others → chat/memory
+    # Supervisor routing: plan → planner; others → chat
     builder.add_conditional_edges("supervisor", route_from_supervisor)
 
     # Planner → fan-out cost + edge_case (parallel) → doc
@@ -166,9 +137,6 @@ def build_supervisor():
 
     # Chat → END
     builder.add_edge("chat", END)
-
-    # Memory → END
-    builder.add_edge("memory", END)
 
     return builder.compile(checkpointer=checkpointer)
 

@@ -135,10 +135,10 @@ Product promise: turn startup idea into validated plan — stress-test assumptio
 - [x] E4 Keep blocking `/plan` as fallback
 
 ## Phase F — Tests + cleanup
-- [ ] F1 Unit: query builder (no transcript leak), Brave client mock, header gate, router triggers
-- [ ] F2 Integration: hybrid pipeline mocked — cost receives planner_output; DocAgent gets full plan
-- [ ] F3 Fix `MemoryAgent` signature bug (`memory_agent.py:24`) or delete dead code
-- [ ] F4 Dead code sweep: unused `web_search()` fn, unused router paths
+- [x] F1 Unit: query builder (no transcript leak), Brave client mock, header gate, router triggers
+- [x] F2 Integration: hybrid pipeline mocked — cost receives planner_output; DocAgent gets full plan
+- [x] F3 Fix `MemoryAgent` signature bug (`memory_agent.py:24`) or delete dead code
+- [x] F4 Dead code sweep: unused `web_search()` fn, unused router paths
 
 ---
 

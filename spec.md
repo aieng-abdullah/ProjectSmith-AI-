@@ -49,12 +49,9 @@ Agent      Agent      Agent
              │
              ▼
           DocAgent  (waits for all 3, degrades if one failed)
-             │
-             ▼
-        MemoryAgent
 ```
 
-**Routing:** Deterministic for known commands (`plan it`, `new`, `memories`).
+**Routing:** Deterministic for known commands (`plan it`, `build it`, `go`).
 LLM fallback only for ambiguous messages. Unknown response defaults to `validate`.
 
 **Failure policy:** Every sub-agent returns `SubAgentResult(success: bool)` — never raises.
@@ -76,8 +73,7 @@ src/agents/
     ├── cost_agent.py             ← wraps existing cost.py
     ├── edge_case_agent.py        ← wraps existing edge_case.py
     ├── doc_agent.py              ← wraps existing doc_node.py
-    ├── chat_agent.py             ← wraps existing chat_node.py
-    └── memory_agent.py           ← wraps existing memory ops
+    └── chat_agent.py             ← wraps existing chat_node.py
 ```
 
 **Key constraint:** Sub-agents import and wrap existing `node/` logic.

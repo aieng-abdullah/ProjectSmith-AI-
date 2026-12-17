@@ -187,9 +187,6 @@ Agent      Agent      Agent
              │
              ▼
           DocAgent  (waits for all 3, degrades if one failed)
-             │
-             ▼
-        MemoryAgent
 ```
 
 **Key benefits:**
@@ -201,7 +198,7 @@ Agent      Agent      Agent
 
 ### Supervisor Routing
 
-- **Deterministic** for known commands: `plan it` → plan mode, `new` → memory save, `memories` → list, etc.
+- **Deterministic** for known commands: `plan it`, `build it`, `go`, `start planning`, etc. → plan mode.
 - **LLM fallback** only for ambiguous messages (classify_intent prompts the LLM).
 - **Unknown defaults** to `validate` (chat mode).
 
