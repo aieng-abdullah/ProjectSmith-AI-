@@ -173,3 +173,22 @@ def test_chat_rate_limit_10_per_minute(client, monkeypatch):
     resp = client.post("/chat", json={"thread_id": "t", "message": "hi"})
     assert resp.status_code == 429
     assert resp.json()["detail"] == "Rate limit exceeded"
+
+
+def test_plan_export_returns_pdf(client):
+    """POST /plan/export returns a PDF attachment."""
+    resp = client.post(
+        "/plan/export",
+        json={
+            "plan": "plan text",
+            "cost": "cost text",
+            "edges": "edge text",
+            "prd": "prd text",
+            "idea": "my app",
+        },
+    )
+
+    assert resp.status_code == 200
+    assert resp.headers["content-type"] == "application/pdf"
+    assert "project_brief.pdf" in resp.headers["content-disposition"]
+    assert resp.content[:4] == b"%PDF"

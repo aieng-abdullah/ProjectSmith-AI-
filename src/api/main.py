@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from langchain_core.messages import AIMessage, HumanMessage
 from pydantic import BaseModel
 from slowapi import Limiter
@@ -21,6 +21,7 @@ from slowapi.util import get_remote_address
 
 from agents.supervisor.supervisor import supervisor as graph
 from api.auth import get_claims, require_user
+from api.pdf import generate_pdf
 from llms.config import settings
 from memory.ltm import get_profile, init_ltm, list_memories
 from memory.ltm_manager import load_memories, summarize_and_save
@@ -123,6 +124,16 @@ class SaveRequest(BaseModel):
     """Persists a conversation session to long-term memory. Identity from JWT."""
 
     messages: list[MessageItem]
+
+
+class ExportRequest(BaseModel):
+    """Four result sections plus idea title for PDF export."""
+
+    plan: str
+    cost: str
+    edges: str
+    prd: str
+    idea: str = "project"
 
 
 # ─── Helpers ───────────────────────────────────────────────────────────────────
@@ -284,3 +295,22 @@ def get_memory(user_id: str = Depends(require_user)):
 def me(user_id: str = Depends(require_user)):
     """Returns the authenticated user id and public.profiles row when present."""
     return {"id": user_id, "profile": get_profile(user_id)}
+
+
+@app.post("/plan/export")
+@limiter.limit("10/minute")
+def plan_export(
+    req: ExportRequest, request: Request, user_id: str = Depends(require_user)
+):
+    """Render the four result sections as a downloadable PDF."""
+    logger.info("PDF export | user=%s", user_id)
+    try:
+        pdf_bytes = generate_pdf(req.plan, req.cost, req.edges, req.prd, req.idea)
+    except Exception:
+        logger.exception("/plan/export failed")
+        raise HTTPException(status_code=500, detail="Internal server error")
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": "attachment; filename=project_brief.pdf"},
+    )

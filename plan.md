@@ -48,19 +48,19 @@
 - [x] T1.11 New unit tests: auth dependency, rate limit, IDOR blocked
 
 ### Phase 2 — Next.js frontend (`frontend/`)
-- [ ] T2.1 Scaffold: Next.js 15 + TS + Tailwind + `@supabase/ssr`, `.nvmrc` (22)
-- [ ] T2.2 Design system: globals.css tokens, fonts (Poppins + Instrument Serif)
-- [ ] T2.3 Supabase client utils (browser + server), middleware session refresh
-- [ ] T2.4 `/login` — Continue with Google button (`signInWithOAuth`)
-- [ ] T2.5 `/auth/callback` route.ts — `exchangeCodeForSession`
-- [ ] T2.6 Protected `/app` — middleware redirect if no session
-- [ ] T2.7 Landing page `/` — hero, features, FAQ, footer (FluvoSoft style)
-- [ ] T2.8 Chat app shell — sidebar (threads, memory browser, New Project, logout)
-- [ ] T2.9 Chat pane — messages, plan trigger, 4-tab result view
-- [ ] T2.10 `/plan/stream` NDJSON client — real streaming
-- [ ] T2.11 API client with Bearer token; never send user_id
-- [ ] T2.12 PDF export — call `POST /plan/export`
-- [ ] T2.13 Backend: `POST /plan/export` endpoint (port generate_pdf)
+- [x] T2.1 Scaffold: Next.js 15 + TS + Tailwind + `@supabase/ssr`, `.nvmrc` (22)
+- [x] T2.2 Design system: globals.css tokens, fonts (Poppins + Instrument Serif)
+- [x] T2.3 Supabase client utils (browser + server), middleware session refresh
+- [x] T2.4 `/login` — Continue with Google button (`signInWithOAuth`)
+- [x] T2.5 `/auth/callback` route.ts — `exchangeCodeForSession`
+- [x] T2.6 Protected `/app` — middleware redirect if no session
+- [x] T2.7 Landing page `/` — hero, features, FAQ, footer (FluvoSoft style)
+- [x] T2.8 Chat app shell — sidebar (threads, memory browser, New Project, logout)
+- [x] T2.9 Chat pane — messages, plan trigger, 4-tab result view
+- [x] T2.10 `/plan/stream` NDJSON client — real streaming
+- [x] T2.11 API client with Bearer token; never send user_id
+- [x] T2.12 PDF export — call `POST /plan/export`
+- [x] T2.13 Backend: `POST /plan/export` endpoint (port generate_pdf)
 
 ### Phase 3 — Deploy (Render)
 - [ ] T3.1 `render.yaml` — api (docker) + frontend (node) services
