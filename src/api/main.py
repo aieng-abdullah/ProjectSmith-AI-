@@ -198,22 +198,20 @@ def plan(req: PlanRequest):
 @app.post("/plan/stream")
 def plan_stream(req: PlanRequest):
     """
-    Streaming version of the planning pipeline.
-    Uses plan_state so router goes directly to planner_node.
-    Yields node updates as NDJSON (newline-delimited JSON).
-    Each line: {"node": "planner", "data": {...}}
+    Streaming version of the planning pipeline (NDJSON).
+    Emits per-node progress events from supervisor wrappers:
+    {"node": "planner"|"cost"|"edge_case"|"doc", "status": "started"|"done", "data"}.
+    Blocking /plan stays available as the non-streaming fallback.
     """
     config = make_config(req.user_id, req.thread_id)
     context = req.conversation if req.conversation else req.message
 
     def generate():
-        """Yield one NDJSON line per graph node update."""
+        """Yield one NDJSON progress event per supervisor stream writer call."""
         for event in graph.stream(
-            plan_state(context), config=config, stream_mode="updates"
+            plan_state(context), config=config, stream_mode="custom"
         ):
-            for node, update in event.items():
-                if node in ("planner", "cost", "edge_case", "doc"):
-                    yield json.dumps({"node": node, "data": update}) + "\n"
+            yield json.dumps(event, default=str) + "\n"
 
     return StreamingResponse(generate(), media_type="application/x-ndjson")
 

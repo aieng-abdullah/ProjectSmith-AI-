@@ -2,6 +2,7 @@
 
 # agents/supervisor/supervisor.py
 from langchain_core.messages import AIMessage
+from langgraph.config import get_stream_writer
 from langgraph.graph import END, StateGraph
 from langgraph.types import Send
 
@@ -13,6 +14,19 @@ from agents.sub_agents.planner_agent import PlannerAgent
 from agents.supervisor.router import classify_intent
 from agents.supervisor_state import SupervisorState
 from memory.stm import checkpointer
+
+
+def _with_progress(name: str, fn):
+    """Wrap a planning node to emit started/done progress events while streaming."""
+    def wrapper(state, *args, **kwargs):
+        """Emit started, run the node, emit done with the node update as data."""
+        writer = get_stream_writer()
+        writer({"node": name, "status": "started"})
+        result = fn(state, *args, **kwargs)
+        writer({"node": name, "status": "done", "data": result})
+        return result
+
+    return wrapper
 
 
 def supervisor_node(state: SupervisorState) -> dict:
@@ -117,12 +131,12 @@ def build_supervisor():
     """Builds the supervisor graph."""
     builder = StateGraph(SupervisorState)
 
-    # Add nodes
+    # Add nodes (planning nodes wrapped with streaming progress events)
     builder.add_node("supervisor", supervisor_node)
-    builder.add_node("planner", run_planner)
-    builder.add_node("cost", run_cost)
-    builder.add_node("edge_case", run_edge_case)
-    builder.add_node("doc", run_doc)
+    builder.add_node("planner", _with_progress("planner", run_planner))
+    builder.add_node("cost", _with_progress("cost", run_cost))
+    builder.add_node("edge_case", _with_progress("edge_case", run_edge_case))
+    builder.add_node("doc", _with_progress("doc", run_doc))
     builder.add_node("chat", run_chat)
     builder.add_node(
         "memory",

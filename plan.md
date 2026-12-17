@@ -129,10 +129,10 @@ Product promise: turn startup idea into validated plan — stress-test assumptio
 - [x] D6 Validation gate: required headers present, else one retry with missing-headers message; `success=True` only if pass
 
 ## Phase E — Live streaming progress
-- [ ] E1 `plan_stream` emits status events: `{"node", "status": "started"|"done", "data"}` — `api/main.py`
-- [ ] E2 Supervisor progress callbacks on each node start/end
-- [ ] E3 Streamlit: replace fake char-typing (`app.py:509-514`) with real NDJSON reader + per-agent status chips
-- [ ] E4 Keep blocking `/plan` as fallback
+- [x] E1 `plan_stream` emits status events: `{"node", "status": "started"|"done", "data"}` — `api/main.py`
+- [x] E2 Supervisor progress callbacks on each node start/end
+- [x] E3 Streamlit: replace fake char-typing (`app.py:509-514`) with real NDJSON reader + per-agent status chips
+- [x] E4 Keep blocking `/plan` as fallback
 
 ## Phase F — Tests + cleanup
 - [ ] F1 Unit: query builder (no transcript leak), Brave client mock, header gate, router triggers
