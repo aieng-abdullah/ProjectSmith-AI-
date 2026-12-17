@@ -14,9 +14,9 @@ PYTHONPATH=src python -m pytest tests/integration/ -v
 
 # Run locally without Docker (two terminals, from repo root)
 cd src && uvicorn api.main:app --reload --port 8000
-cd src && python -m streamlit run chatbot/app.py
+cd frontend && npm run dev
 
-# Docker (recommended)
+# Docker (backend + postgres; frontend runs via npm)
 docker-compose up --build
 ```
 
@@ -27,9 +27,9 @@ docker-compose up --build
 - **No new packages** unless explicitly approved. Stick to `requirements.txt` (pinned `>=X,<Y`). `ruff` is enforced via CI.
 - **No silent failures**: never empty `except`/`pass` or silent fallback — `logger.exception` + explicit return/raise. `str(e)` never reaches API responses (generic 500 detail + server log).
 - **No hardcoded URLs/paths/secrets** in `src/`. Env vars only. New vars get placeholder keys in `.env.example` — never edit real `.env`.
-- **Layer ownership**: `agents/` = graph logic, `api/` = HTTP, `memory/` = persistence, `llms/` = prompts/model, `chatbot/` = Streamlit UI (legacy). No cross-layer imports downward.
+- **Layer ownership**: `agents/` = graph logic, `api/` = HTTP, `memory/` = persistence, `llms/` = prompts/model, `frontend/` = Next.js UI, `legacy/streamlit/` = archived UI (untouched). No cross-layer imports downward.
 - **Check downstream impact**: before changing shared types (`AgentState`, `SupervisorState`, `SubAgentResult`) or schemas, grep the whole repo for references.
-- **Small surgical changes**: single responsibility, no refactors beyond task scope, no debug prints left behind. (Token-streaming prints in `agents/node/*.py` are scheduled for removal — plan.md G1.2.)
+- **Small surgical changes**: single responsibility, no refactors beyond task scope, no debug prints left behind.
 - **Docs in sync**: update README/docstrings when behavior or config changes.
 
 ### Git
@@ -59,8 +59,9 @@ Single state machine: **supervisor + parallel fan-out**.
 
 (The old sequential graph + `src/cli.py` were removed in plan.md G1.1.)
 
-- **API path**: `api/main.py` → `supervisor.py` → parallel `PlannerAgent`, `CostAgent`, `EdgeCaseAgent` → `DocAgent`
+- **API path**: `api/main.py` → `supervisor.py` → `PlannerAgent` first → parallel `CostAgent` + `EdgeCaseAgent` (both see the real plan) → `DocAgent`
 - Supervisor router (`src/agents/supervisor/router.py`) handles plan triggers.
+- All data endpoints require `Authorization: Bearer <supabase JWT>`; identity comes from the token `sub` (`src/api/auth.py`).
 - `agents/node/{chat_node,planner,cost,edge_case,doc_node}.py` **stay** — sub-agents import them.
 
 ## PYTHONPATH is mandatory
@@ -111,24 +112,26 @@ All vars are documented in `.env.example` — copy it, fill values, never commit
 
 - **Unit tests**: Mocked LLM, no DB or network calls. Fast.
 - **Integration tests**: Mocked LLM, real graph execution. Tests API contracts.
-- **No e2e test directory exists** despite what the README claims. E2E tests require real LLM + real Supabase.
+- **No e2e test directory.** E2E requires real LLM + real Supabase + Google OAuth; smoke it manually after deploy.
 - CI (`.github/workflows/ci.yml`) runs with `PYTHONPATH: src` and a Postgres service container.
 - Coverage target: 80% across `agents/` module.
 - The `conftest.py` adds `src/` to `sys.path` as a fallback, but `PYTHONPATH=src` is the correct approach.
 
 ## Dead code
 
-`src/core/workflow.py` and `src/core/utils.py` are empty files. `src/core/__init__.py` exists but nothing uses this package.
+None tracked — `src/core/`, `stm_crude.py`, `MemoryAgent`, and the Streamlit UI were removed/archived (plan.md F3-F4, T4.1-T4.2).
 
 ## Docker details
 
-- `Dockerfile` — Streamlit frontend, port 8501 (matches compose mapping); both images run non-root `appuser`
-- `Dockerfile.api` — FastAPI backend, respects `$PORT` env var, defaults to 8000
-- Docker Compose runs three services: `postgres`, `backend`, `frontend`
+- `Dockerfile.api` — FastAPI backend, respects `$PORT` env var, defaults to 8000, non-root `appuser`
+- `legacy/streamlit/Dockerfile` — archived Streamlit image, not built by compose
+- Docker Compose runs two services: `postgres`, `backend`
 - The API keep-alive pings `SELF_URL` env to prevent Render free-tier sleeping
+- Deploy blueprint: `render.yaml` (api Docker + frontend Node)
 
 ## CI / PR conventions
 
 - CI triggers on push/PR to `main` or `develop`
 - Conventional commits: `feat:`, `fix:`, etc.
 - Linting: `ruff` — `ruff check src/` runs in CI (fails build on findings).
+- Frontend: `npm run lint` + `npm run build` run in CI (`frontend` job, Node 22).

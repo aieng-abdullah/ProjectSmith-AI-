@@ -1,1 +1,1 @@
-"""Legacy Streamlit UI (scheduled for archive, plan.md T4.1)."""
+"""Legacy Streamlit UI (archived, plan.md T4.1)."""

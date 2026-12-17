@@ -51,28 +51,6 @@ services:
       timeout: 5s
       retries: 5
 
-  # Streamlit Frontend
-  frontend:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: projectsmith_ui
-    depends_on:
-      backend:
-        condition: service_healthy
-    environment:
-      FAST_API: http://backend:8000
-      SUPABASE_URL: ${SUPABASE_URL}
-      SUPABASE_KEY: ${SUPABASE_KEY}
-      PYTHONUNBUFFERED: 1
-    ports:
-      - "8501:8501"
-    networks:
-      - projectsmith_network
-    volumes:
-      - ./src:/app
-    command: streamlit run chatbot/app.py --server.port=8501 --server.address=0.0.0.0
-
 volumes:
   postgres_data:
     driver: local

@@ -63,17 +63,17 @@
 - [x] T2.13 Backend: `POST /plan/export` endpoint (port generate_pdf)
 
 ### Phase 3 — Deploy (Render)
-- [ ] T3.1 `render.yaml` — api (docker) + frontend (node) services
-- [ ] T3.2 Frontend env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `FAST_API`
-- [ ] T3.3 Api env: `GROQ_API_KEY`, `SUPABASE_*`, `FRONTEND_URL`, `SELF_URL`, `MODEL_NAME`, `TEMPERATURE`
+- [x] T3.1 `render.yaml` — api (docker) + frontend (node) services
+- [x] T3.2 Frontend env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `FAST_API`
+- [x] T3.3 Api env: `GROQ_API_KEY`, `SUPABASE_*`, `FRONTEND_URL`, `SELF_URL`, `MODEL_NAME`, `TEMPERATURE`
 - [ ] T3.4 Deploy both, update Supabase Site URL to live frontend
-- [ ] T3.5 CI: add frontend lint+build job to `ci.yml`
+- [x] T3.5 CI: add frontend lint+build job to `ci.yml`
 - [ ] T3.6 Smoke: Google login → chat → plan → verify user A cannot read user B memory
 
 ### Phase 4 — Cleanup + portfolio
-- [ ] T4.1 Archive `src/chatbot/` → `legacy/streamlit/`, remove from docker-compose
-- [ ] T4.2 Delete dead code: `src/core/`, `stm_crude.py` (root `main.py` + `pre-deploy.py` already deleted in G1.1)
-- [ ] T4.3 README rewrite — architecture, auth flow, deploy steps, fix false e2e claims
+- [x] T4.1 Archive `src/chatbot/` → `legacy/streamlit/`, remove from docker-compose
+- [x] T4.2 Delete dead code: `src/core/`, `stm_crude.py` (root `main.py` + `pre-deploy.py` already deleted in G1.1)
+- [x] T4.3 README rewrite — architecture, auth flow, deploy steps, fix false e2e claims
 - [ ] T4.4 Screenshots of new UI for README
 
 ---
