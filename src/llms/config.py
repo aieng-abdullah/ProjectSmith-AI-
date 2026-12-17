@@ -32,7 +32,9 @@ class Settings:
     FAST_API: str
     SUPABASE_URL: str
     SUPABASE_KEY: str
+    SUPABASE_JWT_SECRET: str
     SELF_URL: str
+    FRONTEND_URL: str
 
 
 
@@ -60,7 +62,9 @@ class Settings:
             FAST_API=fast_api,
             SUPABASE_URL=supabase_url,
             SUPABASE_KEY=supabase_key,
+            SUPABASE_JWT_SECRET=os.getenv("SUPABASE_JWT_SECRET", ""),
             SELF_URL=os.getenv("SELF_URL", "http://localhost:8000"),
+            FRONTEND_URL=os.getenv("FRONTEND_URL", "http://localhost:3000"),
         )
 
 

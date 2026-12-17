@@ -102,6 +102,8 @@ Optional with defaults:
 - `TEMPERATURE` → `0.7`
 - `FAST_API` → `http://localhost:8000`
 - `SELF_URL` → `http://localhost:8000` (keep-alive ping target)
+- `SUPABASE_JWT_SECRET` → `""` (HS256 auth; empty → JWKS via `SUPABASE_URL`)
+- `FRONTEND_URL` → `http://localhost:3000` (CORS allowlist, comma-separated ok)
 
 All vars are documented in `.env.example` — copy it, fill values, never commit `.env`.
 

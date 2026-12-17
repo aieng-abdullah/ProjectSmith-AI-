@@ -9,18 +9,38 @@ import logging
 from contextlib import asynccontextmanager
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from langchain_core.messages import AIMessage, HumanMessage
 from pydantic import BaseModel
+from slowapi import Limiter
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
+from slowapi.util import get_remote_address
 
 from agents.supervisor.supervisor import supervisor as graph
+from api.auth import get_claims, require_user
 from llms.config import settings
-from memory.ltm import init_ltm, list_memories
+from memory.ltm import get_profile, init_ltm, list_memories
 from memory.ltm_manager import load_memories, summarize_and_save
 
 logger = logging.getLogger(__name__)
+
+
+def _rate_key(request: Request) -> str:
+    """Rate-limit key: JWT sub when the token is valid, else client IP."""
+    if request.headers.get("Authorization", "").startswith("Bearer "):
+        try:
+            sub = get_claims(request).get("sub")
+        except HTTPException:
+            sub = None
+        if sub:
+            return f"sub:{sub}"
+    return f"ip:{get_remote_address(request)}"
+
+
+limiter = Limiter(key_func=_rate_key, default_limits=["60/minute"])
 
 # ─── Keep-alive ping ───────────────────────────────────────────────────────────
 
@@ -47,24 +67,35 @@ async def lifespan(app: FastAPI):
 # ─── App init ──────────────────────────────────────────────────────────────────
 
 app = FastAPI(title="ProjectSmith AI", version="1.0.0", lifespan=lifespan)
+app.state.limiter = limiter
+app.add_middleware(SlowAPIMiddleware)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        origin.strip()
+        for origin in settings.FRONTEND_URL.split(",")
+        if origin.strip()
+    ],
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(RateLimitExceeded)
+def rate_limit_handler(request: Request, exc: RateLimitExceeded):
+    """Return 429 JSON when a rate limit trips instead of a 500."""
+    logger.warning("Rate limit exceeded: %s", exc.detail)
+    return JSONResponse(status_code=429, content={"detail": "Rate limit exceeded"})
 
 init_ltm()
 
 
 # ─── Request models ────────────────────────────────────────────────────────────
 
-
 class ChatRequest(BaseModel):
-    """Single conversational turn from the user."""
+    """Single conversational turn from the user. Identity comes from the JWT."""
 
-    user_id: str
     thread_id: str
     message: str
 
@@ -73,10 +104,9 @@ class PlanRequest(BaseModel):
     """
     Full planning pipeline trigger.
     message should be the FULL conversation log built by the frontend,
-    not just the trigger phrase 'plan it'.
+    not just the trigger phrase 'plan it'. Identity comes from the JWT.
     """
 
-    user_id: str
     thread_id: str
     message: str
     conversation: str = ""
@@ -84,14 +114,14 @@ class PlanRequest(BaseModel):
 
 class MessageItem(BaseModel):
     """Single chat message with role and content."""
+
     role: str
     content: str
 
 
 class SaveRequest(BaseModel):
-    """Persists a conversation session to long-term memory."""
+    """Persists a conversation session to long-term memory. Identity from JWT."""
 
-    user_id: str
     messages: list[MessageItem]
 
 
@@ -156,12 +186,13 @@ def root():
 
 
 @app.post("/chat")
-def chat(req: ChatRequest):
+@limiter.limit("10/minute")
+def chat(req: ChatRequest, request: Request, user_id: str = Depends(require_user)):
     """
     Single conversational turn.
     Uses base_state so router goes to chat_node.
     """
-    config = make_config(req.user_id, req.thread_id)
+    config = make_config(user_id, req.thread_id)
     try:
         result = graph.invoke(base_state(req.message), config=config)
         response = result["messages"][-1].content if result.get("messages") else ""
@@ -172,14 +203,15 @@ def chat(req: ChatRequest):
 
 
 @app.post("/plan")
-def plan(req: PlanRequest):
+@limiter.limit("10/minute")
+def plan(req: PlanRequest, request: Request, user_id: str = Depends(require_user)):
     """
     Full 4-node planning pipeline.
     Uses plan_state so router goes directly to planner_node.
     Frontend passes full conversation as context.
     Returns plan, cost, edges, and prd in a single response.
     """
-    config = make_config(req.user_id, req.thread_id)
+    config = make_config(user_id, req.thread_id)
     context = req.conversation if req.conversation else req.message
 
     try:
@@ -196,14 +228,17 @@ def plan(req: PlanRequest):
 
 
 @app.post("/plan/stream")
-def plan_stream(req: PlanRequest):
+@limiter.limit("10/minute")
+def plan_stream(
+    req: PlanRequest, request: Request, user_id: str = Depends(require_user)
+):
     """
     Streaming version of the planning pipeline (NDJSON).
     Emits per-node progress events from supervisor wrappers:
     {"node": "planner"|"cost"|"edge_case"|"doc", "status": "started"|"done", "data"}.
     Blocking /plan stays available as the non-streaming fallback.
     """
-    config = make_config(req.user_id, req.thread_id)
+    config = make_config(user_id, req.thread_id)
     context = req.conversation if req.conversation else req.message
 
     def generate():
@@ -217,7 +252,7 @@ def plan_stream(req: PlanRequest):
 
 
 @app.post("/memory/save")
-def save_memory(req: SaveRequest):
+def save_memory(req: SaveRequest, user_id: str = Depends(require_user)):
     """
     Saves a session conversation to long-term memory.
     Called at session end (logout or new project).
@@ -231,15 +266,21 @@ def save_memory(req: SaveRequest):
             )
             for m in req.messages
         ]
-        summarize_and_save(msgs, req.user_id, "advisor")
+        summarize_and_save(msgs, user_id, "advisor")
         return {"status": "saved"}
     except Exception:
         logger.exception("/memory/save failed")
         raise HTTPException(status_code=500, detail="Internal server error")
 
 
-@app.get("/memory/{user_id}")
-def get_memory(user_id: str):
-    """Returns all stored long-term memory entries for the given user."""
+@app.get("/memory")
+def get_memory(user_id: str = Depends(require_user)):
+    """Returns all stored long-term memory entries for the authenticated user."""
     mems = list_memories(user_id)
     return {"memories": mems}
+
+
+@app.get("/me")
+def me(user_id: str = Depends(require_user)):
+    """Returns the authenticated user id and public.profiles row when present."""
+    return {"id": user_id, "profile": get_profile(user_id)}

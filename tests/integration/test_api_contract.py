@@ -1,15 +1,22 @@
-"""Integration test for API response contracts."""
+"""Integration tests for API contracts, auth, rate limiting, and IDOR closure."""
 
-import asyncio
 import json
+from unittest.mock import Mock
+
+import pytest
+from fastapi.testclient import TestClient
+from langchain_core.messages import AIMessage
 
 from agents.sub_agents.cost_agent import CostAgent
 from agents.sub_agents.doc_agent import DocAgent
 from agents.sub_agents.edge_case_agent import EdgeCaseAgent
 from agents.sub_agents.planner_agent import PlannerAgent
+from api.auth import require_user
+from api.main import app, limiter
 
 
 def _fake_result(agent_name: str, output: str):
+    """Build a SubAgentResult-shaped dict for mocked agents."""
     return {
         "agent_name": agent_name,
         "output": output,
@@ -18,10 +25,30 @@ def _fake_result(agent_name: str, output: str):
     }
 
 
-def test_plan_endpoint_returns_same_shape(monkeypatch):
-    """Verify that /plan returns the same JSON structure as before."""
-    from src.api.main import PlanRequest, plan
+@pytest.fixture(autouse=True)
+def _reset_rate_limit():
+    """Isolate in-memory rate-limit counters between tests."""
+    limiter.reset()
+    yield
+    limiter.reset()
 
+
+@pytest.fixture
+def client(monkeypatch):
+    """TestClient with auth overridden to 'test-user' and keep-alive disabled."""
+    async def _noop():
+        """Stand-in keep-alive so the TestClient lifespan stays quiet."""
+        return
+
+    monkeypatch.setattr("api.main.keep_alive", _noop)
+    app.dependency_overrides[require_user] = lambda: "test-user"
+    with TestClient(app) as c:
+        yield c
+    app.dependency_overrides.clear()
+
+
+def _mock_pipeline(monkeypatch):
+    """Mock all four planning agents with deterministic outputs."""
     monkeypatch.setattr(
         PlannerAgent,
         "_safe_run",
@@ -43,53 +70,35 @@ def test_plan_endpoint_returns_same_shape(monkeypatch):
         lambda self, idea, context: _fake_result("doc", "prd-output"),
     )
 
-    request = PlanRequest(user_id="test", thread_id="t1", message="plan it")
-    response = plan(request)
 
-    assert all(k in response for k in ["plan", "cost", "edges", "prd"])
-    assert response["plan"] == "plan-output"
-    assert response["cost"] == "cost-output"
-    assert response["edges"] == "edges-output"
-    assert response["prd"] == "prd-output"
+def test_plan_endpoint_returns_same_shape(client, monkeypatch):
+    """Verify /plan returns plan/cost/edges/prd with auth-derived identity."""
+    _mock_pipeline(monkeypatch)
+
+    resp = client.post("/plan", json={"thread_id": "t1", "message": "plan it"})
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert all(k in body for k in ["plan", "cost", "edges", "prd"])
+    assert body["plan"] == "plan-output"
+    assert body["cost"] == "cost-output"
+    assert body["edges"] == "edges-output"
+    assert body["prd"] == "prd-output"
 
 
-def test_plan_stream_emits_status_events(monkeypatch):
+def test_plan_stream_emits_status_events(client, monkeypatch):
     """Verify /plan/stream yields NDJSON started/done events per planning node."""
-    from src.api.main import PlanRequest, plan_stream
+    _mock_pipeline(monkeypatch)
 
-    monkeypatch.setattr(
-        PlannerAgent,
-        "_safe_run",
-        lambda self, idea, context: _fake_result("planner", "plan-output"),
-    )
-    monkeypatch.setattr(
-        CostAgent,
-        "_safe_run",
-        lambda self, idea, context: _fake_result("cost", "cost-output"),
-    )
-    monkeypatch.setattr(
-        EdgeCaseAgent,
-        "_safe_run",
-        lambda self, idea, context: _fake_result("edge_case", "edges-output"),
-    )
-    monkeypatch.setattr(
-        DocAgent,
-        "_safe_run",
-        lambda self, idea, context: _fake_result("doc", "prd-output"),
+    resp = client.post(
+        "/plan/stream", json={"thread_id": "t2", "message": "plan it"}
     )
 
-    request = PlanRequest(user_id="test", thread_id="t2", message="plan it")
-    response = plan_stream(request)
-
-    async def collect_lines():
-        """Drain the StreamingResponse async body iterator."""
-        return [
-            line
-            async for line in response.body_iterator
-            if line and line.strip()
-        ]
-
-    events = [json.loads(line) for line in asyncio.run(collect_lines())]
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("application/x-ndjson")
+    events = [
+        json.loads(line) for line in resp.text.splitlines() if line.strip()
+    ]
 
     for node in ("planner", "cost", "edge_case", "doc"):
         statuses = [e["status"] for e in events if e.get("node") == node]
@@ -105,3 +114,62 @@ def test_plan_stream_emits_status_events(monkeypatch):
     assert done["cost"]["cost"] == "cost-output"
     assert done["edge_case"]["edges"] == "edges-output"
     assert done["doc"]["prd"] == "prd-output"
+
+
+def test_endpoints_reject_missing_token(monkeypatch):
+    """401 when no Authorization header is sent (no dependency override)."""
+    async def _noop():
+        """Stand-in keep-alive so the TestClient lifespan stays quiet."""
+        return
+
+    monkeypatch.setattr("api.main.keep_alive", _noop)
+    app.dependency_overrides.clear()
+    with TestClient(app) as c:
+        resp = c.post("/chat", json={"thread_id": "t", "message": "hi"})
+
+    assert resp.status_code == 401
+
+
+def test_memory_endpoint_idor_closed(client, monkeypatch):
+    """GET /memory uses the JWT sub; the old /memory/{user_id} path is gone."""
+    captured = {}
+    monkeypatch.setattr(
+        "api.main.list_memories",
+        lambda uid: captured.setdefault("user", uid) or [],
+    )
+    app.dependency_overrides[require_user] = lambda: "user-a"
+
+    path_resp = client.get("/memory/user-b")
+    resp = client.get("/memory")
+
+    assert path_resp.status_code == 404
+    assert resp.status_code == 200
+    assert captured["user"] == "user-a"
+
+
+def test_me_returns_token_sub(client, monkeypatch):
+    """GET /me returns the authenticated id plus profile (None when absent)."""
+    monkeypatch.setattr("api.main.get_profile", lambda uid: None)
+
+    resp = client.get("/me")
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["id"] == "test-user"
+    assert body["profile"] is None
+
+
+def test_chat_rate_limit_10_per_minute(client, monkeypatch):
+    """11th /chat within a minute returns 429."""
+    mock_graph = Mock()
+    mock_graph.invoke.return_value = {"messages": [AIMessage(content="hi")]}
+    monkeypatch.setattr("api.main.graph", mock_graph)
+    monkeypatch.setattr("api.main.load_memories", lambda *a, **k: "")
+
+    for _ in range(10):
+        resp = client.post("/chat", json={"thread_id": "t", "message": "hi"})
+        assert resp.status_code == 200
+
+    resp = client.post("/chat", json={"thread_id": "t", "message": "hi"})
+    assert resp.status_code == 429
+    assert resp.json()["detail"] == "Rate limit exceeded"

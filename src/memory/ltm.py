@@ -183,3 +183,23 @@ def delete_memories(user_id_or_id: str) -> bool:
     except Exception:
         logger.exception("delete_memories failed")
         return False
+
+
+def get_profile(user_id: str) -> dict | None:
+    """Fetch the public.profiles row for a user; None if absent or fetch fails."""
+    if client is None:
+        logger.warning("Skipping get_profile because Supabase is not configured")
+        return None
+
+    try:
+        result = (
+            client.table("profiles")
+            .select("*")
+            .eq("id", user_id)
+            .limit(1)
+            .execute()
+        )
+        return result.data[0] if result.data else None
+    except Exception:
+        logger.exception("get_profile failed")
+        return None

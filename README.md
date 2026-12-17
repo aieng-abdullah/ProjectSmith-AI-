@@ -246,6 +246,8 @@ MODEL_NAME     = openai/gpt-oss-120b
 TEMPERATURE    = 0.7
 SUPABASE_URL   = https://your-project.supabase.co
 SUPABASE_KEY   = your_supabase_anon_key
+SUPABASE_JWT_SECRET = your_supabase_jwt_secret
+FRONTEND_URL   = http://localhost:3000
 ```
 
 5. Deploy — backend goes live at `https://your-service.onrender.com`
@@ -300,6 +302,8 @@ GROQ_API_KEY=your_groq_api_key_here
 POSTGRES_URL=postgresql://postgres:postgres@localhost:5432/projectsmith
 SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_KEY=your_supabase_anon_key
+SUPABASE_JWT_SECRET=your_supabase_jwt_secret
+FRONTEND_URL=http://localhost:3000
 MODEL_NAME=openai/gpt-oss-120b
 TEMPERATURE=0.7
 ```
@@ -342,32 +346,34 @@ python -m streamlit run chatbot/app.py
 
 | Command | Action |
 |---------|--------|
-| `plan it` | Triggers the full 4-node planning pipeline |
-| `new` | Saves session to LTM and starts fresh |
-| `memories` | Lists past project summaries from LTM |
-| `clearmemory` | Wipes all LTM for current user |
-| `quit` | Saves session and exits |
+| `plan it`, `build it`, `go`, `start planning` | Triggers the full 4-node planning pipeline |
+| anything else | Chat mode (LLM intent classifier defaults to `validate`) |
 
 ---
 
 ## API Endpoints
+
+All endpoints except `GET /` require an `Authorization: Bearer <supabase-access-token>` header. Identity is derived from the JWT `sub` claim — never sent in the request body.
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/` | Health check |
 | POST | `/chat` | Single conversational turn with LTM context |
 | POST | `/plan` | Full 4-node planning pipeline |
-| POST | `/plan/stream` | Streaming NDJSON — node updates as they complete |
+| POST | `/plan/stream` | Streaming NDJSON — node status events + updates |
 | POST | `/memory/save` | Save session messages to LTM |
-| GET | `/memory/{user_id}` | Retrieve past project summaries |
+| GET | `/memory` | Retrieve past project summaries for the token's user |
+| GET | `/me` | Authenticated user id + `public.profiles` row |
+
+Rate limits: `/chat`, `/plan`, `/plan/stream` → 10/min per user; all other routes → 60/min.
 
 ### Example — chat request
 
 ```bash
 curl -X POST https://projectsmith-ai.onrender.com/chat \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
   -d '{
-    "user_id": "austin",
     "thread_id": "abc-123",
     "message": "I want to build an app where farmers sell directly to customers"
   }'

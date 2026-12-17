@@ -35,17 +35,17 @@
 - [ ] T0.5 Collect env: SUPABASE_URL, anon key, SUPABASE_JWT_SECRET
 
 ### Phase 1 — Backend hardening
-- [ ] T1.1 New `src/api/auth.py` — require_user dependency (get_claims / JWKS fallback HS256)
-- [ ] T1.2 Remove user_id from ChatRequest/PlanRequest/SaveRequest — derive from JWT sub
-- [ ] T1.3 `/memory/{user_id}` → `/memory` (token sub). Close IDOR
-- [ ] T1.4 CORS lockdown — FRONTEND_URL env, no `*`
-- [ ] T1.5 slowapi rate limiting — `/chat`,`/plan` 10/min per sub, global 60/min, in-memory
-- [ ] T1.6 Error handling — 500s generic detail + server log, no `str(e)`
-- [ ] T1.7 GET `/me` endpoint (profile from public.profiles)
-- [ ] T1.8 Keep-alive SELF_URL from env
-- [ ] T1.9 requirements.txt: +slowapi, +pyjwt
-- [ ] T1.10 Update `tests/integration/test_api_contract.py` — auth headers, mock claims
-- [ ] T1.11 New unit tests: auth dependency, rate limit, IDOR blocked
+- [x] T1.1 New `src/api/auth.py` — require_user dependency (get_claims / JWKS fallback HS256)
+- [x] T1.2 Remove user_id from ChatRequest/PlanRequest/SaveRequest — derive from JWT sub
+- [x] T1.3 `/memory/{user_id}` → `/memory` (token sub). Close IDOR
+- [x] T1.4 CORS lockdown — FRONTEND_URL env, no `*`
+- [x] T1.5 slowapi rate limiting — `/chat`,`/plan` 10/min per sub, global 60/min, in-memory
+- [x] T1.6 Error handling — 500s generic detail + server log, no `str(e)`
+- [x] T1.7 GET `/me` endpoint (profile from public.profiles)
+- [x] T1.8 Keep-alive SELF_URL from env
+- [x] T1.9 requirements.txt: +slowapi, +pyjwt
+- [x] T1.10 Update `tests/integration/test_api_contract.py` — auth headers, mock claims
+- [x] T1.11 New unit tests: auth dependency, rate limit, IDOR blocked
 
 ### Phase 2 — Next.js frontend (`frontend/`)
 - [ ] T2.1 Scaffold: Next.js 15 + TS + Tailwind + `@supabase/ssr`, `.nvmrc` (22)

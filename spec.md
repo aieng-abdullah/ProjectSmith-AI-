@@ -203,9 +203,10 @@ python -c "from llms.config import validate_environment; print('OK')"
 # 4. Docker builds and health check passes
 docker-compose up -d && sleep 10 && curl -f http://localhost:8000/health
 
-# 5. Smoke test
+# 5. Smoke test (requires Authorization: Bearer <token> — identity from JWT sub)
 curl -X POST http://localhost:8000/plan \
-  -d '{"user_id":"smoke","thread_id":"s1","message":"plan it"}'
+  -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+  -d '{"thread_id":"s1","message":"plan it"}'
 # Expect: 200, all 4 fields non-empty
 
 docker-compose down && git push origin main
