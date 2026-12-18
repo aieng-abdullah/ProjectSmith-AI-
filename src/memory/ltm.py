@@ -5,9 +5,8 @@ Handles summaries and facts for all personas.
 
 import logging
 
-from supabase import create_client
-
 from llms.config import settings
+from supabase import create_client
 
 logger = logging.getLogger(__name__)
 
