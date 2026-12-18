@@ -31,7 +31,7 @@
 - [ ] T0.1 Google Cloud: OAuth client ID (Web). Origins: localhost:3000 + Render frontend URL. Redirect: `https://<ref>.supabase.co/auth/v1/callback`
 - [ ] T0.2 Supabase: enable Google provider (paste Client ID/Secret)
 - [ ] T0.3 Supabase: Auth URL config — Site URL + allowlist `/auth/callback`
-- [ ] T0.4 Supabase SQL: reversible migration for profiles table + RLS + `handle_new_user` trigger — single file with `up` + `down` statements (drop trigger → drop RLS → drop table)
+- [x] T0.4 Supabase SQL: reversible migration for profiles table + RLS + `handle_new_user` trigger — single file with `up` + `down` statements (drop trigger → drop RLS → drop table) → `supabase/profiles_migration.sql`
 - [ ] T0.5 Collect env: SUPABASE_URL, anon key, SUPABASE_JWT_SECRET
 
 ### Phase 1 — Backend hardening
