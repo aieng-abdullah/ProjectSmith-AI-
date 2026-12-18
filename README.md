@@ -121,7 +121,7 @@ Everything deploys on [Render](https://render.com) via the included `render.yaml
 
 ### Deploy steps
 
-1. Create the Supabase project; enable the Google provider; run the `profiles` migration (up + down in one file).
+1. Create the Supabase project; enable the Google provider; run `supabase/profiles_migration.sql` in the SQL editor (UP block applies, DOWN block is the commented rollback).
 2. On Render: **New → Blueprint**, point at the repo — `render.yaml` defines `projectsmith-api` and `projectsmith-frontend`.
 3. Fill the `sync: false` env vars in the Render dashboard:
 
