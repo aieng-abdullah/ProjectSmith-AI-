@@ -45,6 +45,7 @@ def get_claims(request: Request) -> dict:
                 settings.SUPABASE_JWT_SECRET,
                 algorithms=["HS256"],
                 issuer=issuer,
+                options={"verify_aud": False},
             )
         else:
             signing_key = _get_jwks_client().get_signing_key_from_jwt(token)
@@ -53,6 +54,7 @@ def get_claims(request: Request) -> dict:
                 signing_key.key,
                 algorithms=[signing_key.algorithm_name],
                 issuer=issuer,
+                options={"verify_aud": False},
             )
         logger.info("Auth ok sub=%s", claims.get("sub"))
     except jwt.ExpiredSignatureError:
