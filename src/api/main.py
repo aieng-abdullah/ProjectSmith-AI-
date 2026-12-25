@@ -99,6 +99,7 @@ class ChatRequest(BaseModel):
 
     thread_id: str
     message: str
+    conversation: str = ""
 
 
 class PlanRequest(BaseModel):
@@ -168,6 +169,17 @@ def base_state(user_input: str) -> dict:
     }
 
 
+def chat_state(user_input: str, conversation: str = "") -> dict:
+    """Chat state; folds prior transcript into user_input when provided."""
+    if conversation.strip():
+        user_input = (
+            "Conversation so far (use this for context only — answer the "
+            f"latest message):\n{conversation}\n\n"
+            f"Latest user message: {user_input}"
+        )
+    return base_state(user_input)
+
+
 def plan_state(user_input: str) -> dict:
     """
     For PLANNING — ready_to_plan is True.
@@ -201,11 +213,11 @@ def root():
 def chat(req: ChatRequest, request: Request, user_id: str = Depends(require_user)):
     """
     Single conversational turn.
-    Uses base_state so router goes to chat_node.
+    Uses chat_state so router goes to chat_node with prior context when sent.
     """
     config = make_config(user_id, req.thread_id)
     try:
-        result = graph.invoke(base_state(req.message), config=config)
+        result = graph.invoke(chat_state(req.message, req.conversation), config=config)
         response = result["messages"][-1].content if result.get("messages") else ""
         return {"response": response}
     except Exception:
@@ -225,13 +237,14 @@ def chat_stream(
     Blocking /chat stays available as the non-streaming fallback.
     """
     config = make_config(user_id, req.thread_id)
+    state = chat_state(req.message, req.conversation)
 
     def generate():
         """Yield NDJSON token deltas from chat_node's stream writer."""
         parts: list[str] = []
         try:
             for event in graph.stream(
-                base_state(req.message), config=config, stream_mode="custom"
+                state, config=config, stream_mode="custom"
             ):
                 if event.get("node") == "chat" and event.get("status") == "delta":
                     text = str((event.get("data") or {}).get("text", ""))
