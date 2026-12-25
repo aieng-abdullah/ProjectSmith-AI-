@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
 export default function Reveal({
   children,
@@ -31,12 +31,12 @@ export default function Reveal({
     return () => observer.disconnect();
   }, []);
 
+  const style: CSSProperties | undefined = delay
+    ? { animationDelay: `${delay}ms` }
+    : undefined;
+
   return (
-    <div
-      ref={ref}
-      className={`reveal ${className}`}
-      style={delay ? { animationDelay: `${delay}ms` } : undefined}
-    >
+    <div ref={ref} className={`reveal ${className}`} style={style}>
       {children}
     </div>
   );

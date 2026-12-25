@@ -271,7 +271,7 @@ export default function LandingPage() {
                 <p className="mb-2 text-sm font-medium uppercase tracking-wider text-cta">
                   AI planning studio
                 </p>
-                <h1 className="text-4xl font-bold uppercase leading-tight tracking-tight text-foreground md:text-5xl lg:text-6xl xl:text-7xl">
+                <h1 className="mt-4 text-4xl font-bold uppercase leading-tight tracking-tight text-foreground md:text-5xl lg:text-6xl xl:text-7xl">
                   Startup plans,
                   <br />
                   validated
@@ -284,7 +284,7 @@ export default function LandingPage() {
               </Reveal>
               <div className="hidden h-24 w-px bg-white/10 lg:block" />
               <Reveal
-                delay={120}
+                delay={140}
                 className="flex flex-col gap-4 lg:w-1/3 lg:items-center lg:pl-8"
               >
                 <Link href="/login" className="btn-primary w-full">
