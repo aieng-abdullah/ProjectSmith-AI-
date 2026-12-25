@@ -1,4 +1,4 @@
-"""JWT auth dependencies — Supabase access tokens (HS256 secret, RS256 JWKS fallback)."""
+"""JWT auth dependencies — Supabase access tokens (HS256 secret, JWKS asymmetric fallback)."""
 
 import logging
 
@@ -14,7 +14,7 @@ _jwks_client: PyJWKClient | None = None
 
 
 def _get_jwks_client() -> PyJWKClient:
-    """Lazily build the JWKS client for Supabase RS256 tokens."""
+    """Lazily build the JWKS client for Supabase asymmetric tokens."""
     global _jwks_client
     if _jwks_client is None:
         jwks_url = (
@@ -36,7 +36,8 @@ def get_claims(request: Request) -> dict:
     issuer = f"{settings.SUPABASE_URL}/auth/v1" if settings.SUPABASE_URL else None
 
     try:
-        if settings.SUPABASE_JWT_SECRET:
+        alg = jwt.get_unverified_header(token).get("alg", "")
+        if alg == "HS256" and settings.SUPABASE_JWT_SECRET:
             claims = jwt.decode(
                 token,
                 settings.SUPABASE_JWT_SECRET,
@@ -44,11 +45,11 @@ def get_claims(request: Request) -> dict:
                 issuer=issuer,
             )
         else:
-            signing_key = _get_jwks_client().get_signing_key_from_jwt(token).key
+            signing_key = _get_jwks_client().get_signing_key_from_jwt(token)
             claims = jwt.decode(
                 token,
-                signing_key,
-                algorithms=["RS256"],
+                signing_key.key,
+                algorithms=[signing_key.algorithm_name],
                 issuer=issuer,
             )
     except jwt.ExpiredSignatureError:
