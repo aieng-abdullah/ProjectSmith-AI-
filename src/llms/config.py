@@ -18,6 +18,11 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+def _clean(value: str) -> str:
+    """Strip whitespace and CR/LF from env values (Windows .env files)."""
+    return value.strip()
+
+
 @dataclass(frozen=True)
 class Settings:
     """Immutable runtime configuration loaded from environment variables."""
@@ -36,35 +41,35 @@ class Settings:
     SELF_URL: str
     FRONTEND_URL: str
 
-
-
     @staticmethod
     def load() -> "Settings":
         """Read env vars (with dev defaults) into a Settings instance."""
-        groq_api_key = os.getenv("GROQ_API_KEY", "")
-        brave_api_key = os.getenv("BRAVE_API_KEY", "")
-        brave_api_url = os.getenv(
-            "BRAVE_API_URL", "https://api.search.brave.com/res/v1/web/search"
+        groq_api_key = _clean(os.getenv("GROQ_API_KEY", ""))
+        brave_api_key = _clean(os.getenv("BRAVE_API_KEY", ""))
+        brave_api_url = _clean(
+            os.getenv("BRAVE_API_URL", "https://api.search.brave.com/res/v1/web/search")
         )
-        postgres_url = os.getenv("POSTGRES_URL", "postgresql://test:test@localhost:5432/test")
-        fast_api = os.getenv("FAST_API", "http://localhost:8000")
-        supabase_url = os.getenv("SUPABASE_URL", "")
-        supabase_key = os.getenv("SUPABASE_KEY", "")
+        postgres_url = _clean(
+            os.getenv("POSTGRES_URL", "postgresql://test:test@localhost:5432/test")
+        )
+        fast_api = _clean(os.getenv("FAST_API", "http://localhost:8000"))
+        supabase_url = _clean(os.getenv("SUPABASE_URL", "")).rstrip("/")
+        supabase_key = _clean(os.getenv("SUPABASE_KEY", ""))
 
         return Settings(
             GROQ_API_KEY=groq_api_key,
             BRAVE_API_KEY=brave_api_key,
             BRAVE_API_URL=brave_api_url,
-            MODEL_NAME=os.getenv("MODEL_NAME", "openai/gpt-oss-120b"),
-            TEMPERATURE=float(os.getenv("TEMPERATURE", "0.7")),
-            STREAMING=os.getenv("STREAMING", "true").lower() == "true",
+            MODEL_NAME=_clean(os.getenv("MODEL_NAME", "openai/gpt-oss-120b")),
+            TEMPERATURE=float(_clean(os.getenv("TEMPERATURE", "0.7"))),
+            STREAMING=_clean(os.getenv("STREAMING", "true")).lower() == "true",
             POSTGRES_URL=postgres_url,
             FAST_API=fast_api,
             SUPABASE_URL=supabase_url,
             SUPABASE_KEY=supabase_key,
-            SUPABASE_JWT_SECRET=os.getenv("SUPABASE_JWT_SECRET", ""),
-            SELF_URL=os.getenv("SELF_URL", "http://localhost:8000"),
-            FRONTEND_URL=os.getenv("FRONTEND_URL", "http://localhost:3000"),
+            SUPABASE_JWT_SECRET=_clean(os.getenv("SUPABASE_JWT_SECRET", "")),
+            SELF_URL=_clean(os.getenv("SELF_URL", "http://localhost:8000")),
+            FRONTEND_URL=_clean(os.getenv("FRONTEND_URL", "http://localhost:3000")),
         )
 
 

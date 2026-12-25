@@ -27,27 +27,33 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center gap-6 bg-ink px-4">
-      <div className="text-center">
-        <h1 className="text-4xl font-normal">
-          ProjectSmith <span className="accent-gradient text-transparent bg-clip-text">AI</span>
-        </h1>
-        <p className="mt-3 text-white/60">
-          Your AI startup advisor — plan it, price it, avoid the pitfalls.
+    <main className="relative flex min-h-screen flex-col items-center justify-center gap-6 overflow-hidden bg-background px-4">
+      <div className="pointer-events-none absolute left-1/2 top-0 h-[60vh] w-[min(140vw,1200px)] -translate-x-1/2 -translate-y-1/3 hero-glow" />
+
+      <div className="relative z-10 animate-fade-in text-center">
+        <p className="mb-2 text-sm font-medium uppercase tracking-wider text-cta">
+          AI planning studio
         </p>
+        <h1 className="text-4xl font-bold uppercase leading-tight tracking-tight text-foreground">
+          ProjectSmith <span className="text-cta">AI</span>
+        </h1>
+        <p className="mt-3 text-body">Plan it, price it, avoid the pitfalls.</p>
       </div>
 
       <button
         onClick={signInWithGoogle}
         disabled={loading}
-        className="rounded-2xl border border-hairline bg-white text-ink font-medium px-6 py-3 hover:bg-white/90 transition disabled:opacity-50"
+        className="btn-primary relative z-10 animate-fade-in"
+        style={{ animationDelay: "80ms" }}
       >
-        {loading ? "Redirecting…" : "Continue with Google"}
+        {loading ? "Redirecting..." : "Continue with Google"}
       </button>
 
-      {error && <p className="text-accent text-sm">{error}</p>}
+      {error && (
+        <p className="relative z-10 animate-fade-in text-sm text-cta">{error}</p>
+      )}
 
-      <p className="text-white/40 text-xs max-w-sm text-center">
+      <p className="relative z-10 max-w-sm text-center text-xs text-muted">
         AI-generated plans are for ideation only — validate with real experts.
       </p>
     </main>

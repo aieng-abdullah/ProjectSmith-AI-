@@ -200,7 +200,7 @@ export default function AppShell({ email }: { email: string }) {
       messages: [...active.messages, { role: "user", content: message }],
       title:
         active.messages.length === 0
-          ? message.slice(0, 32) + (message.length > 32 ? "…" : "")
+          ? message.slice(0, 32) + (message.length > 32 ? "..." : "")
           : active.title,
     };
     persist(threads.map((t) => (t.id === activeId ? withUser : t)));
@@ -208,7 +208,9 @@ export default function AppShell({ email }: { email: string }) {
     try {
       if (isPlanTrigger(message)) {
         const context = withUser.messages
-          .map((m) => `${m.role === "user" ? "User" : "ProjectSmith"}: ${m.content}`)
+          .map(
+            (m) => `${m.role === "user" ? "User" : "ProjectSmith"}: ${m.content}`
+          )
           .join("\n");
         await runPlan(context, withUser);
       } else {
@@ -245,7 +247,7 @@ export default function AppShell({ email }: { email: string }) {
                 ...t,
                 messages: [
                   ...t.messages,
-                  { role: "assistant" as const, content: `❌ ${text}` },
+                  { role: "assistant" as const, content: `Error: ${text}` },
                 ],
               }
             : t
@@ -287,46 +289,40 @@ export default function AppShell({ email }: { email: string }) {
   }
 
   const tabs: { key: keyof PlanResult; label: string }[] = [
-    { key: "plan", label: "📋 Plan" },
-    { key: "cost", label: "💰 Cost" },
-    { key: "edges", label: "⚠️ Risks" },
-    { key: "prd", label: "📄 PRD" },
+    { key: "plan", label: "Plan" },
+    { key: "cost", label: "Cost" },
+    { key: "edges", label: "Risks" },
+    { key: "prd", label: "PRD" },
   ];
 
   return (
-    <div className="flex h-screen bg-ink text-white">
-      <aside className="w-72 shrink-0 border-r border-hairline flex flex-col bg-surface/50">
-        <div className="p-4 border-b border-hairline flex items-center justify-between">
-          <span className="text-lg">
-            ProjectSmith{" "}
-            <span className="accent-gradient text-transparent bg-clip-text">AI</span>
+    <div className="flex h-screen bg-background text-foreground">
+      <aside className="flex w-72 shrink-0 flex-col border-r border-white/10 bg-surface/40">
+        <div className="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+          <span className="text-base font-medium tracking-tight">
+            ProjectSmith <span className="text-cta">AI</span>
           </span>
           <button
             onClick={logout}
             title="Log out"
-            className="text-white/50 hover:text-white text-sm"
+            className="btn-ghost"
+            aria-label="Log out"
           >
-            🚪
+            Log out
           </button>
         </div>
 
-        <div className="p-3 space-y-2 border-b border-hairline">
-          <button
-            onClick={startNewProject}
-            className="w-full rounded-xl accent-gradient px-4 py-2.5 text-sm font-medium"
-          >
-            🆕 New Project
+        <div className="space-y-2 border-b border-white/10 p-3">
+          <button onClick={startNewProject} className="btn-primary w-full !py-2.5">
+            New Project
           </button>
-          <button
-            onClick={openMemory}
-            className="w-full rounded-xl border border-hairline px-4 py-2.5 text-sm text-white/80 hover:bg-white/5"
-          >
-            🧠 Memory
+          <button onClick={openMemory} className="btn-ghost w-full !py-2.5 !text-sm">
+            Memory
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto p-3 space-y-1">
-          <p className="text-xs uppercase tracking-wide text-white/40 px-2 pb-1">
+        <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+          <p className="px-2 pb-1 text-xs font-medium uppercase tracking-wider text-muted">
             Threads
           </p>
           {threads.map((t) => (
@@ -337,10 +333,10 @@ export default function AppShell({ email }: { email: string }) {
                 setNodeState({});
                 setStreamError(null);
               }}
-              className={`w-full text-left rounded-lg px-3 py-2 text-sm truncate ${
+              className={`w-full truncate rounded-md px-3 py-2 text-left text-sm transition ${
                 t.id === activeId
                   ? "bg-white/10 text-white"
-                  : "text-white/60 hover:bg-white/5"
+                  : "text-body hover:bg-white/5 hover:text-white"
               }`}
             >
               {t.title}
@@ -348,40 +344,36 @@ export default function AppShell({ email }: { email: string }) {
           ))}
         </nav>
 
-        <div className="p-3 border-t border-hairline text-xs text-white/40 truncate">
+        <div className="truncate border-t border-white/10 px-4 py-3 text-xs text-muted">
           {email}
         </div>
       </aside>
 
-      <main className="flex-1 flex flex-col min-w-0">
-        <header className="border-b border-hairline px-6 py-3 flex items-center justify-between">
-          <h1 className="text-xl">{active?.title ?? "New project"}</h1>
+      <main className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center justify-between border-b border-white/10 px-6 py-3">
+          <h1 className="truncate text-base font-medium tracking-tight">
+            {active?.title ?? "New project"}
+          </h1>
           {active?.planResult && (
-            <div className="flex gap-2">
-              <button
-                onClick={downloadPdf}
-                className="rounded-lg border border-hairline px-3 py-1.5 text-sm hover:bg-white/5"
-              >
-                📥 PDF
+            <div className="flex shrink-0 gap-2">
+              <button onClick={downloadPdf} className="btn-ghost">
+                Download PDF
               </button>
-              <button
-                onClick={downloadMarkdown}
-                className="rounded-lg border border-hairline px-3 py-1.5 text-sm hover:bg-white/5"
-              >
-                📝 Markdown
+              <button onClick={downloadMarkdown} className="btn-ghost">
+                Markdown
               </button>
             </div>
           )}
         </header>
 
-        <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+        <div className="flex-1 space-y-4 overflow-y-auto px-6 py-4">
           {active?.messages.map((m, i) => (
             <div
               key={i}
-              className={`max-w-3xl rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
+              className={`max-w-3xl animate-fade-in whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                 m.role === "user"
-                  ? "ml-auto bg-white/10"
-                  : "bg-surface border border-hairline"
+                  ? "ml-auto border border-white/10 bg-white/[0.08]"
+                  : "border border-white/10 bg-surface text-body"
               }`}
             >
               {m.content}
@@ -389,52 +381,59 @@ export default function AppShell({ email }: { email: string }) {
           ))}
 
           {Object.keys(nodeState).length > 0 && (
-            <div className="max-w-3xl rounded-2xl border border-hairline bg-surface p-4 space-y-4">
+            <div className="max-w-3xl animate-scale-in space-y-4 rounded-2xl border border-white/10 bg-surface p-4">
               <div className="flex flex-wrap gap-3 text-sm">
-                {Object.entries(NODE_LABELS).map(([node, label]) => (
-                  <span
-                    key={node}
-                    className={`rounded-full border px-3 py-1 ${
-                      nodeState[node] === "done"
-                        ? "border-teal text-teal"
-                        : nodeState[node] === "running"
-                          ? "border-accent text-accent"
-                          : "border-hairline text-white/40"
-                    }`}
-                  >
-                    {label}{" "}
-                    {nodeState[node] === "done"
-                      ? "✓"
-                      : nodeState[node] === "running"
-                        ? "●"
-                        : "○"}
-                  </span>
-                ))}
+                {Object.entries(NODE_LABELS).map(([node, label]) => {
+                  const state = nodeState[node];
+                  return (
+                    <span
+                      key={node}
+                      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium transition ${
+                        state === "done"
+                          ? "border-teal/50 text-teal"
+                          : state === "running"
+                            ? "border-cta/50 text-cta"
+                            : "border-white/10 text-muted"
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-1.5 w-1.5 rounded-full ${
+                          state === "done"
+                            ? "bg-teal"
+                            : state === "running"
+                              ? "bg-cta animate-pulse-dot"
+                              : "bg-muted"
+                        }`}
+                      />
+                      {label}
+                    </span>
+                  );
+                })}
               </div>
 
               {streamError && (
-                <p className="text-xs text-accent">{streamError}</p>
+                <p className="text-xs text-cta">{streamError}</p>
               )}
 
               {active?.planResult && (
                 <>
-                  <div className="flex gap-2 border-b border-hairline pb-2">
+                  <div className="flex gap-1 border-b border-white/10 pb-2">
                     {tabs.map((t) => (
                       <button
                         key={t.key}
                         onClick={() => setActiveTab(t.key)}
-                        className={`px-3 py-1.5 rounded-lg text-sm ${
+                        className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
                           activeTab === t.key
                             ? "bg-white/10 text-white"
-                            : "text-white/50 hover:text-white"
+                            : "text-muted hover:text-white"
                         }`}
                       >
                         {t.label}
                       </button>
                     ))}
                   </div>
-                  <pre className="text-sm leading-relaxed whitespace-pre-wrap text-white/80 font-body">
-                    {active.planResult[activeTab] || "—"}
+                  <pre className="whitespace-pre-wrap font-body text-sm leading-relaxed text-body">
+                    {active.planResult[activeTab] || ""}
                   </pre>
                 </>
               )}
@@ -448,46 +447,47 @@ export default function AppShell({ email }: { email: string }) {
             e.preventDefault();
             send();
           }}
-          className="border-t border-hairline p-4"
+          className="border-t border-white/10 p-4"
         >
-          <div className="flex gap-3 max-w-3xl mx-auto">
+          <div className="mx-auto flex max-w-3xl gap-3">
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Describe your idea… type 'plan it' when ready"
-              className="flex-1 rounded-2xl border border-hairline bg-surface px-4 py-3 text-sm outline-none focus:border-accent"
+              placeholder="Describe your idea... type 'plan it' when ready"
+              className="flex-1 rounded-md border border-white/10 bg-surface px-4 py-3 text-sm text-white outline-none transition placeholder:text-muted focus:border-cta/60"
             />
             <button
               type="submit"
               disabled={busy || !input.trim()}
-              className="rounded-2xl accent-gradient px-5 py-3 text-sm font-medium disabled:opacity-50"
+              className="btn-primary !px-6"
             >
-              {busy ? "…" : "Send"}
+              {busy ? "Working" : "Send"}
             </button>
           </div>
         </form>
       </main>
 
       {showMemory && (
-        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
-          <div className="bg-surface border border-hairline rounded-2xl max-w-lg w-full max-h-[70vh] overflow-y-auto p-6">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl">🧠 Memory</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 animate-fade-in">
+          <div className="max-h-[70vh] w-full max-w-lg animate-scale-in overflow-y-auto rounded-2xl border border-white/10 bg-surface p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-medium tracking-tight">Memory</h2>
               <button
                 onClick={() => setShowMemory(false)}
-                className="text-white/50 hover:text-white"
+                className="btn-ghost"
+                aria-label="Close"
               >
-                ✕
+                Close
               </button>
             </div>
             {memories.length === 0 ? (
-              <p className="text-sm text-white/50">No saved memories yet.</p>
+              <p className="text-sm text-muted">No saved memories yet.</p>
             ) : (
               <ul className="space-y-3">
                 {memories.map((m, i) => (
                   <li
                     key={i}
-                    className="text-sm text-white/70 border border-hairline rounded-xl p-3 whitespace-pre-wrap"
+                    className="whitespace-pre-wrap rounded-md border border-white/10 p-3 text-sm text-body"
                   >
                     {m}
                   </li>
