@@ -36,7 +36,9 @@ def get_claims(request: Request) -> dict:
     issuer = f"{settings.SUPABASE_URL}/auth/v1" if settings.SUPABASE_URL else None
 
     try:
-        alg = jwt.get_unverified_header(token).get("alg", "")
+        header = jwt.get_unverified_header(token)
+        alg = header.get("alg", "")
+        logger.info("Auth attempt alg=%s kid=%s issuer=%s", alg, header.get("kid"), issuer)
         if alg == "HS256" and settings.SUPABASE_JWT_SECRET:
             claims = jwt.decode(
                 token,
@@ -52,9 +54,12 @@ def get_claims(request: Request) -> dict:
                 algorithms=[signing_key.algorithm_name],
                 issuer=issuer,
             )
+        logger.info("Auth ok sub=%s", claims.get("sub"))
     except jwt.ExpiredSignatureError:
+        logger.warning("Token expired")
         raise HTTPException(status_code=401, detail="Token expired")
-    except jwt.InvalidTokenError:
+    except jwt.InvalidTokenError as e:
+        logger.warning("Invalid token: %s: %s", type(e).__name__, e)
         raise HTTPException(status_code=401, detail="Invalid token")
     except Exception:
         logger.exception("Token validation failed")
