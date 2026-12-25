@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { apiFetch, type PlanResult } from "@/lib/api";
-import { streamPlan, type StreamEvent } from "@/lib/stream";
+import { streamChat, streamPlan, type StreamEvent } from "@/lib/stream";
 
 const PLAN_TRIGGERS = [
   "plan it",
@@ -214,28 +214,76 @@ export default function AppShell({ email }: { email: string }) {
           .join("\n");
         await runPlan(context, withUser);
       } else {
-        const resp = await apiFetch("/chat", {
-          method: "POST",
-          body: JSON.stringify({
-            thread_id: withUser.id,
-            message,
-          }),
-        });
-        if (!resp.ok) throw new Error(`chat failed: ${resp.status}`);
-        const body = (await resp.json()) as { response: string };
-        persist(
-          threads.map((t) =>
+        const msgIndex = withUser.messages.length;
+        let acc = "";
+        let gotDone = false;
+
+        const setAssistant = (content: string) => {
+          setThreads((prev) => {
+            const next = prev.map((t) =>
+              t.id === activeId
+                ? {
+                    ...t,
+                    messages: t.messages.map((m, i) =>
+                      i === msgIndex ? { ...m, content } : m
+                    ),
+                  }
+                : t
+            );
+            localStorage.setItem(storageKey(email), JSON.stringify(next));
+            return next;
+          });
+        };
+
+        setThreads((prev) => {
+          const next = prev.map((t) =>
             t.id === activeId
               ? {
                   ...t,
                   messages: [
                     ...t.messages,
-                    { role: "assistant" as const, content: body.response },
+                    { role: "assistant" as const, content: "" },
                   ],
                 }
               : t
-          )
-        );
+          );
+          localStorage.setItem(storageKey(email), JSON.stringify(next));
+          return next;
+        });
+
+        try {
+          await streamChat(
+            { thread_id: withUser.id, message },
+            (ev: StreamEvent) => {
+              if (ev.node !== "chat") return;
+              if (ev.status === "delta") {
+                acc += String(ev.data?.text ?? "");
+                setAssistant(acc);
+              } else if (ev.status === "done") {
+                gotDone = true;
+                const full = String(ev.data?.text ?? acc);
+                acc = full || acc;
+                setAssistant(acc);
+              }
+            }
+          );
+        } catch {
+          const resp = await apiFetch("/chat", {
+            method: "POST",
+            body: JSON.stringify({
+              thread_id: withUser.id,
+              message,
+            }),
+          });
+          if (!resp.ok) throw new Error(`chat failed: ${resp.status}`);
+          const body = (await resp.json()) as { response: string };
+          acc = body.response;
+          setAssistant(acc);
+        }
+
+        if (!gotDone && !acc) {
+          throw new Error("empty chat response");
+        }
       }
     } catch (err) {
       const text =
@@ -333,10 +381,10 @@ export default function AppShell({ email }: { email: string }) {
                 setNodeState({});
                 setStreamError(null);
               }}
-              className={`w-full truncate rounded-md px-3 py-2 text-left text-sm transition ${
+              className={`thread-item w-full truncate rounded-md border border-transparent px-3 py-2 text-left text-sm ${
                 t.id === activeId
-                  ? "bg-white/10 text-white"
-                  : "text-body hover:bg-white/5 hover:text-white"
+                  ? "active"
+                  : "text-body hover:bg-white/[0.04] hover:text-white"
               }`}
             >
               {t.title}
@@ -366,33 +414,40 @@ export default function AppShell({ email }: { email: string }) {
           )}
         </header>
 
-        <div className="flex-1 space-y-4 overflow-y-auto px-6 py-4">
+        <div className="chat-scroll flex-1 space-y-4 overflow-y-auto px-6 py-4">
           {active?.messages.map((m, i) => (
             <div
               key={i}
-              className={`max-w-3xl animate-fade-in whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                m.role === "user"
-                  ? "ml-auto border border-white/10 bg-white/[0.08]"
-                  : "border border-white/10 bg-surface text-body"
+              className={`msg-bubble animate-fade-in max-w-3xl whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                m.role === "user" ? "msg-user ml-auto" : "msg-assistant"
               }`}
             >
               {m.content}
             </div>
           ))}
 
+          {busy && (
+            <div className="msg-assistant msg-bubble animate-scale-in inline-flex max-w-3xl items-center gap-2 rounded-2xl px-4 py-3">
+              <span className="typing-dot h-1.5 w-1.5 rounded-full bg-cta" />
+              <span className="typing-dot h-1.5 w-1.5 rounded-full bg-cta" />
+              <span className="typing-dot h-1.5 w-1.5 rounded-full bg-cta" />
+              <span className="ml-1 text-xs text-muted">ProjectSmith is thinking</span>
+            </div>
+          )}
+
           {Object.keys(nodeState).length > 0 && (
-            <div className="max-w-3xl animate-scale-in space-y-4 rounded-2xl border border-white/10 bg-surface p-4">
+            <div className="plan-panel animate-scale-in max-w-3xl space-y-4 rounded-2xl border border-white/10 bg-surface p-4">
               <div className="flex flex-wrap gap-3 text-sm">
                 {Object.entries(NODE_LABELS).map(([node, label]) => {
                   const state = nodeState[node];
                   return (
                     <span
                       key={node}
-                      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium transition ${
+                      className={`node-chip inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${
                         state === "done"
-                          ? "border-teal/50 text-teal"
+                          ? "border-teal/50 bg-teal/10 text-teal"
                           : state === "running"
-                            ? "border-cta/50 text-cta"
+                            ? "border-cta/50 bg-cta/10 text-cta"
                             : "border-white/10 text-muted"
                       }`}
                     >
@@ -422,10 +477,10 @@ export default function AppShell({ email }: { email: string }) {
                       <button
                         key={t.key}
                         onClick={() => setActiveTab(t.key)}
-                        className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
+                        className={`tab-pill rounded-md px-3 py-1.5 text-sm font-medium ${
                           activeTab === t.key
                             ? "bg-white/10 text-white"
-                            : "text-muted hover:text-white"
+                            : "text-muted"
                         }`}
                       >
                         {t.label}
@@ -449,27 +504,35 @@ export default function AppShell({ email }: { email: string }) {
           }}
           className="border-t border-white/10 p-4"
         >
-          <div className="mx-auto flex max-w-3xl gap-3">
+          <div className="input-shell mx-auto flex max-w-3xl gap-3 rounded-xl border border-white/10 bg-surface px-3 py-2">
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Describe your idea... type 'plan it' when ready"
-              className="flex-1 rounded-md border border-white/10 bg-surface px-4 py-3 text-sm text-white outline-none transition placeholder:text-muted focus:border-cta/60"
+              className="min-w-0 flex-1 bg-transparent px-2 py-2.5 text-sm text-white outline-none placeholder:text-muted"
             />
             <button
               type="submit"
               disabled={busy || !input.trim()}
-              className="btn-primary !px-6"
+              className="btn-primary !px-5 !py-2.5"
             >
-              {busy ? "Working" : "Send"}
+              {busy ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="typing-dot h-1.5 w-1.5 rounded-full bg-white" />
+                  <span className="typing-dot h-1.5 w-1.5 rounded-full bg-white" />
+                  <span className="typing-dot h-1.5 w-1.5 rounded-full bg-white" />
+                </span>
+              ) : (
+                "Send"
+              )}
             </button>
           </div>
         </form>
       </main>
 
       {showMemory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 animate-fade-in">
-          <div className="max-h-[70vh] w-full max-w-lg animate-scale-in overflow-y-auto rounded-2xl border border-white/10 bg-surface p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 animate-fade-in backdrop-blur-sm">
+          <div className="max-h-[70vh] w-full max-w-lg animate-scale-in overflow-y-auto rounded-2xl border border-white/10 bg-surface p-6 shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-medium tracking-tight">Memory</h2>
               <button
@@ -487,7 +550,7 @@ export default function AppShell({ email }: { email: string }) {
                 {memories.map((m, i) => (
                   <li
                     key={i}
-                    className="whitespace-pre-wrap rounded-md border border-white/10 p-3 text-sm text-body"
+                    className="whitespace-pre-wrap rounded-md border border-white/10 p-3 text-sm text-body transition hover:border-cta/40 hover:bg-white/[0.03]"
                   >
                     {m}
                   </li>

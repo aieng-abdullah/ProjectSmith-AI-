@@ -5,6 +5,7 @@ import logging
 
 from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableConfig
+from langgraph.config import get_stream_writer
 
 from agents.state import AgentState
 from llms.model import LLMService
@@ -18,6 +19,10 @@ llm = LLMService(prompt_type="chat")
 def chat_node(state: AgentState, config: RunnableConfig) -> dict:
     """Streams a chat response from the LLM using trimmed STM and injected LTM context."""
     ltm_context = config.get("configurable", {}).get("ltm_context", "")
+    try:
+        writer = get_stream_writer()
+    except Exception:
+        writer = None
 
     full_response = ""
     for chunk in llm.generate({
@@ -27,6 +32,8 @@ def chat_node(state: AgentState, config: RunnableConfig) -> dict:
         "ltm_context": ltm_context,
     }):
         full_response += chunk
+        if writer and chunk:
+            writer({"node": "chat", "status": "delta", "data": {"text": chunk}})
 
     return {
         "messages": [AIMessage(content=full_response)],

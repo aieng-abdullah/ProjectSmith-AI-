@@ -213,6 +213,53 @@ def chat(req: ChatRequest, request: Request, user_id: str = Depends(require_user
         raise HTTPException(status_code=500, detail="Internal server error")
 
 
+@app.post("/chat/stream")
+@limiter.limit("10/minute")
+def chat_stream(
+    req: ChatRequest, request: Request, user_id: str = Depends(require_user)
+):
+    """
+    Streaming chat (NDJSON).
+    Emits {"node":"chat","status":"delta","data":{"text": token}} per LLM chunk,
+    then {"node":"chat","status":"done","data":{"text": full}} at the end.
+    Blocking /chat stays available as the non-streaming fallback.
+    """
+    config = make_config(user_id, req.thread_id)
+
+    def generate():
+        """Yield NDJSON token deltas from chat_node's stream writer."""
+        parts: list[str] = []
+        try:
+            for event in graph.stream(
+                base_state(req.message), config=config, stream_mode="custom"
+            ):
+                if event.get("node") == "chat" and event.get("status") == "delta":
+                    text = str((event.get("data") or {}).get("text", ""))
+                    if text:
+                        parts.append(text)
+                yield json.dumps(event, default=str) + "\n"
+            yield json.dumps(
+                {
+                    "node": "chat",
+                    "status": "done",
+                    "data": {"text": "".join(parts)},
+                },
+                default=str,
+            ) + "\n"
+        except Exception:
+            logger.exception("/chat/stream failed")
+            yield json.dumps(
+                {
+                    "node": "chat",
+                    "status": "done",
+                    "data": {"text": "".join(parts), "error": True},
+                },
+                default=str,
+            ) + "\n"
+
+    return StreamingResponse(generate(), media_type="application/x-ndjson")
+
+
 @app.post("/plan")
 @limiter.limit("10/minute")
 def plan(req: PlanRequest, request: Request, user_id: str = Depends(require_user)):

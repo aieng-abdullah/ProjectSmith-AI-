@@ -175,6 +175,31 @@ def test_chat_rate_limit_10_per_minute(client, monkeypatch):
     assert resp.json()["detail"] == "Rate limit exceeded"
 
 
+def test_chat_stream_emits_delta_and_done(client, monkeypatch):
+    """Verify /chat/stream yields NDJSON token deltas then a done event."""
+    mock_graph = Mock()
+    mock_graph.stream.return_value = iter(
+        [
+            {"node": "chat", "status": "delta", "data": {"text": "Hel"}},
+            {"node": "chat", "status": "delta", "data": {"text": "lo"}},
+        ]
+    )
+    monkeypatch.setattr("api.main.graph", mock_graph)
+    monkeypatch.setattr("api.main.load_memories", lambda *a, **k: "")
+
+    resp = client.post("/chat/stream", json={"thread_id": "t", "message": "hi"})
+
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("application/x-ndjson")
+    events = [
+        json.loads(line) for line in resp.text.splitlines() if line.strip()
+    ]
+    deltas = [e for e in events if e.get("status") == "delta"]
+    done = [e for e in events if e.get("status") == "done"]
+    assert len(deltas) == 2
+    assert done and done[-1]["data"]["text"] == "Hello"
+
+
 def test_plan_export_returns_pdf(client):
     """POST /plan/export returns a PDF attachment."""
     resp = client.post(
