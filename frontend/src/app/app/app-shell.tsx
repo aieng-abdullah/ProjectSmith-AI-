@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { apiFetch, type PlanResult } from "@/lib/api";
 import { streamChat, streamPlan, type StreamEvent } from "@/lib/stream";
+import { Markdown } from "@/components/markdown";
 
 const PLAN_TRIGGERS = [
   "plan it",
@@ -57,6 +58,44 @@ function storageKey(userId: string): string {
   return `ps_threads_${userId}`;
 }
 
+function isTransientError(content: string): boolean {
+  return (
+    content.startsWith("Error:") ||
+    content.includes("[Error: Model response interrupted.]") ||
+    content.includes("[Error: Missing state key")
+  );
+}
+
+function sanitizeThreads(parsed: Thread[]): Thread[] {
+  const cleaned = parsed.map((t) => ({
+    ...t,
+    messages: t.messages.filter(
+      (m) => m.content.trim() !== "" && !isTransientError(m.content)
+    ),
+  }));
+  let sawEmptyDefault = false;
+  return cleaned.filter((t) => {
+    const emptyDefault =
+      t.messages.length === 0 &&
+      !t.planResult &&
+      t.title === "New project";
+    if (emptyDefault) {
+      if (sawEmptyDefault) return false;
+      sawEmptyDefault = true;
+    }
+    return true;
+  });
+}
+
+function buildConversation(messages: ChatMsg[], excludeLast = true): string {
+  const list = excludeLast ? messages.slice(0, -1) : messages;
+  return list
+    .map(
+      (m) => `${m.role === "user" ? "User" : "ProjectSmith"}: ${m.content}`
+    )
+    .join("\n");
+}
+
 export default function AppShell({ email }: { email: string }) {
   const router = useRouter();
   const supabase = createClient();
@@ -79,13 +118,21 @@ export default function AppShell({ email }: { email: string }) {
     if (raw) {
       try {
         const parsed = JSON.parse(raw) as Thread[];
-        setThreads(parsed);
-        if (parsed.length > 0) setActiveId(parsed[0].id);
+        const sanitized = sanitizeThreads(parsed);
+        setThreads(sanitized);
+        localStorage.setItem(storageKey(email), JSON.stringify(sanitized));
+        if (sanitized.length > 0) setActiveId(sanitized[0].id);
+        else {
+          const t = newThread();
+          setThreads([t]);
+          setActiveId(t.id);
+        }
       } catch {
-        setThreads([]);
+        const t = newThread();
+        setThreads([t]);
+        setActiveId(t.id);
       }
-    }
-    if (localStorage.getItem(storageKey(email)) === null) {
+    } else {
       const t = newThread();
       setThreads([t]);
       setActiveId(t.id);
@@ -123,6 +170,17 @@ export default function AppShell({ email }: { email: string }) {
   }
 
   function startNewProject() {
+    const current = threads.find((t) => t.id === activeId);
+    if (
+      current &&
+      current.messages.length === 0 &&
+      !current.planResult &&
+      current.title === "New project"
+    ) {
+      setNodeState({});
+      setStreamError(null);
+      return;
+    }
     const t = newThread();
     persist([t, ...threads]);
     setActiveId(t.id);
@@ -189,11 +247,31 @@ export default function AppShell({ email }: { email: string }) {
     }
   }
 
+  function removeTrailingAssistant(threadId: string) {
+    setThreads((prev) => {
+      const next = prev.map((t) => {
+        if (t.id !== threadId) return t;
+        const msgs = [...t.messages];
+        if (
+          msgs.length > 0 &&
+          msgs[msgs.length - 1].role === "assistant" &&
+          msgs[msgs.length - 1].content.trim() === ""
+        ) {
+          msgs.pop();
+        }
+        return { ...t, messages: msgs };
+      });
+      localStorage.setItem(storageKey(email), JSON.stringify(next));
+      return next;
+    });
+  }
+
   async function send() {
     const message = input.trim();
     if (!message || busy || !active) return;
     setInput("");
     setBusy(true);
+    setStreamError(null);
 
     const withUser: Thread = {
       ...active,
@@ -207,14 +285,11 @@ export default function AppShell({ email }: { email: string }) {
 
     try {
       if (isPlanTrigger(message)) {
-        const context = withUser.messages
-          .map(
-            (m) => `${m.role === "user" ? "User" : "ProjectSmith"}: ${m.content}`
-          )
-          .join("\n");
+        const context = buildConversation(withUser.messages, false);
         await runPlan(context, withUser);
       } else {
         const msgIndex = withUser.messages.length;
+        const conversation = buildConversation(withUser.messages, true);
         let acc = "";
         let gotDone = false;
 
@@ -253,7 +328,7 @@ export default function AppShell({ email }: { email: string }) {
 
         try {
           await streamChat(
-            { thread_id: withUser.id, message },
+            { thread_id: withUser.id, message, conversation },
             (ev: StreamEvent) => {
               if (ev.node !== "chat") return;
               if (ev.status === "delta") {
@@ -273,14 +348,30 @@ export default function AppShell({ email }: { email: string }) {
             body: JSON.stringify({
               thread_id: withUser.id,
               message,
+              conversation,
             }),
           });
-          if (!resp.ok) throw new Error(`chat failed: ${resp.status}`);
+          if (!resp.ok) {
+            if (resp.status === 401) {
+              throw new Error("Session expired — log in again.");
+            }
+            if (resp.status === 429) {
+              throw new Error("Too many messages — wait a minute and retry.");
+            }
+            throw new Error(`chat failed (${resp.status})`);
+          }
           const body = (await resp.json()) as { response: string };
           acc = body.response;
           setAssistant(acc);
         }
 
+        if (isTransientError(acc)) {
+          throw new Error(
+            acc.includes("[Error: Model response interrupted.]")
+              ? "Model response interrupted — try again."
+              : acc.replace(/^Error:\s*/, "")
+          );
+        }
         if (!gotDone && !acc) {
           throw new Error("empty chat response");
         }
@@ -288,19 +379,8 @@ export default function AppShell({ email }: { email: string }) {
     } catch (err) {
       const text =
         err instanceof Error ? err.message : "Unexpected error talking to backend.";
-      persist(
-        threads.map((t) =>
-          t.id === activeId
-            ? {
-                ...t,
-                messages: [
-                  ...t.messages,
-                  { role: "assistant" as const, content: `Error: ${text}` },
-                ],
-              }
-            : t
-        )
-      );
+      removeTrailingAssistant(withUser.id);
+      setStreamError(text);
     } finally {
       setBusy(false);
     }
@@ -418,13 +498,21 @@ export default function AppShell({ email }: { email: string }) {
           {active?.messages.map((m, i) => (
             <div
               key={i}
-              className={`msg-bubble animate-fade-in max-w-3xl whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                m.role === "user" ? "msg-user ml-auto" : "msg-assistant"
+              className={`msg-bubble animate-fade-in max-w-3xl rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                m.role === "user"
+                  ? "msg-user ml-auto whitespace-pre-wrap"
+                  : "msg-assistant"
               }`}
             >
-              {m.content}
+              {m.role === "user" ? m.content : <Markdown text={m.content} />}
             </div>
           ))}
+
+          {streamError && (
+            <div className="msg-error msg-bubble max-w-3xl whitespace-pre-wrap rounded-2xl border px-4 py-3 text-sm leading-relaxed">
+              {streamError}
+            </div>
+          )}
 
           {busy && (
             <div className="msg-assistant msg-bubble animate-scale-in inline-flex max-w-3xl items-center gap-2 rounded-2xl px-4 py-3">
@@ -466,10 +554,6 @@ export default function AppShell({ email }: { email: string }) {
                 })}
               </div>
 
-              {streamError && (
-                <p className="text-xs text-cta">{streamError}</p>
-              )}
-
               {active?.planResult && (
                 <>
                   <div className="flex gap-1 border-b border-white/10 pb-2">
@@ -487,9 +571,9 @@ export default function AppShell({ email }: { email: string }) {
                       </button>
                     ))}
                   </div>
-                  <pre className="whitespace-pre-wrap font-body text-sm leading-relaxed text-body">
-                    {active.planResult[activeTab] || ""}
-                  </pre>
+                  <div className="text-sm leading-relaxed text-body">
+                    <Markdown text={active.planResult[activeTab] || ""} />
+                  </div>
                 </>
               )}
             </div>

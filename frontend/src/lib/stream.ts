@@ -40,7 +40,7 @@ export async function streamPlan(
 }
 
 export async function streamChat(
-  body: { thread_id: string; message: string },
+  body: { thread_id: string; message: string; conversation?: string },
   onEvent: (event: StreamEvent) => void,
   signal?: AbortSignal
 ): Promise<void> {
