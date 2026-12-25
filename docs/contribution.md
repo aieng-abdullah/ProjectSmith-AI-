@@ -81,9 +81,10 @@ Changing `AgentState`, `SupervisorState`, or `SubAgentResult`? Grep the whole re
 ## Tests
 
 ```bash
-PYTHONPATH=src python -m pytest tests/ -v          # all
+PYTHONPATH=src python -m pytest tests/ -v          # all (unit + integration + eval)
 PYTHONPATH=src python -m pytest tests/unit/ -v     # fast, mocked
 PYTHONPATH=src python -m pytest tests/integration/ -v
+PYTHONPATH=src python -m pytest tests/eval/ -v     # DeepEval fixtures (offline, no LLM)
 ruff check src/
 cd frontend && npm run lint && npm run build
 ```
@@ -93,6 +94,8 @@ Rules:
 - New behavior or bugfix → matching unit or integration test.
 - Never delete assertions, `@pytest.mark.skip` away failures, or mock so hard the broken path is untestable.
 - Unit tests: mock LLM/network. Integration: real graph, auth overridden to `test-user`.
+- **Eval** (`tests/eval/`): DeepEval **stock** metrics only (`PatternMatchMetric` + `assert_test`) over `fixtures.json` (~100 good scenarios). No custom `BaseMetric` subclasses. Never call Groq from eval tests. Threshold 1.0 on sanity, chat style, plan/cost/edge/PRD structure.
+- **Live bench** (manual, not CI): `PYTHONPATH=src python scripts/bench_langsmith.py` with `GROQ_API_KEY` (+ optional `LANGSMITH_API_KEY`). Writes `bench_results/` (gitignored): completion %, p50/p95 plan latency, parallel speedup, fallback recovery.
 - Keep workspace clean: no untracked scratch files, no running servers left as surprises.
 
 Coverage goal: **80%** on `agents/`.
@@ -117,6 +120,9 @@ Coverage goal: **80%** on `agents/`.
 - Never commit `.env`, `.env.local`, keys, or tokens.
 - Report exploitable issues privately (see `docs/security.md`) rather than public issues.
 - New endpoints: rate limit + `require_user` + no client-supplied user ids.
+- Add/extend cases in `tests/unit/test_security.py` for new auth, cap, or error-hygiene behavior.
+- CI secret-scans the PR diff (Groq keys, JWTs, private keys) before tests.
+- Never commit `bench_results/`, `.env`, or LangSmith/Groq keys.
 
 ## Docker notes
 

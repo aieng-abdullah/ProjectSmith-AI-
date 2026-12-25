@@ -50,7 +50,7 @@ Not covered: at-rest encryption choices inside Supabase/Render, DDoS beyond app-
 | `GET /me` | returns token sub + profile for that sub |
 | Chat / plan | graph config `thread_id` from client; LTM loaded by sub only |
 
-Historical `GET /memory/{user_id}` path was removed (IDOR). Integration test `test_memory_endpoint_idor_closed` asserts old path 404s and `/memory` uses token sub.
+Historical `GET /memory/{user_id}` path was removed (IDOR). Integration test `test_memory_endpoint_idor_closed` asserts old path 404s and `/memory` uses token sub. Unit tests in `tests/unit/test_security.py` cover 401 without token, client-supplied `user_id` ignored, rate-limit 429, `alg=none` reject, HS256 wrong-secret reject, input/export caps, and no `str(e)` in 500 bodies.
 
 **Contract:** any new data route must take identity from `Depends(require_user)` only. Never `Path`/`Query`/`Body` user ids for reads.
 
@@ -94,11 +94,25 @@ Implemented with `slowapi` + `SlowAPIMiddleware`. Counters are in-memory (per pr
 
 Required env (see `.env.example`): `GROQ_API_KEY`, `POSTGRES_URL`, `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_JWT_SECRET` (optional if using JWKS-only), `FRONTEND_URL`, `SELF_URL`, `MODEL_NAME`, `TEMPERATURE`, Google OAuth pair for Supabase dashboard.
 
+## Input size caps
+
+Hardcoded module constants in `src/api/main.py` (tune there, not via env):
+
+| Cap | Value | Endpoints |
+|-----|-------|-----------|
+| `MAX_MESSAGE_CHARS` | 20,000 | `/chat`, `/chat/stream`, `/plan`, `/plan/stream` |
+| `MAX_CONVERSATION_CHARS` | 20,000 | same as message |
+| `MAX_EXPORT_SECTION_CHARS` | 100,000 | `/plan/export` per section |
+| `MAX_EXPORT_TOTAL_CHARS` | 400,000 | `/plan/export` sum of sections |
+
+Over limit → **400** with a fixed detail string (`message too long`, `conversation too long`, `export section too long`, `export payload too large`). Checked before graph/LLM/PDF work.
+
 ## Error handling and information disclosure
 
 - API 500 detail is always `Internal server error`; full traceback goes to server logs (`logger.exception`).
 - LLM/stream failures surface a fixed marker or generic client message — not provider payloads.
-- No empty `except: pass` — every catch logs and re-raises, returns a typed failure, or yields an explicit error string (`LLMService.generate`, `BaseSubAgent._safe_run`, LTM helpers).
+- No empty `except: pass` — every catch logs and re-raises, returns a typed failure, or yields an explicit error string (`LLMService.generate`, `BaseSubAgent._safe_run`, LTM helpers). Unit test `test_no_bare_except_pass_in_src` enforces this over `src/`.
+- HTTPException re-raises as-is (400/401/429 details stay intentional); only unexpected exceptions become generic 500.
 
 ## Transport and deployment hardening
 

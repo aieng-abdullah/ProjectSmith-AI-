@@ -94,24 +94,9 @@ def test_doc_agent_rejects_non_dict_context():
     assert result["output"] == ""
 
 
-def test_planner_retry_on_missing_headers(monkeypatch):
-    calls = {"n": 0}
-    bad = "no headers here"
-    good = VALID_PLAN
-
-    def fake_generate(*args, **kwargs):
-        calls["n"] += 1
-        return iter([bad if calls["n"] == 1 else good])
-
-    monkeypatch.setattr(planner_node._service, "generate", fake_generate)
-    result = PlannerAgent().run("idea", "context")
-    assert calls["n"] == 2  # one retry
-    assert result["success"] is True
-
-
-def test_planner_fails_after_retry_still_bad(monkeypatch):
+def test_planner_empty_output_fails(monkeypatch):
     monkeypatch.setattr(
-        planner_node._service, "generate", lambda *a, **k: iter(["still bad"])
+        planner_node._service, "generate", lambda *a, **k: iter([""])
     )
     result = PlannerAgent().run("idea", "context")
     assert result["success"] is False

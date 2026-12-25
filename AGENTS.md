@@ -110,16 +110,18 @@ All vars are documented in `.env.example` — copy it, fill values, never commit
 
 ## Testing notes
 
-- **Unit tests**: Mocked LLM, no DB or network calls. Fast.
+- **Unit tests**: Mocked LLM, no DB or network calls. Fast. Security regression suite lives in `tests/unit/test_security.py`.
 - **Integration tests**: Mocked LLM, real graph execution. Tests API contracts.
+- **Eval tests**: `tests/eval/` — DeepEval **stock** `PatternMatchMetric` only over `fixtures.json` (~100 scenarios). No custom `BaseMetric`. Never call Groq from eval; no LLM-as-judge in CI. Threshold 1.0 (sanity, chat style, plan/cost/edge/PRD structure).
+- **Live bench** (manual): `PYTHONPATH=src python scripts/bench_langsmith.py` — completion %, p50/p95, parallel speedup → `bench_results/` (gitignored). Not run in CI. Optional `LANGSMITH_API_KEY`.
 - **No e2e test directory.** E2E requires real LLM + real Supabase + Google OAuth; smoke it manually after deploy.
-- CI (`.github/workflows/ci.yml`) runs with `PYTHONPATH: src` and a Postgres service container.
+- CI (`.github/workflows/ci.yml`) runs with `PYTHONPATH: src`, a Postgres service container, and a PR-diff secret scan (Groq/JWT/private keys).
 - Coverage target: 80% across `agents/` module.
 - The `conftest.py` adds `src/` to `sys.path` as a fallback, but `PYTHONPATH=src` is the correct approach.
 
 ## Dead code
 
-None tracked — `src/core/`, `stm_crude.py`, `MemoryAgent`, and the Streamlit UI were removed/archived (plan.md F3-F4, T4.1-T4.2).
+Runtime output validators (`src/llms/validate.py`: header/risk gates + one retry) removed — structure checks live in `tests/eval/` DeepEval stock metrics. Custom eval `metrics.py` removed — stock `PatternMatchMetric` only. `success` on `SubAgentResult` = non-empty output, no exception.
 
 ## Docker details
 

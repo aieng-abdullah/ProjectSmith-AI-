@@ -31,6 +31,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -41,6 +43,42 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+
+      - name: Secret scan (diff)
+        run: |
+          python - <<'PY'
+          import re
+          import subprocess
+          import sys
+
+          BASE = "${{ github.event.pull_request.base.sha || 'HEAD~1' }}"
+          try:
+              diff = subprocess.check_output(
+                  ["git", "diff", f"{BASE}...HEAD"], text=True
+              )
+          except subprocess.CalledProcessError:
+              sys.exit(0)
+
+          patterns = [
+              (r"gsk_[A-Za-z0-9]{20,}", "Groq API key"),
+              (r"eyJhbGciOi[A-Za-z0-9_\-]{20,}", "JWT"),
+              (r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----", "private key"),
+              (r"(?i)(supabase|groq)[_\-]?key\s*[=:]\s*['\"][^'\"]{16,}", "service key"),
+          ]
+          offenders = []
+          for line in diff.splitlines():
+              if not line.startswith("+") or line.startswith("+++"):
+                  continue
+              for pat, label in patterns:
+                  if re.search(pat, line):
+                      offenders.append(f"{label}: {line[:120]}")
+          if offenders:
+              print("Possible secrets in diff:")
+              for o in offenders:
+                  print(" -", o)
+              sys.exit(1)
+          print("No secrets found in diff.")
+          PY
 
       - name: Lint (ruff)
         run: ruff check src/

@@ -34,6 +34,7 @@ def classify_intent(messages: list) -> str:
     
     # Deterministic routing for known commands
     if content.strip() in PLAN_TRIGGERS:
+        logger.info("router hit deterministic plan trigger=%r", content.strip())
         return "plan"
 
     # LLM fallback for ambiguous messages

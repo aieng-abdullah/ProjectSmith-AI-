@@ -11,6 +11,7 @@ class SubAgentResult(TypedDict):
     output: str
     success: bool
     error: str | None
+    latency_ms: float | None
 
 
 class SupervisorState(TypedDict):

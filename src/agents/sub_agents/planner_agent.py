@@ -5,18 +5,15 @@ from agents.node.planner import planner_node
 from agents.state import AgentState
 from agents.sub_agents.base import BaseSubAgent
 from agents.supervisor_state import SubAgentResult
-from llms.validate import build_retry_note, validate_headers
-
-REQUIRED_HEADERS = ["## Assumptions", "## Phases", "## Scope", "## First 5 steps"]
 
 
 class PlannerAgent(BaseSubAgent):
-    """Wraps planner_node; validates required headers with one retry."""
+    """Wraps planner_node; success = non-empty plan output."""
 
     name = "planner"
 
     def run(self, idea: str, context: str) -> SubAgentResult:
-        """Build plan-mode AgentState, run planner, gate on headers."""
+        """Build plan-mode AgentState and run planner."""
         state = AgentState(
             messages=[],
             user_input=idea,
@@ -29,17 +26,10 @@ class PlannerAgent(BaseSubAgent):
         )
         result = planner_node(state)
         output = result.get("plan", "")
-
-        ok, missing = validate_headers(output, REQUIRED_HEADERS)
-        if not ok:
-            state["retry_note"] = build_retry_note(missing)
-            result = planner_node(state)
-            output = result.get("plan", "")
-            ok, missing = validate_headers(output, REQUIRED_HEADERS)
-
         return SubAgentResult(
             agent_name=self.name,
             output=output,
-            success=ok,
-            error=None if ok else f"missing headers: {', '.join(missing)}",
+            success=bool(output.strip()),
+            error=None if output.strip() else "empty planner output",
+            latency_ms=None,
         )

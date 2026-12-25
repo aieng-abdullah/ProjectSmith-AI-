@@ -8,3 +8,4 @@ data/
 .vscode/
 *.log
 scatc/
+bench_results/

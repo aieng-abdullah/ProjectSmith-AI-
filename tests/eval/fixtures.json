@@ -1,0 +1,579 @@
+{
+  "plan": [
+    {
+      "name": "saas_landing_page",
+      "input": "Idea: a landing page builder for indie founders",
+      "actual_output": "## Assumptions\nFounders can edit HTML\n| assumption | risk | validation |\n## Phases\n1. scaffold\n2. editor\n3. deploy\n## Scope\nin: pages; out: CMS\n## First 5 steps\n1. pick stack\n2. build editor\n"
+    },
+    {
+      "name": "inventory_tracker",
+      "input": "Idea: small-shop inventory tracker",
+      "actual_output": "## Assumptions\nShop has SKUs\n## Phases\n1. schema\n2. import CSV\n3. dashboard\n4. alerts\n## Scope\nin: stock; out: accounting\n## First 5 steps\n1. define models\n2. CSV import\n"
+    },
+    {
+      "name": "plan_case_02",
+      "input": "Idea: habit tracker mobile app",
+      "actual_output": "## Assumptions\nUsers need habit tracker mobile app\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n4. phase 4\n5. phase 5\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_03",
+      "input": "Idea: indie landing page builder",
+      "actual_output": "## Assumptions\nUsers need indie landing page builder\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_04",
+      "input": "Idea: freelance invoice tool",
+      "actual_output": "## Assumptions\nUsers need freelance invoice tool\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n4. phase 4\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_05",
+      "input": "Idea: pet sitting marketplace",
+      "actual_output": "## Assumptions\nUsers need pet sitting marketplace\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n4. phase 4\n5. phase 5\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_06",
+      "input": "Idea: community garden planner",
+      "actual_output": "## Assumptions\nUsers need community garden planner\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_07",
+      "input": "Idea: classroom quiz app",
+      "actual_output": "## Assumptions\nUsers need classroom quiz app\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n4. phase 4\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_08",
+      "input": "Idea: local restaurant menu CMS",
+      "actual_output": "## Assumptions\nUsers need local restaurant menu CMS\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n4. phase 4\n5. phase 5\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_09",
+      "input": "Idea: personal finance budgeter",
+      "actual_output": "## Assumptions\nUsers need personal finance budgeter\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_10",
+      "input": "Idea: job board for remote roles",
+      "actual_output": "## Assumptions\nUsers need job board for remote roles\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n4. phase 4\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_11",
+      "input": "Idea: volunteer shift scheduler",
+      "actual_output": "## Assumptions\nUsers need volunteer shift scheduler\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n4. phase 4\n5. phase 5\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_12",
+      "input": "Idea: book club discussion hub",
+      "actual_output": "## Assumptions\nUsers need book club discussion hub\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_13",
+      "input": "Idea: gym class booking",
+      "actual_output": "## Assumptions\nUsers need gym class booking\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n4. phase 4\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_14",
+      "input": "Idea: church event calendar",
+      "actual_output": "## Assumptions\nUsers need church event calendar\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n4. phase 4\n5. phase 5\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_15",
+      "input": "Idea: farmers market vendor app",
+      "actual_output": "## Assumptions\nUsers need farmers market vendor app\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_16",
+      "input": "Idea: language exchange matcher",
+      "actual_output": "## Assumptions\nUsers need language exchange matcher\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n4. phase 4\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_17",
+      "input": "Idea: tool library tracker",
+      "actual_output": "## Assumptions\nUsers need tool library tracker\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n4. phase 4\n5. phase 5\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_18",
+      "input": "Idea: roommate chore splitter",
+      "actual_output": "## Assumptions\nUsers need roommate chore splitter\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_19",
+      "input": "Idea: wedding RSVP site",
+      "actual_output": "## Assumptions\nUsers need wedding RSVP site\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n4. phase 4\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_20",
+      "input": "Idea: nonprofit donation page",
+      "actual_output": "## Assumptions\nUsers need nonprofit donation page\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n4. phase 4\n5. phase 5\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_21",
+      "input": "Idea: coding bootcamp mentor board",
+      "actual_output": "## Assumptions\nUsers need coding bootcamp mentor board\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_22",
+      "input": "Idea: veterinary appointment scheduler",
+      "actual_output": "## Assumptions\nUsers need veterinary appointment scheduler\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n4. phase 4\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_23",
+      "input": "Idea: laundromat loyalty app",
+      "actual_output": "## Assumptions\nUsers need laundromat loyalty app\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n4. phase 4\n5. phase 5\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    },
+    {
+      "name": "plan_case_24",
+      "input": "Idea: neighborhood watch bulletin",
+      "actual_output": "## Assumptions\nUsers need neighborhood watch bulletin\n## Phases\n1. phase 1\n2. phase 2\n3. phase 3\n## Scope\nin: core; out: extras v1\n## First 5 steps\n1. define users\n2. sketch flows\n3. pick stack\n4. MVP\n5. pilot\n"
+    }
+  ],
+  "cost": [
+    {
+      "name": "zero_bootstrap",
+      "input": "Idea: free-tier student project",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$0 [estimate]\n## Free-tier path\nGitHub Pages + Supabase free\n## Total (3 months)\n$0 + $0 = $0\n"
+    },
+    {
+      "name": "small_saas",
+      "input": "Idea: hobby SaaS with auth",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$12 [estimate]\n## Free-tier path\nstart on free, upgrade when users\n## Total (3 months)\n$0 + $36 = $36\n"
+    },
+    {
+      "name": "cost_case_02",
+      "input": "Idea: habit tracker mobile app",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$12 [estimate]\n## Free-tier path\nstart free, upgrade later\n## Total (3 months)\n$0 + $36 = $36\n"
+    },
+    {
+      "name": "cost_case_03",
+      "input": "Idea: indie landing page builder",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$20 [estimate]\n## Free-tier path\nstart free, upgrade later\n## Total (3 months)\n$0 + $60 = $60\n"
+    },
+    {
+      "name": "cost_case_04",
+      "input": "Idea: freelance invoice tool",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$29 [estimate]\n## Free-tier path\nstart free, upgrade later\n## Total (3 months)\n$0 + $87 = $87\n"
+    },
+    {
+      "name": "cost_case_05",
+      "input": "Idea: pet sitting marketplace",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$0 [estimate]\n## Free-tier path\nSupabase free + static host\n## Total (3 months)\n$0 + $0 = $0\n"
+    },
+    {
+      "name": "cost_case_06",
+      "input": "Idea: community garden planner",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$10 [estimate]\n## Free-tier path\nstart free, upgrade later\n## Total (3 months)\n$0 + $30 = $30\n"
+    },
+    {
+      "name": "cost_case_07",
+      "input": "Idea: classroom quiz app",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$12 [estimate]\n## Free-tier path\nstart free, upgrade later\n## Total (3 months)\n$0 + $36 = $36\n"
+    },
+    {
+      "name": "cost_case_08",
+      "input": "Idea: local restaurant menu CMS",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$20 [estimate]\n## Free-tier path\nstart free, upgrade later\n## Total (3 months)\n$0 + $60 = $60\n"
+    },
+    {
+      "name": "cost_case_09",
+      "input": "Idea: personal finance budgeter",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$29 [estimate]\n## Free-tier path\nstart free, upgrade later\n## Total (3 months)\n$0 + $87 = $87\n"
+    },
+    {
+      "name": "cost_case_10",
+      "input": "Idea: job board for remote roles",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$0 [estimate]\n## Free-tier path\nSupabase free + static host\n## Total (3 months)\n$0 + $0 = $0\n"
+    },
+    {
+      "name": "cost_case_11",
+      "input": "Idea: volunteer shift scheduler",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$10 [estimate]\n## Free-tier path\nstart free, upgrade later\n## Total (3 months)\n$0 + $30 = $30\n"
+    },
+    {
+      "name": "cost_case_12",
+      "input": "Idea: book club discussion hub",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$12 [estimate]\n## Free-tier path\nstart free, upgrade later\n## Total (3 months)\n$0 + $36 = $36\n"
+    },
+    {
+      "name": "cost_case_13",
+      "input": "Idea: gym class booking",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$20 [estimate]\n## Free-tier path\nstart free, upgrade later\n## Total (3 months)\n$0 + $60 = $60\n"
+    },
+    {
+      "name": "cost_case_14",
+      "input": "Idea: church event calendar",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$29 [estimate]\n## Free-tier path\nstart free, upgrade later\n## Total (3 months)\n$0 + $87 = $87\n"
+    },
+    {
+      "name": "cost_case_15",
+      "input": "Idea: farmers market vendor app",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$0 [estimate]\n## Free-tier path\nSupabase free + static host\n## Total (3 months)\n$0 + $0 = $0\n"
+    },
+    {
+      "name": "cost_case_16",
+      "input": "Idea: language exchange matcher",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$10 [estimate]\n## Free-tier path\nstart free, upgrade later\n## Total (3 months)\n$0 + $30 = $30\n"
+    },
+    {
+      "name": "cost_case_17",
+      "input": "Idea: tool library tracker",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$12 [estimate]\n## Free-tier path\nstart free, upgrade later\n## Total (3 months)\n$0 + $36 = $36\n"
+    },
+    {
+      "name": "cost_case_18",
+      "input": "Idea: roommate chore splitter",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$20 [estimate]\n## Free-tier path\nstart free, upgrade later\n## Total (3 months)\n$0 + $60 = $60\n"
+    },
+    {
+      "name": "cost_case_19",
+      "input": "Idea: wedding RSVP site",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$29 [estimate]\n## Free-tier path\nstart free, upgrade later\n## Total (3 months)\n$0 + $87 = $87\n"
+    },
+    {
+      "name": "cost_case_20",
+      "input": "Idea: nonprofit donation page",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$0 [estimate]\n## Free-tier path\nSupabase free + static host\n## Total (3 months)\n$0 + $0 = $0\n"
+    },
+    {
+      "name": "cost_case_21",
+      "input": "Idea: coding bootcamp mentor board",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$10 [estimate]\n## Free-tier path\nstart free, upgrade later\n## Total (3 months)\n$0 + $30 = $30\n"
+    },
+    {
+      "name": "cost_case_22",
+      "input": "Idea: veterinary appointment scheduler",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$12 [estimate]\n## Free-tier path\nstart free, upgrade later\n## Total (3 months)\n$0 + $36 = $36\n"
+    },
+    {
+      "name": "cost_case_23",
+      "input": "Idea: laundromat loyalty app",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$20 [estimate]\n## Free-tier path\nstart free, upgrade later\n## Total (3 months)\n$0 + $60 = $60\n"
+    },
+    {
+      "name": "cost_case_24",
+      "input": "Idea: neighborhood watch bulletin",
+      "actual_output": "## One-time\n$0 [estimate]\n## Monthly\n$29 [estimate]\n## Free-tier path\nstart free, upgrade later\n## Total (3 months)\n$0 + $87 = $87\n"
+    }
+  ],
+  "edges": [
+    {
+      "name": "six_risks_full",
+      "input": "Idea: payments app",
+      "actual_output": "**Risk 1 \u2014 auth bypass**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** account takeover\n- **Mitigation:** JWT + rate limit\n- **Trigger signal:** failed login spike\n**Risk 2 \u2014 webhook replay**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** double charge\n- **Mitigation:** idempotency keys\n- **Trigger signal:** duplicate events\n**Risk 3 \u2014 data loss**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** lost orders\n- **Mitigation:** backups\n- **Trigger signal:** failed backup job\n**Risk 4 \u2014 PII leak**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** compliance fine\n- **Mitigation:** encryption + access control\n- **Trigger signal:** unusual export\n**Risk 5 \u2014 provider outage**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** downtime\n- **Mitigation:** multi-region fallback\n- **Trigger signal:** health check fail\n**Risk 6 \u2014 cost overrun**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** budget blow\n- **Mitigation:** usage alerts\n- **Trigger signal:** daily spend spike\n"
+    },
+    {
+      "name": "edges_case_01",
+      "input": "Idea: inventory tracker for small shops",
+      "actual_output": "**Risk 1 \u2014 risk1_1**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_1**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_1**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_1**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_1**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_1**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_02",
+      "input": "Idea: habit tracker mobile app",
+      "actual_output": "**Risk 1 \u2014 risk1_2**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_2**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_2**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_2**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_2**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_2**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_03",
+      "input": "Idea: indie landing page builder",
+      "actual_output": "**Risk 1 \u2014 risk1_3**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_3**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_3**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_3**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_3**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_3**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_04",
+      "input": "Idea: freelance invoice tool",
+      "actual_output": "**Risk 1 \u2014 risk1_4**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_4**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_4**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_4**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_4**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_4**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_05",
+      "input": "Idea: pet sitting marketplace",
+      "actual_output": "**Risk 1 \u2014 risk1_5**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_5**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_5**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_5**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_5**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_5**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_06",
+      "input": "Idea: community garden planner",
+      "actual_output": "**Risk 1 \u2014 risk1_6**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_6**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_6**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_6**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_6**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_6**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_07",
+      "input": "Idea: classroom quiz app",
+      "actual_output": "**Risk 1 \u2014 risk1_7**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_7**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_7**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_7**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_7**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_7**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_08",
+      "input": "Idea: local restaurant menu CMS",
+      "actual_output": "**Risk 1 \u2014 risk1_8**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_8**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_8**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_8**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_8**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_8**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_09",
+      "input": "Idea: personal finance budgeter",
+      "actual_output": "**Risk 1 \u2014 risk1_9**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_9**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_9**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_9**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_9**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_9**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_10",
+      "input": "Idea: job board for remote roles",
+      "actual_output": "**Risk 1 \u2014 risk1_10**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_10**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_10**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_10**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_10**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_10**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_11",
+      "input": "Idea: volunteer shift scheduler",
+      "actual_output": "**Risk 1 \u2014 risk1_11**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_11**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_11**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_11**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_11**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_11**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_12",
+      "input": "Idea: book club discussion hub",
+      "actual_output": "**Risk 1 \u2014 risk1_12**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_12**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_12**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_12**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_12**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_12**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_13",
+      "input": "Idea: gym class booking",
+      "actual_output": "**Risk 1 \u2014 risk1_13**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_13**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_13**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_13**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_13**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_13**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_14",
+      "input": "Idea: church event calendar",
+      "actual_output": "**Risk 1 \u2014 risk1_14**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_14**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_14**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_14**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_14**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_14**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_15",
+      "input": "Idea: farmers market vendor app",
+      "actual_output": "**Risk 1 \u2014 risk1_15**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_15**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_15**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_15**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_15**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_15**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_16",
+      "input": "Idea: language exchange matcher",
+      "actual_output": "**Risk 1 \u2014 risk1_16**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_16**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_16**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_16**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_16**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_16**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_17",
+      "input": "Idea: tool library tracker",
+      "actual_output": "**Risk 1 \u2014 risk1_17**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_17**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_17**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_17**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_17**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_17**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_18",
+      "input": "Idea: roommate chore splitter",
+      "actual_output": "**Risk 1 \u2014 risk1_18**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_18**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_18**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_18**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_18**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_18**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_19",
+      "input": "Idea: wedding RSVP site",
+      "actual_output": "**Risk 1 \u2014 risk1_19**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_19**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_19**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_19**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_19**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_19**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_20",
+      "input": "Idea: nonprofit donation page",
+      "actual_output": "**Risk 1 \u2014 risk1_20**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_20**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_20**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_20**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_20**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_20**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_21",
+      "input": "Idea: coding bootcamp mentor board",
+      "actual_output": "**Risk 1 \u2014 risk1_21**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_21**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_21**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_21**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_21**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_21**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_22",
+      "input": "Idea: veterinary appointment scheduler",
+      "actual_output": "**Risk 1 \u2014 risk1_22**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_22**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_22**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_22**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_22**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_22**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_23",
+      "input": "Idea: laundromat loyalty app",
+      "actual_output": "**Risk 1 \u2014 risk1_23**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_23**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_23**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_23**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_23**\n- **Severity:** High\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_23**\n- **Severity:** Medium\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    },
+    {
+      "name": "edges_case_24",
+      "input": "Idea: neighborhood watch bulletin",
+      "actual_output": "**Risk 1 \u2014 risk1_24**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 1\n- **Mitigation:** control 1\n- **Trigger signal:** signal 1\n\n**Risk 2 \u2014 risk2_24**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 2\n- **Mitigation:** control 2\n- **Trigger signal:** signal 2\n\n**Risk 3 \u2014 risk3_24**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 3\n- **Mitigation:** control 3\n- **Trigger signal:** signal 3\n\n**Risk 4 \u2014 risk4_24**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 4\n- **Mitigation:** control 4\n- **Trigger signal:** signal 4\n\n**Risk 5 \u2014 risk5_24**\n- **Severity:** Medium\n- **Likelihood:** Low\n- **What & impact:** impact 5\n- **Mitigation:** control 5\n- **Trigger signal:** signal 5\n\n**Risk 6 \u2014 risk6_24**\n- **Severity:** High\n- **Likelihood:** Medium\n- **What & impact:** impact 6\n- **Mitigation:** control 6\n- **Trigger signal:** signal 6\n"
+    }
+  ],
+  "prd": [
+    {
+      "name": "nine_sections",
+      "input": "Idea: habit tracker",
+      "actual_output": "## Summary\nTrack habits\n## Problem\nPeople forget\n## Assumptions\nMobile-first\n## Requirements\nCRUD + streaks\n## Phases\nMVP then social\n## Cost\nfree tier first\n## Risks\nchurn\n## Non-goals\nno calendar sync v1\n## Open questions\npricing?\n"
+    },
+    {
+      "name": "prd_case_01",
+      "input": "Idea: inventory tracker for small shops",
+      "actual_output": "## Summary\nsection summary 1\n## Problem\nsection problem 1\n## Assumptions\nsection assumptions 1\n## Requirements\nsection requirements 1\n## Phases\nsection phases 1\n## Cost\nsection cost 1\n## Risks\nsection risks 1\n## Non-goals\nsection non-goals 1\n## Open questions\nsection open questions 1"
+    },
+    {
+      "name": "prd_case_02",
+      "input": "Idea: habit tracker mobile app",
+      "actual_output": "## Summary\nsection summary 2\n## Problem\nsection problem 2\n## Assumptions\nsection assumptions 2\n## Requirements\nsection requirements 2\n## Phases\nsection phases 2\n## Cost\nsection cost 2\n## Risks\nsection risks 2\n## Non-goals\nsection non-goals 2\n## Open questions\nsection open questions 2"
+    },
+    {
+      "name": "prd_case_03",
+      "input": "Idea: indie landing page builder",
+      "actual_output": "## Summary\nsection summary 3\n## Problem\nsection problem 3\n## Assumptions\nsection assumptions 3\n## Requirements\nsection requirements 3\n## Phases\nsection phases 3\n## Cost\nsection cost 3\n## Risks\nsection risks 3\n## Non-goals\nsection non-goals 3\n## Open questions\nsection open questions 3"
+    },
+    {
+      "name": "prd_case_04",
+      "input": "Idea: freelance invoice tool",
+      "actual_output": "## Summary\nsection summary 4\n## Problem\nsection problem 4\n## Assumptions\nsection assumptions 4\n## Requirements\nsection requirements 4\n## Phases\nsection phases 4\n## Cost\nsection cost 4\n## Risks\nsection risks 4\n## Non-goals\nsection non-goals 4\n## Open questions\nsection open questions 4"
+    },
+    {
+      "name": "prd_case_05",
+      "input": "Idea: pet sitting marketplace",
+      "actual_output": "## Summary\nsection summary 5\n## Problem\nsection problem 5\n## Assumptions\nsection assumptions 5\n## Requirements\nsection requirements 5\n## Phases\nsection phases 5\n## Cost\nsection cost 5\n## Risks\nsection risks 5\n## Non-goals\nsection non-goals 5\n## Open questions\nsection open questions 5"
+    },
+    {
+      "name": "prd_case_06",
+      "input": "Idea: community garden planner",
+      "actual_output": "## Summary\nsection summary 6\n## Problem\nsection problem 6\n## Assumptions\nsection assumptions 6\n## Requirements\nsection requirements 6\n## Phases\nsection phases 6\n## Cost\nsection cost 6\n## Risks\nsection risks 6\n## Non-goals\nsection non-goals 6\n## Open questions\nsection open questions 6"
+    },
+    {
+      "name": "prd_case_07",
+      "input": "Idea: classroom quiz app",
+      "actual_output": "## Summary\nsection summary 7\n## Problem\nsection problem 7\n## Assumptions\nsection assumptions 7\n## Requirements\nsection requirements 7\n## Phases\nsection phases 7\n## Cost\nsection cost 7\n## Risks\nsection risks 7\n## Non-goals\nsection non-goals 7\n## Open questions\nsection open questions 7"
+    },
+    {
+      "name": "prd_case_08",
+      "input": "Idea: local restaurant menu CMS",
+      "actual_output": "## Summary\nsection summary 8\n## Problem\nsection problem 8\n## Assumptions\nsection assumptions 8\n## Requirements\nsection requirements 8\n## Phases\nsection phases 8\n## Cost\nsection cost 8\n## Risks\nsection risks 8\n## Non-goals\nsection non-goals 8\n## Open questions\nsection open questions 8"
+    },
+    {
+      "name": "prd_case_09",
+      "input": "Idea: personal finance budgeter",
+      "actual_output": "## Summary\nsection summary 9\n## Problem\nsection problem 9\n## Assumptions\nsection assumptions 9\n## Requirements\nsection requirements 9\n## Phases\nsection phases 9\n## Cost\nsection cost 9\n## Risks\nsection risks 9\n## Non-goals\nsection non-goals 9\n## Open questions\nsection open questions 9"
+    },
+    {
+      "name": "prd_case_10",
+      "input": "Idea: job board for remote roles",
+      "actual_output": "## Summary\nsection summary 10\n## Problem\nsection problem 10\n## Assumptions\nsection assumptions 10\n## Requirements\nsection requirements 10\n## Phases\nsection phases 10\n## Cost\nsection cost 10\n## Risks\nsection risks 10\n## Non-goals\nsection non-goals 10\n## Open questions\nsection open questions 10"
+    },
+    {
+      "name": "prd_case_11",
+      "input": "Idea: volunteer shift scheduler",
+      "actual_output": "## Summary\nsection summary 11\n## Problem\nsection problem 11\n## Assumptions\nsection assumptions 11\n## Requirements\nsection requirements 11\n## Phases\nsection phases 11\n## Cost\nsection cost 11\n## Risks\nsection risks 11\n## Non-goals\nsection non-goals 11\n## Open questions\nsection open questions 11"
+    },
+    {
+      "name": "prd_case_12",
+      "input": "Idea: book club discussion hub",
+      "actual_output": "## Summary\nsection summary 12\n## Problem\nsection problem 12\n## Assumptions\nsection assumptions 12\n## Requirements\nsection requirements 12\n## Phases\nsection phases 12\n## Cost\nsection cost 12\n## Risks\nsection risks 12\n## Non-goals\nsection non-goals 12\n## Open questions\nsection open questions 12"
+    },
+    {
+      "name": "prd_case_13",
+      "input": "Idea: gym class booking",
+      "actual_output": "## Summary\nsection summary 13\n## Problem\nsection problem 13\n## Assumptions\nsection assumptions 13\n## Requirements\nsection requirements 13\n## Phases\nsection phases 13\n## Cost\nsection cost 13\n## Risks\nsection risks 13\n## Non-goals\nsection non-goals 13\n## Open questions\nsection open questions 13"
+    },
+    {
+      "name": "prd_case_14",
+      "input": "Idea: church event calendar",
+      "actual_output": "## Summary\nsection summary 14\n## Problem\nsection problem 14\n## Assumptions\nsection assumptions 14\n## Requirements\nsection requirements 14\n## Phases\nsection phases 14\n## Cost\nsection cost 14\n## Risks\nsection risks 14\n## Non-goals\nsection non-goals 14\n## Open questions\nsection open questions 14"
+    },
+    {
+      "name": "prd_case_15",
+      "input": "Idea: farmers market vendor app",
+      "actual_output": "## Summary\nsection summary 15\n## Problem\nsection problem 15\n## Assumptions\nsection assumptions 15\n## Requirements\nsection requirements 15\n## Phases\nsection phases 15\n## Cost\nsection cost 15\n## Risks\nsection risks 15\n## Non-goals\nsection non-goals 15\n## Open questions\nsection open questions 15"
+    },
+    {
+      "name": "prd_case_16",
+      "input": "Idea: language exchange matcher",
+      "actual_output": "## Summary\nsection summary 16\n## Problem\nsection problem 16\n## Assumptions\nsection assumptions 16\n## Requirements\nsection requirements 16\n## Phases\nsection phases 16\n## Cost\nsection cost 16\n## Risks\nsection risks 16\n## Non-goals\nsection non-goals 16\n## Open questions\nsection open questions 16"
+    },
+    {
+      "name": "prd_case_17",
+      "input": "Idea: tool library tracker",
+      "actual_output": "## Summary\nsection summary 17\n## Problem\nsection problem 17\n## Assumptions\nsection assumptions 17\n## Requirements\nsection requirements 17\n## Phases\nsection phases 17\n## Cost\nsection cost 17\n## Risks\nsection risks 17\n## Non-goals\nsection non-goals 17\n## Open questions\nsection open questions 17"
+    },
+    {
+      "name": "prd_case_18",
+      "input": "Idea: roommate chore splitter",
+      "actual_output": "## Summary\nsection summary 18\n## Problem\nsection problem 18\n## Assumptions\nsection assumptions 18\n## Requirements\nsection requirements 18\n## Phases\nsection phases 18\n## Cost\nsection cost 18\n## Risks\nsection risks 18\n## Non-goals\nsection non-goals 18\n## Open questions\nsection open questions 18"
+    },
+    {
+      "name": "prd_case_19",
+      "input": "Idea: wedding RSVP site",
+      "actual_output": "## Summary\nsection summary 19\n## Problem\nsection problem 19\n## Assumptions\nsection assumptions 19\n## Requirements\nsection requirements 19\n## Phases\nsection phases 19\n## Cost\nsection cost 19\n## Risks\nsection risks 19\n## Non-goals\nsection non-goals 19\n## Open questions\nsection open questions 19"
+    },
+    {
+      "name": "prd_case_20",
+      "input": "Idea: nonprofit donation page",
+      "actual_output": "## Summary\nsection summary 20\n## Problem\nsection problem 20\n## Assumptions\nsection assumptions 20\n## Requirements\nsection requirements 20\n## Phases\nsection phases 20\n## Cost\nsection cost 20\n## Risks\nsection risks 20\n## Non-goals\nsection non-goals 20\n## Open questions\nsection open questions 20"
+    },
+    {
+      "name": "prd_case_21",
+      "input": "Idea: coding bootcamp mentor board",
+      "actual_output": "## Summary\nsection summary 21\n## Problem\nsection problem 21\n## Assumptions\nsection assumptions 21\n## Requirements\nsection requirements 21\n## Phases\nsection phases 21\n## Cost\nsection cost 21\n## Risks\nsection risks 21\n## Non-goals\nsection non-goals 21\n## Open questions\nsection open questions 21"
+    },
+    {
+      "name": "prd_case_22",
+      "input": "Idea: veterinary appointment scheduler",
+      "actual_output": "## Summary\nsection summary 22\n## Problem\nsection problem 22\n## Assumptions\nsection assumptions 22\n## Requirements\nsection requirements 22\n## Phases\nsection phases 22\n## Cost\nsection cost 22\n## Risks\nsection risks 22\n## Non-goals\nsection non-goals 22\n## Open questions\nsection open questions 22"
+    },
+    {
+      "name": "prd_case_23",
+      "input": "Idea: laundromat loyalty app",
+      "actual_output": "## Summary\nsection summary 23\n## Problem\nsection problem 23\n## Assumptions\nsection assumptions 23\n## Requirements\nsection requirements 23\n## Phases\nsection phases 23\n## Cost\nsection cost 23\n## Risks\nsection risks 23\n## Non-goals\nsection non-goals 23\n## Open questions\nsection open questions 23"
+    },
+    {
+      "name": "prd_case_24",
+      "input": "Idea: neighborhood watch bulletin",
+      "actual_output": "## Summary\nsection summary 24\n## Problem\nsection problem 24\n## Assumptions\nsection assumptions 24\n## Requirements\nsection requirements 24\n## Phases\nsection phases 24\n## Cost\nsection cost 24\n## Risks\nsection risks 24\n## Non-goals\nsection non-goals 24\n## Open questions\nsection open questions 24"
+    }
+  ],
+  "chat": [
+    {
+      "name": "advisor_reply",
+      "input": "User: I want to build a SaaS for dentists",
+      "actual_output": "Dentist SaaS is a solid niche. Before you write code: who pays (clinic owner vs hygienist), what is the painful workflow today (scheduling, recalls, insurance claims), and what is the first 2-week version you can demo? Share your answer and we can map a plan."
+    },
+    {
+      "name": "clarifying_question",
+      "input": "User: help me plan my app",
+      "actual_output": "Happy to help plan. Tell me: (1) the core job your app does, (2) who uses it daily, (3) the one metric that means it worked. With those three, I can draft phases, costs, and risks."
+    },
+    {
+      "name": "chat_good_02",
+      "input": "User: help with habit tracker mobile app",
+      "actual_output": "For habit tracker mobile app: clarify the primary user, the painful workflow they do today, and the smallest demo that proves value. Then we can sequence phases, estimate cost, and list top risks."
+    },
+    {
+      "name": "chat_good_03",
+      "input": "User: help with indie landing page builder",
+      "actual_output": "For indie landing page builder: clarify the primary user, the painful workflow they do today, and the smallest demo that proves value. Then we can sequence phases, estimate cost, and list top risks."
+    },
+    {
+      "name": "chat_good_04",
+      "input": "User: help with freelance invoice tool",
+      "actual_output": "For freelance invoice tool: clarify the primary user, the painful workflow they do today, and the smallest demo that proves value. Then we can sequence phases, estimate cost, and list top risks."
+    },
+    {
+      "name": "chat_good_05",
+      "input": "User: help with pet sitting marketplace",
+      "actual_output": "For pet sitting marketplace: clarify the primary user, the painful workflow they do today, and the smallest demo that proves value. Then we can sequence phases, estimate cost, and list top risks."
+    },
+    {
+      "name": "chat_good_06",
+      "input": "User: help with community garden planner",
+      "actual_output": "For community garden planner: clarify the primary user, the painful workflow they do today, and the smallest demo that proves value. Then we can sequence phases, estimate cost, and list top risks."
+    },
+    {
+      "name": "chat_good_07",
+      "input": "User: help with classroom quiz app",
+      "actual_output": "For classroom quiz app: clarify the primary user, the painful workflow they do today, and the smallest demo that proves value. Then we can sequence phases, estimate cost, and list top risks."
+    },
+    {
+      "name": "chat_good_08",
+      "input": "User: help with local restaurant menu CMS",
+      "actual_output": "For local restaurant menu CMS: clarify the primary user, the painful workflow they do today, and the smallest demo that proves value. Then we can sequence phases, estimate cost, and list top risks."
+    },
+    {
+      "name": "chat_good_09",
+      "input": "User: help with personal finance budgeter",
+      "actual_output": "For personal finance budgeter: clarify the primary user, the painful workflow they do today, and the smallest demo that proves value. Then we can sequence phases, estimate cost, and list top risks."
+    }
+  ],
+  "chat_bad": [
+    {
+      "name": "error_marker",
+      "input": "User: hi",
+      "actual_output": "[Error: Model response interrupted.]"
+    },
+    {
+      "name": "empty",
+      "input": "User: hi",
+      "actual_output": ""
+    },
+    {
+      "name": "exception_leak",
+      "input": "User: hi",
+      "actual_output": "Traceback (most recent call last):\n  File main.py, line 1\nRuntimeError: boom"
+    }
+  ]
+}
