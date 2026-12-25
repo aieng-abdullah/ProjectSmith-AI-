@@ -15,7 +15,8 @@ from dataclasses import dataclass
 
 from dotenv import load_dotenv
 
-load_dotenv()
+# .env wins over stale shell exports (e.g. old MODEL_NAME left in terminal)
+load_dotenv(override=True)
 
 
 def _clean(value: str) -> str:
