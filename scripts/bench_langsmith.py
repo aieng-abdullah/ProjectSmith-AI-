@@ -18,7 +18,10 @@ import sys
 import time
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT / ".env", override=True)
 sys.path.insert(0, str(ROOT / "src"))
 
 FIXTURES = ROOT / "tests" / "eval" / "fixtures.json"
@@ -73,10 +76,6 @@ def _completion(payload: dict) -> float:
     prd = payload.get("prd") or ""
     if not all((plan.strip(), cost.strip(), edges.strip(), prd.strip())):
         return 0.0
-    agents = payload.get("agents") or {}
-    if agents and not all(a.get("success") for a in agents.values()):
-        # partial success still allowed if structure present
-        pass
     if not _headers_ok(plan, PLAN_HEADERS):
         return 0.0
     if not _headers_ok(cost, COST_HEADERS):
@@ -88,20 +87,22 @@ def _completion(payload: dict) -> float:
     return 1.0
 
 
-def run_target(idea: str) -> dict:
+def run_target(idea: str, idx: int = 0) -> dict:
     """Run plan graph once; return sections + timing + agent scorecard."""
     from langchain_core.messages import HumanMessage
 
     from agents.supervisor.supervisor import supervisor as graph
 
+    # Trigger phrase routes to plan path; idea/context carry the real brief.
     state = {
-        "messages": [HumanMessage(content=idea)],
+        "messages": [HumanMessage(content="plan it")],
         "idea": idea,
         "context": idea,
     }
 
     start = time.perf_counter()
-    result = graph.invoke(state, config={"configurable": {"thread_id": "bench"}})
+    # Unique thread_id per run — shared id leaks prior state via MemorySaver.
+    result = graph.invoke(state, config={"configurable": {"thread_id": f"bench-{idx}"}})
     total_ms = round((time.perf_counter() - start) * 1000, 2)
 
     def _lat(key: str) -> float:
@@ -189,11 +190,15 @@ def main() -> None:
     with OUT_PATH.open("w", encoding="utf-8") as fh:
         for i, item in enumerate(scenarios):
             idea = item.get("input") or item.get("name") or f"idea-{i}"
-            print(f"[{i+1}/{len(scenarios)}] {idea[:60]}")
-            row = run_target(idea)
+            print(f"[{i+1}/{len(scenarios)}] {idea[:60]}", flush=True)
+            row = run_target(idea, idx=i)
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")
             fh.flush()
             rows.append(row)
+            # Groq free tier ~8k TPM; parallel cost+edge bursts tokens.
+            # 20s cool-down keeps most runs under the window.
+            if i + 1 < len(scenarios):
+                time.sleep(20)
 
     summary = aggregate(rows)
     summary_path = OUT_DIR / "langsmith_bench_summary.json"
@@ -209,7 +214,7 @@ def main() -> None:
             from langsmith import evaluate
 
             def target(idea: str) -> dict:
-                return run_target(idea)
+                return run_target(idea, idx=0)
 
             def completion_evaluator(run: dict) -> dict:
                 return {"key": "completion", "score": run.get("completion", 0.0)}
