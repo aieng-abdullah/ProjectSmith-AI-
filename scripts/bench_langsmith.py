@@ -183,8 +183,9 @@ def aggregate(rows: list[dict]) -> dict:
         "p95_total_ms": round(_percentile(totals, 95), 2),
         "mean_parallel_speedup": round(sum(speedups) / len(speedups), 4) if speedups else 0.0,
         "partial_fail_count": len(partials),
+        # None when no failures observed — recovery path untested by this run
         "fallback_recovery_rate": (
-            round(len(recovered) / len(partials), 4) if partials else 1.0
+            round(len(recovered) / len(partials), 4) if partials else None
         ),
     }
 

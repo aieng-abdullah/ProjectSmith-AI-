@@ -157,3 +157,39 @@ A → B → C → D → E → F   (each phase independently committable)
 
 ## Out of scope
 Critic agent, source-citations UI, auth/frontend work (Plan 1 above).
+
+---
+---
+
+# Plan 3 — Agent Eval (session 2026-12-26, resume point)
+
+Goal: measure 4 score families — Task Success/Pass@1, Tool/Routing accuracy, Trajectory/token efficiency, Hallucination/guardrails. Judge = manual script, never CI (decision 1a).
+
+## Done this session (uncommitted — 14 modified + 4 new files)
+- [x] Bench diagnosis: doc agent = 73% of p50 (med 33.9s); cost/edge med 2-3s; graph overhead ≈0; latency variance = Groq congestion (same call 3.4s→31.9s)
+- [x] `REASONING_EFFORT=low` default (`src/llms/config.py`, `src/llms/model.py`) — measured ~25% faster/call; wired `.env.example`, compose, render, README, AGENTS
+- [x] Fallback tests: edge-fail→PRD, all-fail→PRD (real DocAgent), partial-context DocAgent; bench `fallback_recovery_rate` → `null` when 0 partials
+- [x] `src/llms/usage.py` — token usage registry + `UsageRecorder(BaseCallbackHandler)`; streaming fallback chain llm_output → response_metadata → usage_metadata (live-verified: 898 tokens)
+- [x] `scripts/agent_eval.py` — pass@1 (no retry), routing eval (7 triggers + 10 chat + 3 chat_bad labels via `\bplan\b` rule), Brave tool probes (monkeypatched), tokens, judge (4 dims × 0-5, ≥16/20 usable, 1 JSON retry, skip on structure_fail), rate-limit abort (all-agents-fail heuristic)
+- [x] Tests: `tests/test_usage.py`, `tests/unit/test_agent_eval.py` — suite 150 green, `ruff check src/ scripts/` green
+- [x] Docs: architecture.md agent_eval row, contribution.md bullet, AGENTS.md testing note
+- [x] Partial live data: routing deterministic=1.0, fallback=0.9231 (12/13)
+
+## BLOCKER (why live run pending)
+- Groq free tier: **100 req/day** on `openai/gpt-oss-120b` — exhausted 2026-12-26 (bench 55 + 2 smokes + routing). Post-exhaustion: 1 slot / ~14.4 min (86400/100). Message: `RPD Limit 100 ... try again in 14m24s`.
+
+## Tomorrow (fresh quota) — START HERE
+```bash
+PYTHONPATH=src python scripts/agent_eval.py --limit 10     # ~93 req, ~25 min
+PYTHONPATH=src python -m pytest tests/ -q                   # must stay 150
+ruff check src/ scripts/
+```
+- Re-runs same day: add `--skip-routing` (routing already scored) → 80 req
+- Output: `bench_results/agent_eval_summary.json` (gitignored)
+- Expected keys: `pass_at_1_structure`, `pass_at_1_usable`, `routing`, `tool_success_rate`, `tokens_per_run_mean`, `reasoning_share_of_completion`, `hallucination_rate`, `wall_p50_ms/p95_ms`, `flags.aborted_rate_limit`
+
+## Caveats
+- `BRAVE_API_KEY` empty in `.env` → `tool_success_rate` reports `not_configured` (fill key for real Brave numbers)
+- Judge only runs on structure_pass rows; `judge_error` rows excluded from usable + hallucination denominators
+- `.env` untouched (REASONING_EFFORT absent → code default `low` applies)
+- Full-run budget: routing 13 + 10×4 pipeline + 10×4 judge = 93/100 — fits one fresh day, little slack; don't run bench same day

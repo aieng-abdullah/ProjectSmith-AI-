@@ -94,6 +94,19 @@ def test_doc_agent_rejects_non_dict_context():
     assert result["output"] == ""
 
 
+def test_doc_agent_partial_context_still_succeeds(monkeypatch):
+    """Cost/edge empty (upstream failure) — doc must still assemble PRD."""
+    monkeypatch.setattr(
+        doc_node.llm, "generate", lambda *args, **kwargs: iter([VALID_PRD])
+    )
+    result = DocAgent().run(
+        "idea",
+        {"plan": VALID_PLAN, "cost": "", "edges": ""},
+    )
+    assert result["success"] is True
+    assert result["output"] == VALID_PRD
+
+
 def test_planner_empty_output_fails(monkeypatch):
     monkeypatch.setattr(
         planner_node._service, "generate", lambda *a, **k: iter([""])
