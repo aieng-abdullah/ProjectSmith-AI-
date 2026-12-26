@@ -101,3 +101,34 @@ def test_planner_empty_output_fails(monkeypatch):
     result = PlannerAgent().run("idea", "context")
     assert result["success"] is False
     assert result["error"] is not None
+
+
+def test_sub_agents_fail_on_error_marker(monkeypatch):
+    """LLMService [Error: ...] marker is non-empty but not a real output."""
+    marker = "\n[Error: Model response interrupted.]"
+    monkeypatch.setattr(
+        "agents.sub_agents.planner_agent.planner_node",
+        lambda state: {"plan": marker},
+    )
+    monkeypatch.setattr(
+        "agents.sub_agents.cost_agent.cost_node",
+        lambda state: {"cost": marker},
+    )
+    monkeypatch.setattr(
+        "agents.sub_agents.edge_case_agent.edge_case_node",
+        lambda state: {"edges": marker},
+    )
+    monkeypatch.setattr(
+        "agents.sub_agents.doc_agent.doc_node",
+        lambda state: {"prd": marker},
+    )
+
+    results = [
+        PlannerAgent().run("idea", "context"),
+        CostAgent().run("idea", "plan text"),
+        EdgeCaseAgent().run("idea", "plan text"),
+        DocAgent().run("idea", {"plan": "p", "cost": "c", "edges": "e"}),
+    ]
+    for result in results:
+        assert result["success"] is False, result["agent_name"]
+        assert result["error"] is not None, result["agent_name"]

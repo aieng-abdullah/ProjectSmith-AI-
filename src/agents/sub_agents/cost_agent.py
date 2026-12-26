@@ -8,7 +8,7 @@ from agents.supervisor_state import SubAgentResult
 
 
 class CostAgent(BaseSubAgent):
-    """Wraps cost_node; success = non-empty cost output."""
+    """Wraps cost_node; success = non-empty, error-marker-free cost output."""
 
     name = "cost"
 
@@ -26,10 +26,11 @@ class CostAgent(BaseSubAgent):
         )
         result = cost_node(state)
         output = result.get("cost", "")
+        ok = bool(output.strip()) and "[Error:" not in output
         return SubAgentResult(
             agent_name=self.name,
             output=output,
-            success=bool(output.strip()),
-            error=None if output.strip() else "empty cost output",
+            success=ok,
+            error=None if ok else "empty or error cost output",
             latency_ms=None,
         )

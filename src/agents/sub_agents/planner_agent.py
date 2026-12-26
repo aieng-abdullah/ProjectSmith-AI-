@@ -8,7 +8,7 @@ from agents.supervisor_state import SubAgentResult
 
 
 class PlannerAgent(BaseSubAgent):
-    """Wraps planner_node; success = non-empty plan output."""
+    """Wraps planner_node; success = non-empty, error-marker-free plan output."""
 
     name = "planner"
 
@@ -26,10 +26,12 @@ class PlannerAgent(BaseSubAgent):
         )
         result = planner_node(state)
         output = result.get("plan", "")
+        # Error marker from LLMService is non-empty but not a real plan.
+        ok = bool(output.strip()) and "[Error:" not in output
         return SubAgentResult(
             agent_name=self.name,
             output=output,
-            success=bool(output.strip()),
-            error=None if output.strip() else "empty planner output",
+            success=ok,
+            error=None if ok else "empty or error planner output",
             latency_ms=None,
         )

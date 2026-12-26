@@ -8,7 +8,7 @@ from agents.supervisor_state import SubAgentResult
 
 
 class DocAgent(BaseSubAgent):
-    """Wraps doc_node; accepts structured dict context."""
+    """Wraps doc_node; accepts structured dict context; success = clean PRD output."""
 
     name = "doc"
 
@@ -39,10 +39,11 @@ class DocAgent(BaseSubAgent):
         )
         result = doc_node(state)
         output = result.get("prd", "")
+        ok = bool(output.strip()) and "[Error:" not in output
         return SubAgentResult(
             agent_name=self.name,
             output=output,
-            success=bool(output.strip()),
-            error=None if output.strip() else "empty doc output",
+            success=ok,
+            error=None if ok else "empty or error doc output",
             latency_ms=None,
         )

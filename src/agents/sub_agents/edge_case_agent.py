@@ -8,7 +8,7 @@ from agents.supervisor_state import SubAgentResult
 
 
 class EdgeCaseAgent(BaseSubAgent):
-    """Wraps edge_case_node; success = non-empty edges output."""
+    """Wraps edge_case_node; success = non-empty, error-marker-free edges output."""
 
     name = "edge_case"
 
@@ -26,10 +26,11 @@ class EdgeCaseAgent(BaseSubAgent):
         )
         result = edge_case_node(state)
         output = result.get("edges", "")
+        ok = bool(output.strip()) and "[Error:" not in output
         return SubAgentResult(
             agent_name=self.name,
             output=output,
-            success=bool(output.strip()),
-            error=None if output.strip() else "empty edge_case output",
+            success=ok,
+            error=None if ok else "empty or error edge_case output",
             latency_ms=None,
         )
