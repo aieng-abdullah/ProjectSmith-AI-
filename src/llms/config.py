@@ -33,6 +33,7 @@ class Settings:
     BRAVE_API_URL: str
     MODEL_NAME: str
     TEMPERATURE: float
+    REASONING_EFFORT: str
     STREAMING: bool
     POSTGRES_URL: str
     FAST_API: str
@@ -63,6 +64,8 @@ class Settings:
             BRAVE_API_URL=brave_api_url,
             MODEL_NAME=_clean(os.getenv("MODEL_NAME", "openai/gpt-oss-120b")),
             TEMPERATURE=float(_clean(os.getenv("TEMPERATURE", "0.7"))),
+            # "low" cuts ~25% LLM latency vs Groq default; "" = Groq default (medium)
+            REASONING_EFFORT=_clean(os.getenv("REASONING_EFFORT", "low")),
             STREAMING=_clean(os.getenv("STREAMING", "true")).lower() == "true",
             POSTGRES_URL=postgres_url,
             FAST_API=fast_api,

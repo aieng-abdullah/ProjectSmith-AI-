@@ -37,6 +37,7 @@ services:
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
       MODEL_NAME: ${MODEL_NAME:-openai/gpt-oss-20b}
       TEMPERATURE: ${TEMPERATURE:-0.7}
+      REASONING_EFFORT: ${REASONING_EFFORT:-low}
       SELF_URL: ${SELF_URL:-http://localhost:8000}
       PYTHONUNBUFFERED: 1
     ports:

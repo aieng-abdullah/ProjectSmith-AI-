@@ -170,6 +170,7 @@ SUPABASE_JWT_SECRET=your_supabase_jwt_secret
 FRONTEND_URL=http://localhost:3000
 MODEL_NAME=openai/gpt-oss-120b
 TEMPERATURE=0.7
+REASONING_EFFORT=low
 ```
 
 Frontend — copy `frontend/.env.local.example` to `frontend/.env.local`:

@@ -1,7 +1,7 @@
 """Tests for LLM model service."""
 import os
 import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import ANY, patch, MagicMock
 from langchain_core.prompts import ChatPromptTemplate
 
 TEST_ENV = {
@@ -78,6 +78,7 @@ class TestLLMService:
         mock_settings.GROQ_API_KEY = "test-key"
         mock_settings.MODEL_NAME = "test-model"
         mock_settings.TEMPERATURE = 0.7
+        mock_settings.REASONING_EFFORT = "low"
 
         mock_llm_instance = MagicMock()
         mock_chat_groq.return_value = mock_llm_instance
@@ -102,17 +103,51 @@ class TestLLMService:
             model_name="test-model",
             temperature=0.7,
             streaming=True,
+            reasoning_effort="low",
         )
         mock_from_messages.assert_called_once()
         prompt_mock.__or__.assert_called_once_with(mock_llm_instance)
         intermediate.__or__.assert_called_once()
         assert chain is pipeline_mock
 
+    @patch("llms.model.ChatPromptTemplate.from_messages")
+    @patch("llms.model.ChatGroq")
+    @patch("llms.model.settings")
+    def test_build_chain_omits_reasoning_effort_when_empty(
+        self, mock_settings, mock_chat_groq, mock_from_messages
+    ):
+        """Empty REASONING_EFFORT defers to Groq default (no kwarg passed)."""
+        mock_settings.GROQ_API_KEY = "test-key"
+        mock_settings.MODEL_NAME = "test-model"
+        mock_settings.TEMPERATURE = 0.7
+        mock_settings.REASONING_EFFORT = ""
+
+        prompt_mock = MagicMock()
+        intermediate = MagicMock()
+        prompt_mock.__or__.return_value = intermediate
+        intermediate.__or__.return_value = MagicMock()
+        mock_from_messages.return_value = prompt_mock
+
+        from llms.model import LLMService
+
+        service = object.__new__(LLMService)
+        service.prompt_type = "advisor"
+        service.streaming = True
+        service.build_chain()
+
+        mock_chat_groq.assert_called_once_with(
+            groq_api_key="test-key",
+            model_name="test-model",
+            temperature=0.7,
+            streaming=True,
+        )
+
     def test_generate_yields_chunks(self):
         """Test that generate yields chunks from the chain."""
         from llms.model import LLMService
 
         service = object.__new__(LLMService)
+        service.prompt_type = "advisor"
         mock_chain = MagicMock()
         mock_chain.stream.return_value = ["chunk1", "chunk2", "chunk3"]
         service.chain = mock_chain
@@ -121,13 +156,17 @@ class TestLLMService:
         result = list(service.generate(state))
 
         assert result == ["chunk1", "chunk2", "chunk3"]
-        mock_chain.stream.assert_called_once_with({"input": "test input", "messages": [], "ltm_context": ""})
+        mock_chain.stream.assert_called_once_with(
+            {"input": "test input", "messages": [], "ltm_context": ""},
+            config=ANY,
+        )
 
     def test_generate_skips_empty_chunks(self):
         """Test that generate skips empty/falsy chunks."""
         from llms.model import LLMService
 
         service = object.__new__(LLMService)
+        service.prompt_type = "advisor"
         mock_chain = MagicMock()
         mock_chain.stream.return_value = ["chunk1", "", None, "chunk2", False]
         service.chain = mock_chain
@@ -142,6 +181,7 @@ class TestLLMService:
         from llms.model import LLMService
 
         service = object.__new__(LLMService)
+        service.prompt_type = "advisor"
         mock_chain = MagicMock()
         mock_chain.stream.side_effect = Exception("Test error")
         service.chain = mock_chain

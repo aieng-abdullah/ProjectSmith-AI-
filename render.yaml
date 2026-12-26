@@ -25,6 +25,8 @@ services:
         value: openai/gpt-oss-120b
       - key: TEMPERATURE
         value: "0.7"
+      - key: REASONING_EFFORT
+        value: low
 
   - type: web
     name: projectsmith-frontend

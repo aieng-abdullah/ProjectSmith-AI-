@@ -19,6 +19,7 @@ from llms.prompts import (
     edge_case_prompt,
     planner_prompt,
 )
+from llms.usage import UsageRecorder
 
 logger = logging.getLogger(__name__)
 
@@ -44,7 +45,12 @@ class LLMService:
             groq_api_key=settings.GROQ_API_KEY,
             model_name=settings.MODEL_NAME,
             temperature=settings.TEMPERATURE,
-            streaming=self.streaming
+            streaming=self.streaming,
+            **(
+                {"reasoning_effort": settings.REASONING_EFFORT}
+                if settings.REASONING_EFFORT
+                else {}
+            ),
         )
 
         prompt = self.get_prompt(self.prompt_type)
@@ -83,7 +89,10 @@ class LLMService:
                 "ltm_context": ltm,
             }
 
-            for chunk in self.chain.stream(payload):
+            for chunk in self.chain.stream(
+                payload,
+                config={"callbacks": [UsageRecorder(self.prompt_type)]},
+            ):
                 if chunk:
                     yield chunk
 
