@@ -12,6 +12,7 @@ Writes JSONL to bench_results/ (gitignored) and prints aggregate stats.
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
@@ -52,9 +53,23 @@ def _require_env(name: str) -> str:
     return val
 
 
+def _normalize(text: str) -> str:
+    """Fold unicode lookalikes so header matching survives model typography."""
+    return (
+        text.replace("\u2010", "-")
+        .replace("\u2011", "-")
+        .replace("\u2012", "-")
+        .replace("\u2013", "-")
+        .replace("\u2014", "-")
+        .replace("\u2015", "-")
+        .replace("\u202f", " ")
+        .replace("\u00a0", " ")
+    )
+
+
 def _headers_ok(text: str, headers: tuple[str, ...]) -> bool:
-    """Case-insensitive header presence check."""
-    low = text.lower()
+    """Case-insensitive header presence check (unicode-folded)."""
+    low = _normalize(text).lower()
     return all(h.lower() in low for h in headers)
 
 
@@ -176,6 +191,17 @@ def aggregate(rows: list[dict]) -> dict:
 
 def main() -> None:
     """Run bench over plan fixtures; write JSONL; print summary; optional LangSmith."""
+    parser = argparse.ArgumentParser(description="LangSmith plan bench (manual, not CI)")
+    parser.add_argument(
+        "--limit", type=int, default=None,
+        help="max scenarios (Groq free tier: ~4 requests + ~7k tokens each)",
+    )
+    parser.add_argument(
+        "--cooldown", type=float, default=75.0,
+        help="seconds between scenarios; 75s keeps ~7k tok burst under 8k TPM",
+    )
+    args = parser.parse_args()
+
     _require_env("GROQ_API_KEY")
     ls_key = os.getenv("LANGSMITH_API_KEY", "").strip()
 
@@ -187,18 +213,38 @@ def main() -> None:
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     rows: list[dict] = []
+    aborted = False
     with OUT_PATH.open("w", encoding="utf-8") as fh:
         for i, item in enumerate(scenarios):
+            if args.limit is not None and i >= args.limit:
+                break
+            if i > 0:
+                time.sleep(args.cooldown)
             idea = item.get("input") or item.get("name") or f"idea-{i}"
-            print(f"[{i+1}/{len(scenarios)}] {idea[:60]}", flush=True)
+            print(f"[{i+1}/{args.limit or len(scenarios)}] {idea[:60]}", flush=True)
             row = run_target(idea, idx=i)
+            if any(not a["success"] for a in row["agents"].values()):
+                # Error marker = LLM failure (often 429). Retry once after a pause.
+                print("  agent failure — retrying once in 60s", flush=True)
+                time.sleep(60)
+                row = run_target(idea, idx=i)
+                if any(not a["success"] for a in row["agents"].values()):
+                    fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+                    fh.flush()
+                    print(
+                        "ERROR: still failing after retry — daily rate cap "
+                        "likely hit; aborting (remaining rows skipped)",
+                        file=sys.stderr,
+                    )
+                    aborted = True
+                    break
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")
             fh.flush()
             rows.append(row)
-            # Groq free tier ~8k TPM; parallel cost+edge bursts tokens.
-            # 20s cool-down keeps most runs under the window.
-            if i + 1 < len(scenarios):
-                time.sleep(20)
+
+    if not rows:
+        print("ERROR: no successful rows", file=sys.stderr)
+        sys.exit(1)
 
     summary = aggregate(rows)
     summary_path = OUT_DIR / "langsmith_bench_summary.json"
@@ -207,6 +253,10 @@ def main() -> None:
     print(json.dumps(summary, indent=2))
     print(f"wrote {OUT_PATH}")
     print(f"wrote {summary_path}")
+
+    if aborted:
+        # Skip LangSmith upload — target() would re-run scenarios and burn quota.
+        sys.exit(1)
 
     if ls_key:
         # Optional: upload as LangSmith experiment (best-effort; bench already local).
@@ -225,7 +275,11 @@ def main() -> None:
                     "score": (run.get("timing") or {}).get("total_ms", 0.0),
                 }
 
-            ideas = [s.get("input", s.get("name", "")) for s in scenarios]
+            # Only re-upload ideas already benched — never re-run the full set.
+            ideas = [
+                s.get("input", s.get("name", ""))
+                for s in scenarios[: len(rows)]
+            ]
             evaluate(
                 target,
                 data=ideas,
