@@ -41,6 +41,9 @@ services:
       SELF_URL: ${SELF_URL:-http://localhost:8000}
       TAVILY_API_KEY: ${TAVILY_API_KEY:-}
       TAVILY_API_URL: ${TAVILY_API_URL:-https://api.tavily.com/search}
+      LLM_PROVIDER: ${LLM_PROVIDER:-groq}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash}
       PYTHONUNBUFFERED: 1
     ports:
       - "8000:8000"

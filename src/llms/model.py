@@ -1,6 +1,8 @@
-"""LLM Service — Groq-backed LangChain pipeline: PromptTemplate -> LLM -> OutputParser.
+"""LLM Service — LangChain pipeline: PromptTemplate -> LLM -> OutputParser.
 
-Handles prompt selection, LLM initialization, and response streaming.
+Provider selectable via LLM_PROVIDER: "groq" (prod default) or "google"
+(Google AI Studio free tier, used by agent eval). Handles prompt selection,
+LLM initialization, and response streaming.
 """
 
 import logging
@@ -23,9 +25,12 @@ from llms.usage import UsageRecorder
 
 logger = logging.getLogger(__name__)
 
+# Gemini free tier: thinking off — 8s/call vs >30s hangs with thinking on
+_GEMINI_THINKING_BUDGET = 0
+
 
 class LLMService:
-    """Streams completions from a Groq model using a prompt_type template."""
+    """Streams completions from the configured provider using a prompt_type template."""
 
     def __init__(
         self,
@@ -40,8 +45,28 @@ class LLMService:
         self.chain = self.build_chain()
 
     def build_chain(self):
-        """Compose ChatGroq + prompt template + output parser into one runnable."""
-        self.llm = ChatGroq(
+        """Compose provider LLM + prompt template + output parser into one runnable."""
+        self.llm = self._build_llm()
+
+        prompt = self.get_prompt(self.prompt_type)
+
+        parser = StrOutputParser()
+        return prompt | self.llm | parser
+
+    def _build_llm(self):
+        """Return ChatGroq or ChatGoogleGenerativeAI per settings.LLM_PROVIDER."""
+        if settings.LLM_PROVIDER == "google":
+            from langchain_google_genai import ChatGoogleGenerativeAI
+
+            return ChatGoogleGenerativeAI(
+                model=settings.GEMINI_MODEL,
+                google_api_key=settings.GEMINI_API_KEY,
+                temperature=settings.TEMPERATURE,
+                streaming=self.streaming,
+                thinking_budget=_GEMINI_THINKING_BUDGET,
+                max_retries=2,
+            )
+        return ChatGroq(
             groq_api_key=settings.GROQ_API_KEY,
             model_name=settings.MODEL_NAME,
             temperature=settings.TEMPERATURE,
@@ -52,11 +77,6 @@ class LLMService:
                 else {}
             ),
         )
-
-        prompt = self.get_prompt(self.prompt_type)
-
-        parser = StrOutputParser()
-        return prompt | self.llm | parser
 
     def get_prompt(self, prompt_type: str):
         """Return ChatPromptTemplate for prompt_type; raise ValueError if unknown."""

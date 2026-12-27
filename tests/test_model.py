@@ -220,3 +220,70 @@ class TestLLMService:
         service = LLMService(prompt_type="advisor", streaming=True)
 
         assert service.callbacks == []
+
+
+class TestLLMProviderBranch:
+    """Provider selection in LLMService._build_llm."""
+
+    @patch("llms.model.settings")
+    @patch("langchain_google_genai.ChatGoogleGenerativeAI")
+    def test_google_provider_uses_gemini(self, mock_gemini, mock_settings):
+        """google provider builds ChatGoogleGenerativeAI without reasoning_effort."""
+        mock_settings.LLM_PROVIDER = "google"
+        mock_settings.GEMINI_MODEL = "gemini-3.5-flash"
+        mock_settings.GEMINI_API_KEY = "gk-test"
+        mock_settings.TEMPERATURE = 0.0
+
+        from llms.model import LLMService
+
+        service = object.__new__(LLMService)
+        service.streaming = False
+        service._build_llm()
+
+        mock_gemini.assert_called_once()
+        kwargs = mock_gemini.call_args.kwargs
+        assert kwargs["model"] == "gemini-3.5-flash"
+        assert kwargs["google_api_key"] == "gk-test"
+        assert kwargs["thinking_budget"] == 0
+        assert kwargs["streaming"] is False
+        assert "reasoning_effort" not in kwargs
+
+    @patch("llms.model.settings")
+    @patch("llms.model.ChatGroq")
+    def test_groq_provider_passes_reasoning_effort(self, mock_groq, mock_settings):
+        """groq provider (default) builds ChatGroq with reasoning_effort."""
+        mock_settings.LLM_PROVIDER = "groq"
+        mock_settings.GROQ_API_KEY = "gsk-test"
+        mock_settings.MODEL_NAME = "openai/gpt-oss-120b"
+        mock_settings.TEMPERATURE = 0.7
+        mock_settings.REASONING_EFFORT = "low"
+
+        from llms.model import LLMService
+
+        service = object.__new__(LLMService)
+        service.streaming = True
+        service._build_llm()
+
+        mock_groq.assert_called_once()
+        kwargs = mock_groq.call_args.kwargs
+        assert kwargs["model_name"] == "openai/gpt-oss-120b"
+        assert kwargs["reasoning_effort"] == "low"
+        assert kwargs["streaming"] is True
+
+    @patch("llms.model.settings")
+    @patch("llms.model.ChatGroq")
+    def test_groq_provider_skips_empty_reasoning_effort(self, mock_groq, mock_settings):
+        """empty REASONING_EFFORT means Groq default — no kwarg passed."""
+        mock_settings.LLM_PROVIDER = "groq"
+        mock_settings.GROQ_API_KEY = "gsk-test"
+        mock_settings.MODEL_NAME = "openai/gpt-oss-120b"
+        mock_settings.TEMPERATURE = 0.7
+        mock_settings.REASONING_EFFORT = ""
+
+        from llms.model import LLMService
+
+        service = object.__new__(LLMService)
+        service.streaming = True
+        service._build_llm()
+
+        assert "reasoning_effort" not in mock_groq.call_args.kwargs

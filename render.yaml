@@ -29,6 +29,12 @@ services:
         value: low
       - key: TAVILY_API_KEY
         sync: false # optional; empty = keyless mode (free, rate-limited)
+      - key: LLM_PROVIDER
+        value: groq # set to "google" only for eval runs (Google AI Studio free tier)
+      - key: GEMINI_API_KEY
+        sync: false # optional; only needed when LLM_PROVIDER=google
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash
 
   - type: web
     name: projectsmith-frontend

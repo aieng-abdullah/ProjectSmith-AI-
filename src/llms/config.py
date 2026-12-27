@@ -31,6 +31,9 @@ class Settings:
     GROQ_API_KEY: str
     TAVILY_API_KEY: str
     TAVILY_API_URL: str
+    LLM_PROVIDER: str
+    GEMINI_API_KEY: str
+    GEMINI_MODEL: str
     MODEL_NAME: str
     TEMPERATURE: float
     REASONING_EFFORT: str
@@ -51,6 +54,10 @@ class Settings:
         tavily_api_url = _clean(
             os.getenv("TAVILY_API_URL", "https://api.tavily.com/search")
         )
+        # "groq" = prod default; "google" = Google AI Studio free tier (eval runs)
+        llm_provider = _clean(os.getenv("LLM_PROVIDER", "groq")).lower()
+        gemini_api_key = _clean(os.getenv("GEMINI_API_KEY", ""))
+        gemini_model = _clean(os.getenv("GEMINI_MODEL", "gemini-3.5-flash"))
         postgres_url = _clean(
             os.getenv("POSTGRES_URL", "postgresql://test:test@localhost:5432/test")
         )
@@ -62,6 +69,9 @@ class Settings:
             GROQ_API_KEY=groq_api_key,
             TAVILY_API_KEY=tavily_api_key,
             TAVILY_API_URL=tavily_api_url,
+            LLM_PROVIDER=llm_provider,
+            GEMINI_API_KEY=gemini_api_key,
+            GEMINI_MODEL=gemini_model,
             MODEL_NAME=_clean(os.getenv("MODEL_NAME", "openai/gpt-oss-120b")),
             TEMPERATURE=float(_clean(os.getenv("TEMPERATURE", "0.7"))),
             # "low" cuts ~25% LLM latency vs Groq default; "" = Groq default (medium)

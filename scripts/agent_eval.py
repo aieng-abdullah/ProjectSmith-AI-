@@ -5,15 +5,18 @@ Manual, not CI. Requires GROQ_API_KEY (+ TAVILY_API_KEY optional for tool stats)
 Run from repo root:
 
     PYTHONPATH=src python scripts/agent_eval.py --limit 10
+    PYTHONPATH=src python scripts/agent_eval.py --limit 25 --cooldown 30 --llm-provider google
 
 Writes bench_results/agent_eval.jsonl + agent_eval_summary.json (gitignored).
-Scores: pass@1_structure, pass@1_usable (structure + judge >=16/20 per section),
+Scores: pass@1_structure, pass_at_1_usable (structure + judge >=16/20 per section),
 routing accuracy (deterministic / LLM fallback), Tavily tool success rate,
 tokens per run + reasoning share, hallucination rate, wall p50/p95.
 
 Budget: Groq free tier caps gpt-oss-120b at ~100 requests/day (~1 slot/14min
 once exhausted). Full run (routing 13 + 10x4 pipeline + 10x4 judge) ~= 93
 requests — fits one fresh day. Re-runs: add --skip-routing (routing is stable).
+Google AI Studio free tier (--llm-provider google) lifts the RPD cap — 25
+scenarios ~= 213 calls; gemini-3.5-flash + thinking_budget=0.
 """
 
 from __future__ import annotations
@@ -350,9 +353,20 @@ def main() -> None:
         help="LLM-judge quality scoring (default on)",
     )
     parser.add_argument("--skip-routing", action="store_true", help="skip routing eval phase")
+    parser.add_argument(
+        "--llm-provider",
+        choices=("groq", "google"),
+        default=None,
+        help="LLM backend for this run (default: env LLM_PROVIDER or groq); "
+        "google = Google AI Studio free tier",
+    )
     args = parser.parse_args()
 
-    _require_env("GROQ_API_KEY")
+    # must precede any llms/agents import — settings load at first import
+    provider = args.llm_provider or os.getenv("LLM_PROVIDER", "groq").lower()
+    os.environ["LLM_PROVIDER"] = provider
+
+    _require_env("GEMINI_API_KEY" if provider == "google" else "GROQ_API_KEY")
     if args.cooldown is None:
         args.cooldown = 100.0 if args.judge else 75.0
 
@@ -365,19 +379,31 @@ def main() -> None:
 
     judge_llm = None
     if args.judge:
-        from langchain_groq import ChatGroq
-
         from llms.config import settings
 
-        judge_kwargs: dict = {
-            "groq_api_key": settings.GROQ_API_KEY,
-            "model_name": settings.MODEL_NAME,
-            "temperature": 0.0,
-            "streaming": False,
-        }
-        if settings.REASONING_EFFORT:
-            judge_kwargs["reasoning_effort"] = settings.REASONING_EFFORT
-        judge_llm = ChatGroq(**judge_kwargs)
+        if provider == "google":
+            from langchain_google_genai import ChatGoogleGenerativeAI
+
+            judge_llm = ChatGoogleGenerativeAI(
+                model=settings.GEMINI_MODEL,
+                google_api_key=settings.GEMINI_API_KEY,
+                temperature=0.0,
+                streaming=False,
+                thinking_budget=0,
+                max_retries=2,
+            )
+        else:
+            from langchain_groq import ChatGroq
+
+            judge_kwargs: dict = {
+                "groq_api_key": settings.GROQ_API_KEY,
+                "model_name": settings.MODEL_NAME,
+                "temperature": 0.0,
+                "streaming": False,
+            }
+            if settings.REASONING_EFFORT:
+                judge_kwargs["reasoning_effort"] = settings.REASONING_EFFORT
+            judge_llm = ChatGroq(**judge_kwargs)
 
     routing = None
     if not args.skip_routing:
@@ -459,8 +485,15 @@ def main() -> None:
         "judge": args.judge,
         "limit": args.limit,
         "cooldown": args.cooldown,
-        "model": app_settings.MODEL_NAME,
-        "reasoning_effort": app_settings.REASONING_EFFORT,
+        "llm_provider": provider,
+        "model": (
+            app_settings.GEMINI_MODEL
+            if provider == "google"
+            else app_settings.MODEL_NAME
+        ),
+        "reasoning_effort": (
+            None if provider == "google" else app_settings.REASONING_EFFORT
+        ),
         "aborted_rate_limit": aborted,
         "judge_rate_limited": judge_rate_limited,
     }
