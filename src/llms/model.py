@@ -58,14 +58,17 @@ class LLMService:
         if settings.LLM_PROVIDER == "google":
             from langchain_google_genai import ChatGoogleGenerativeAI
 
-            return ChatGoogleGenerativeAI(
-                model=settings.GEMINI_MODEL,
-                google_api_key=settings.GEMINI_API_KEY,
-                temperature=settings.TEMPERATURE,
-                streaming=self.streaming,
-                thinking_budget=_GEMINI_THINKING_BUDGET,
-                max_retries=2,
-            )
+            kwargs: dict = {
+                "model": settings.GEMINI_MODEL,
+                "google_api_key": settings.GEMINI_API_KEY,
+                "temperature": settings.TEMPERATURE,
+                "streaming": self.streaming,
+                "max_retries": 2,
+            }
+            # lite models reject thinkingConfig (400 invalid argument)
+            if "lite" not in settings.GEMINI_MODEL.lower():
+                kwargs["thinking_budget"] = _GEMINI_THINKING_BUDGET
+            return ChatGoogleGenerativeAI(**kwargs)
         return ChatGroq(
             groq_api_key=settings.GROQ_API_KEY,
             model_name=settings.MODEL_NAME,

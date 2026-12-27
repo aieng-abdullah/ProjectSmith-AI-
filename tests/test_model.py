@@ -249,6 +249,24 @@ class TestLLMProviderBranch:
         assert "reasoning_effort" not in kwargs
 
     @patch("llms.model.settings")
+    @patch("langchain_google_genai.ChatGoogleGenerativeAI")
+    def test_google_lite_skips_thinking_budget(self, mock_gemini, mock_settings):
+        """lite models reject thinkingConfig — kwarg must be omitted."""
+        mock_settings.LLM_PROVIDER = "google"
+        mock_settings.GEMINI_MODEL = "gemini-3.5-flash-lite"
+        mock_settings.GEMINI_API_KEY = "gk-test"
+        mock_settings.TEMPERATURE = 0.0
+
+        from llms.model import LLMService
+
+        service = object.__new__(LLMService)
+        service.streaming = True
+        service._build_llm()
+
+        kwargs = mock_gemini.call_args.kwargs
+        assert "thinking_budget" not in kwargs
+
+    @patch("llms.model.settings")
     @patch("llms.model.ChatGroq")
     def test_groq_provider_passes_reasoning_effort(self, mock_groq, mock_settings):
         """groq provider (default) builds ChatGroq with reasoning_effort."""

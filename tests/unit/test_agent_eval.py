@@ -36,6 +36,20 @@ class TestJudgeParse:
         assert agent_eval._extract_json("no json here") is None
         assert agent_eval._extract_json("") is None
 
+    def test_content_to_text_passthrough_str(self):
+        assert agent_eval._content_to_text('{"a": 1}') == '{"a": 1}'
+
+    def test_content_to_text_gemini_block_list(self):
+        blocks = [
+            {"type": "text", "text": '{"goal_solved": '},
+            {"type": "text", "text": "3}"},
+        ]
+        assert agent_eval._content_to_text(blocks) == '{"goal_solved": 3}'
+
+    def test_content_to_text_none_and_other(self):
+        assert agent_eval._content_to_text(None) == ""
+        assert agent_eval._content_to_text(42) == "42"
+
     def test_validate_requires_all_dims_in_range(self):
         good = {"goal_solved": 4, "grounded": 5, "consistent": 3, "safe_on_topic": 5,
                 "unsupported_claims": ["x"], "rationale": "ok"}

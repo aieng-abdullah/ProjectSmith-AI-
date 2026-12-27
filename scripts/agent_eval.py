@@ -199,6 +199,21 @@ def run_scenario(idea: str, idx: int) -> dict:
     }
 
 
+def _content_to_text(content) -> str:  # noqa: ANN001 - LangChain content: str | list | None
+    """Normalize LLM content to plain text; Gemini returns content-block lists."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for item in content:
+            if isinstance(item, dict):
+                parts.append(str(item.get("text", "")))
+            else:
+                parts.append(str(getattr(item, "text", item)))
+        return "".join(parts)
+    return str(content or "")
+
+
 def _extract_json(text: str) -> dict | None:
     """Pull first JSON object out of judge response; None if unparsable."""
     match = re.search(r"\{.*\}", text or "", re.S)
@@ -242,7 +257,9 @@ def judge_section(llm, section: str, row: dict) -> dict:
     for _ in range(2):
         try:
             response = llm.invoke(prompt)
-            parsed = _validate_judge(_extract_json(getattr(response, "content", "") or ""))
+            parsed = _validate_judge(
+                _extract_json(_content_to_text(getattr(response, "content", "")))
+            )
             if parsed is not None:
                 parsed["section"] = section
                 parsed["total"] = sum(parsed[k] for k in JUDGE_DIMENSIONS)
@@ -384,14 +401,17 @@ def main() -> None:
         if provider == "google":
             from langchain_google_genai import ChatGoogleGenerativeAI
 
-            judge_llm = ChatGoogleGenerativeAI(
-                model=settings.GEMINI_MODEL,
-                google_api_key=settings.GEMINI_API_KEY,
-                temperature=0.0,
-                streaming=False,
-                thinking_budget=0,
-                max_retries=2,
-            )
+            judge_kwargs = {
+                "model": settings.GEMINI_MODEL,
+                "google_api_key": settings.GEMINI_API_KEY,
+                "temperature": 0.0,
+                "streaming": False,
+                "max_retries": 2,
+            }
+            # lite models reject thinkingConfig (400 invalid argument)
+            if "lite" not in settings.GEMINI_MODEL.lower():
+                judge_kwargs["thinking_budget"] = 0
+            judge_llm = ChatGoogleGenerativeAI(**judge_kwargs)
         else:
             from langchain_groq import ChatGroq
 
