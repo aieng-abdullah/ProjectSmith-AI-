@@ -17,13 +17,15 @@ Manual eval (`scripts/agent_eval.py`), never CI. Raw data: `bench_results/agent_
 | Search | Tavily (`TAVILY_API_KEY` in `.env`), `search_depth=basic` |
 | Abort | none — full run completed (`aborted_rate_limit=false`, `judge_rate_limited=false`) |
 | Duration | ~30 min (cooldown 30s × 24 + routing + judge) |
-| Suite gates | 158 pytest green · `ruff check src/ scripts/` green |
+| Suite gates | 169 pytest green · `ruff check src/ scripts/` green |
 
 ### Why this model (quota findings, live 2026-12-27)
 - `gemini-3.5-flash` / `gemini-3.6-flash`: free tier **20 req/day** (billed in the 3.6 bucket) — exhausted mid-run; retry 19h.
-- **Lite models share a separate, larger bucket** — full 25-scenario + judge run fit with zero 429 aborts.
+- **`gemini-3.5-flash-lite`: 500 req/day** (confirmed via 429 `quotaValue: 500`) — separate bucket from flash. One full 25-scenario + judge run ≈370 calls fits; **two full runs in one day do not**.
 - `thinkingConfig` → `400 invalid argument` on lite; code omits `thinking_budget` when model name contains `lite` (`src/llms/model.py`).
 - Groq free tier (`gpt-oss-120b`, 100 req/day) remains the prod default; `--llm-provider groq` reproduces prod numbers on a fresh day.
+
+> **Scores below are from run 3 (pre-P1).** P1 (judge evidence + node retry) shipped in `a0bd71e` and is mechanically validated live; corrected score pair (`pass_at_1_structure` honest + `pass_at_1_retried` + grounded hallucination) needs one fresh-quota re-run — see §5 and §7.
 
 ---
 
@@ -99,15 +101,17 @@ Routing miss (1): `help me plan my app` — label rule `\bplan\b` says `plan`, L
 
 ## 5. What to improve next (prioritized)
 
-### P1 — Judge grounding (fix metric honesty)
-- **Feed search snippets + cost-section `[search]` lines to the judge** as evidence before scoring `grounded`. Today judge is blind to Tavily output → hallucination 0.42 overstates reality (~0.10 true-fabrication rate).
-- Alternative: strip `[search]`-tagged claims from `unsupported_claims` unless judge can contradict them with in-prompt evidence.
-- Owner: `scripts/agent_eval.py` `judge_section()` — append `evidence` block from row's cost/edge search context.
+### P1 — Judge grounding (fix metric honesty) — ✅ IMPLEMENTED (`a0bd71e`)
+- **Done:** tool probes capture Tavily snippets per scenario → `_evidence_from_calls()` → judge prompt gets `Live web-search evidence` block with instruction not to flag `[search]` facts as unsupported unless contradicted.
+- **Validated live** (P1 run, n=1 judged before quota abort): judge ran clean, prompt contained evidence.
+- **Pending:** full 25-scenario re-run to publish corrected `hallucination_rate` (expect 0.42 → ~0.10) — blocked on lite RPD=500 reset (~17h after 2026-12-27 20:10).
 
-### P1 — Structure-fail retry for empty node output (raise pass@1 0.76 → ~0.90)
-- 6/25 fails = empty/error content from lite on long prompts. Add **one targeted retry** when node output is empty or is the `[Error: ...]` marker (not a full D6-style header gate — that was removed as dead code; this is fault recovery, not quality validation).
-- Keep `pass_at_1` honest: score first attempt as now; record `pass_at_1_retried` as a second metric so retry doesn't mask regressions.
-- Owner: `src/agents/sub_agents/base.py` `_safe_run` or per-node wrapper.
+### P1 — Structure-fail retry (raise pass@1 0.76 → ~0.90) — ✅ IMPLEMENTED (`a0bd71e`)
+- **Done:** `_safe_run` retries once on empty/error output or exception; `SubAgentResult.attempts` records tries. Eval now reports:
+  - `pass_at_1_structure` — **pure first attempt** (all nodes `attempts==1`), honest raw-model score
+  - `pass_at_1_retried` — pipeline eventually passed structure (includes the one retry)
+- **Validated live:** log shows `[cost] attempt 1 failed (empty or error cost output) — retrying once` → `attempts=2`; `first_attempt=True/False` per row.
+- **Pending:** full re-run for new score pair (expect `pass_at_1_retried` ≈ 0.90 while `pass_at_1_structure` stays ≈0.76).
 
 ### P2 — Model ladder for eval
 | Tier | Model | Use |
@@ -151,7 +155,7 @@ GEMINI_MODEL=gemini-3.5-flash-lite PYTHONPATH=src python scripts/agent_eval.py \
 PYTHONPATH=src python scripts/agent_eval.py --limit 10
 
 # gates
-PYTHONPATH=src python -m pytest tests/ -q     # 158
+PYTHONPATH=src python -m pytest tests/ -q     # 169
 ruff check src/ scripts/
 ```
 
@@ -167,5 +171,14 @@ Expected summary keys: `pass_at_1_structure`, `pass_at_1_usable`, `routing.{dete
 | 2026-12-27 run 1 | `gemini-3.5-flash` RPD=20 exhausted after routing + 1 scenario |
 | 2026-12-27 run 2 | lite pipeline ✓ but judge all-`TypeError` (Gemini content = block list) — fixed `_content_to_text` |
 | **2026-12-27 run 3** | **full 25/25, judge_error=0 — results above** |
+| 2026-12-27 run 4 (P1) | retry + judge-evidence code validated live (`attempts=2` fired, `first_attempt` metric logged); aborted n=4 — lite RPD=500 exhausted (500 hit after run2+run3+P1 same day). Full P1 re-run: next quota reset ~17h51m after 20:10 |
+
+**P1 re-run command** (after reset):
+```bash
+GEMINI_MODEL=gemini-3.5-flash-lite PYTHONPATH=src python scripts/agent_eval.py \
+  --limit 25 --cooldown 30 --llm-provider google
+# expect: pass_at_1_structure ≈0.76 (honest), pass_at_1_retried ≈0.90,
+#         hallucination_rate ≈0.10 (judge now sees search evidence)
+```
 
 Commits: `b683604` (Brave→Tavily) · `5b80eb2` (provider switch) · `bac5281` (lite/thinking + judge content fixes) · `db80444` (results docs).

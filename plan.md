@@ -231,9 +231,15 @@ Reads: `bench_results/agent_eval_summary.json` + `agent_eval.jsonl` (gitignored)
 GEMINI_MODEL=gemini-3.5-flash-lite PYTHONPATH=src python scripts/agent_eval.py --limit 25 --cooldown 30 --llm-provider google
 # same-day re-run (routing already scored)
 GEMINI_MODEL=gemini-3.5-flash-lite PYTHONPATH=src python scripts/agent_eval.py --limit 25 --cooldown 30 --llm-provider google --skip-routing
-PYTHONPATH=src python -m pytest tests/ -q    # 158
+PYTHONPATH=src python -m pytest tests/ -q    # 169
 ruff check src/ scripts/
 ```
+
+## Phase P1 — eval hardening (2026-12-27, `a0bd71e`)
+- [x] P1.2 `_safe_run` one retry on empty/error output or exception; `SubAgentResult.attempts`; eval splits `pass_at_1_structure` (pure first attempt) vs `pass_at_1_retried` (eventual) — no masking
+- [x] P1.1 tool probes capture Tavily snippets → `_evidence_from_calls` → judge `Live web-search evidence` block (`[search]` facts verified, not auto-flagged)
+- [x] Tests: retry recovery/attempts, evidence builder, judge prompt injection — suite 169 green
+- [x] Live validation: retry fired (`[cost] attempt 1 failed — retrying once`), `first_attempt=` logged; full re-run **blocked** — lite RPD=500 exhausted same day (reset ~17h51m after 20:10). Corrected scores pending; command in `eval_.md` §7
 
 ## Caveats
 - `TAVILY_API_KEY` in `.env` → real `tool_success_rate` (empty → keyless mode, still real; rate-limit shows as `http_error`)
