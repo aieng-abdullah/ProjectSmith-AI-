@@ -33,4 +33,5 @@ class EdgeCaseAgent(BaseSubAgent):
             success=ok,
             error=None if ok else "empty or error edge_case output",
             latency_ms=None,
+            attempts=1,
         )

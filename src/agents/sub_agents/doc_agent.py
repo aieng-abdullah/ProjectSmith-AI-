@@ -21,6 +21,7 @@ class DocAgent(BaseSubAgent):
                 success=False,
                 error="DocAgent context must be a dict with plan/cost/edges",
                 latency_ms=None,
+                attempts=1,
             )
 
         plan = context.get("plan", "")
@@ -46,4 +47,5 @@ class DocAgent(BaseSubAgent):
             success=ok,
             error=None if ok else "empty or error doc output",
             latency_ms=None,
+            attempts=1,
         )

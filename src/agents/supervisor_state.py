@@ -5,13 +5,17 @@ from typing import TypedDict
 
 
 class SubAgentResult(TypedDict):
-    """Uniform return shape every sub-agent wraps its output in."""
+    """Uniform return shape every sub-agent wraps its output in.
+
+    attempts counts _safe_run tries (1 = first attempt clean; 2 = one retry).
+    """
 
     agent_name: str
     output: str
     success: bool
     error: str | None
     latency_ms: float | None
+    attempts: int
 
 
 class SupervisorState(TypedDict):

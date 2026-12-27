@@ -36,4 +36,5 @@ class ChatAgent(BaseSubAgent):
             success=bool(output),
             error=None,
             latency_ms=None,
+            attempts=1,
         )

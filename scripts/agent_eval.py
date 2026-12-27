@@ -8,9 +8,13 @@ Run from repo root:
     PYTHONPATH=src python scripts/agent_eval.py --limit 25 --cooldown 30 --llm-provider google
 
 Writes bench_results/agent_eval.jsonl + agent_eval_summary.json (gitignored).
-Scores: pass@1_structure, pass_at_1_usable (structure + judge >=16/20 per section),
+Scores: pass@1_structure (pure first attempt — every node ran once),
+pass@1_retried (pipeline eventually passed structure after the one
+empty-output retry), pass_at_1_usable (structure + judge >=16/20 per section),
 routing accuracy (deterministic / LLM fallback), Tavily tool success rate,
 tokens per run + reasoning share, hallucination rate, wall p50/p95.
+Judge receives live Tavily evidence so [search]-tagged facts are verified,
+not counted as unsupported claims.
 
 Budget: Groq free tier caps gpt-oss-120b at ~100 requests/day (~1 slot/14min
 once exhausted). Full run (routing 13 + 10x4 pipeline + 10x4 judge) ~= 93
@@ -131,7 +135,12 @@ def install_tool_probes() -> list[dict]:
         def wrapper(idea):
             result = orig(idea)
             calls.append(
-                {"tool": tool_name, "ok": bool(result.get("ok")), "reason": result.get("reason")}
+                {
+                    "tool": tool_name,
+                    "ok": bool(result.get("ok")),
+                    "reason": result.get("reason"),
+                    "results": result.get("results") or [],
+                }
             )
             return result
 
@@ -140,6 +149,18 @@ def install_tool_probes() -> list[dict]:
     cost_node.search_pricing = _wrap(ws.search_pricing, "search_pricing")
     edge_node.search_competitors = _wrap(ws.search_competitors, "search_competitors")
     return calls
+
+
+def _evidence_from_calls(calls: list[dict], max_chars: int = 2000) -> str:
+    """Build judge evidence text from Tavily results collected in one scenario."""
+    lines = []
+    for c in calls:
+        for r in c.get("results") or []:
+            title = (r.get("title") or "").strip()
+            snip = (r.get("snippet") or "").strip()
+            if title or snip:
+                lines.append(f"- {title}: {snip}")
+    return "\n".join(lines)[:max_chars]
 
 
 def run_scenario(idea: str, idx: int) -> dict:
@@ -177,6 +198,7 @@ def run_scenario(idea: str, idx: int) -> dict:
             "success": bool((result.get(key) or {}).get("success")) if result else False,
             "latency_ms": (result.get(key) or {}).get("latency_ms") if result else None,
             "error": (result.get(key) or {}).get("error") if result else None,
+            "attempts": (result.get(key) or {}).get("attempts") or 1 if result else 1,
         }
         for name, key in (
             ("planner", "planner_result"),
@@ -185,10 +207,15 @@ def run_scenario(idea: str, idx: int) -> dict:
             ("doc", "doc_result"),
         )
     }
+    structure_pass = bool(_completion(payload) == 1.0 and not error)
     return {
         "idea": idea,
         "error": error,
-        "structure_pass": bool(_completion(payload) == 1.0 and not error),
+        "structure_pass": structure_pass,
+        # pipeline eventually succeeded with every node on its first try
+        "first_attempt_pass": bool(
+            structure_pass and all(a["attempts"] == 1 for a in agents.values())
+        ),
         "wall_ms": wall_ms,
         "tokens_by_stage": tokens,
         "tokens_total": sum(t.get("total_tokens", 0) for t in tokens.values()),
@@ -253,6 +280,13 @@ def judge_section(llm, section: str, row: dict) -> dict:
         + f"\n\nSection to score: ## {section}\n"
         + f"--- {section} ---\n{row.get(section) or ''}"
     )
+    evidence = (row.get("search_evidence") or "").strip()
+    if evidence:
+        prompt += (
+            "\n\nLive web-search evidence (facts tagged [search] in the sections "
+            "derive from these results — do NOT list them as unsupported claims "
+            "unless the evidence contradicts them):\n" + evidence + "\n"
+        )
     last_err = "no attempt"
     for _ in range(2):
         try:
@@ -276,6 +310,9 @@ def aggregate(rows: list[dict], routing: dict | None, tool_calls: list[dict]) ->
     """Compute all eval scores from run rows + routing + tool probes."""
     n = len(rows)
     structure_pass = sum(1 for r in rows if r.get("structure_pass"))
+    first_attempt = sum(
+        1 for r in rows if r.get("first_attempt_pass", r.get("structure_pass"))
+    )
     judged_rows = 0
     judge_error_rows = 0
     usable = 0
@@ -317,8 +354,12 @@ def aggregate(rows: list[dict], routing: dict | None, tool_calls: list[dict]) ->
     judged_n = judged_rows - judge_error_rows
     return {
         "n": n,
-        "pass_at_1_structure": round(structure_pass / n, 4) if n else None,
+        # pure first attempt: every node ran exactly once and structure held
+        "pass_at_1_structure": round(first_attempt / n, 4) if n else None,
+        # pipeline eventually passed structure (includes one empty-output retry)
+        "pass_at_1_retried": round(structure_pass / n, 4) if n else None,
         "pass_at_1_usable": round(usable / n, 4) if n else None,
+        "first_attempt_count": first_attempt,
         "structure_pass_count": structure_pass,
         "usable_count": usable,
         "judge_error_rows": judge_error_rows,
@@ -446,10 +487,13 @@ def main() -> None:
                 time.sleep(args.cooldown)
             idea = item.get("input") or item.get("name") or f"idea-{i}"
             print(f"[{i + 1}/{len(scenarios)}] {idea[:60]}", flush=True)
+            calls_mark = len(tool_calls)
             row = run_scenario(idea, idx=i)
+            row["search_evidence"] = _evidence_from_calls(tool_calls[calls_mark:])
             print(
-                f"  structure_pass={row['structure_pass']} wall={row['wall_ms']:.0f}ms "
-                f"tokens={row['tokens_total']}",
+                f"  structure_pass={row['structure_pass']} "
+                f"first_attempt={row['first_attempt_pass']} "
+                f"wall={row['wall_ms']:.0f}ms tokens={row['tokens_total']}",
                 flush=True,
             )
 
@@ -463,7 +507,7 @@ def main() -> None:
                 fh.write(json.dumps(row, ensure_ascii=False) + "\n")
                 fh.flush()
                 print(
-                    "ABORT: all agents failed (likely Groq rate limit) — "
+                    "ABORT: all agents failed (likely LLM rate limit) — "
                     "remaining scenarios skipped",
                     file=sys.stderr,
                 )

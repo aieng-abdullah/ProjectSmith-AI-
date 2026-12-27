@@ -33,4 +33,5 @@ class CostAgent(BaseSubAgent):
             success=ok,
             error=None if ok else "empty or error cost output",
             latency_ms=None,
+            attempts=1,
         )

@@ -34,4 +34,5 @@ class PlannerAgent(BaseSubAgent):
             success=ok,
             error=None if ok else "empty or error planner output",
             latency_ms=None,
+            attempts=1,
         )

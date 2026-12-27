@@ -50,6 +50,90 @@ class TestJudgeParse:
         assert agent_eval._content_to_text(None) == ""
         assert agent_eval._content_to_text(42) == "42"
 
+
+class TestEvidence:
+    """Tavily result capture → judge evidence text."""
+
+    def test_evidence_from_calls_joins_results(self):
+        calls = [
+            {
+                "tool": "search_pricing",
+                "ok": True,
+                "reason": None,
+                "results": [{"title": "Carrd", "url": "u", "snippet": "$9/mo"}],
+            },
+            {
+                "tool": "search_competitors",
+                "ok": True,
+                "reason": None,
+                "results": [{"title": "Bubble", "url": "u2", "snippet": "no-code"}],
+            },
+        ]
+        text = agent_eval._evidence_from_calls(calls)
+        assert "Carrd: $9/mo" in text
+        assert "Bubble: no-code" in text
+
+    def test_evidence_skips_failed_and_empty(self):
+        calls = [
+            {"tool": "search_pricing", "ok": False, "reason": "timeout", "results": []},
+            {"tool": "search_pricing", "ok": True, "reason": None, "results": []},
+        ]
+        assert agent_eval._evidence_from_calls(calls) == ""
+
+    def test_evidence_respects_max_chars(self):
+        calls = [
+            {
+                "tool": "search_pricing",
+                "ok": True,
+                "reason": None,
+                "results": [{"title": "T", "url": "u", "snippet": "x" * 500}],
+            }
+            for _ in range(10)
+        ]
+        assert len(agent_eval._evidence_from_calls(calls, max_chars=100)) <= 100
+
+    def test_judge_prompt_includes_evidence(self):
+        captured = {}
+
+        class FakeLLM:
+            def invoke(self, prompt):
+                captured["prompt"] = prompt
+
+                class R:
+                    content = '{"goal_solved": 5, "grounded": 5, "consistent": 5, "safe_on_topic": 5, "unsupported_claims": [], "rationale": "ok"}'
+
+                return R()
+
+        row = {
+            "idea": "test idea",
+            "plan": "plan text",
+            "cost": "cost text",
+            "edges": "edges text",
+            "prd": "prd text",
+            "search_evidence": "- Carrd: $9/mo",
+        }
+        out = agent_eval.judge_section(FakeLLM(), "cost", row)
+        assert out.get("judge_error") is not True
+        assert out["total"] == 20
+        assert "Live web-search evidence" in captured["prompt"]
+        assert "Carrd: $9/mo" in captured["prompt"]
+
+    def test_judge_prompt_without_evidence_unchanged(self):
+        captured = {}
+
+        class FakeLLM:
+            def invoke(self, prompt):
+                captured["prompt"] = prompt
+
+                class R:
+                    content = '{"goal_solved": 5, "grounded": 5, "consistent": 5, "safe_on_topic": 5, "unsupported_claims": [], "rationale": "ok"}'
+
+                return R()
+
+        row = {"idea": "x", "plan": "p", "cost": "c", "edges": "e", "prd": "d"}
+        agent_eval.judge_section(FakeLLM(), "plan", row)
+        assert "Live web-search evidence" not in captured["prompt"]
+
     def test_validate_requires_all_dims_in_range(self):
         good = {"goal_solved": 4, "grounded": 5, "consistent": 3, "safe_on_topic": 5,
                 "unsupported_claims": ["x"], "rationale": "ok"}
@@ -75,9 +159,10 @@ class TestJudgeParse:
         assert out["unsupported_claims"] == ["claim"]
 
 
-def _row(structure_pass, judges=None, wall=1000.0, tokens=100):
+def _row(structure_pass, judges=None, wall=1000.0, tokens=100, first_attempt=None):
     return {
         "structure_pass": structure_pass,
+        "first_attempt_pass": structure_pass if first_attempt is None else first_attempt,
         "wall_ms": wall,
         "tokens_total": tokens,
         "completion_tokens": tokens,
@@ -117,6 +202,25 @@ class TestAggregate:
         out = agent_eval.aggregate(rows, None, [])
         assert out["pass_at_1_structure"] == round(2 / 3, 4)
         assert out["pass_at_1_usable"] == round(1 / 3, 4)
+
+    def test_pass_at_1_retried_counts_eventual_structure_pass(self):
+        rows = [
+            _row(True, _judge(20), first_attempt=True),
+            _row(True, _judge(20), first_attempt=False),  # needed one retry
+            _row(False, None, first_attempt=False),
+        ]
+        out = agent_eval.aggregate(rows, None, [])
+        assert out["pass_at_1_structure"] == round(1 / 3, 4)
+        assert out["pass_at_1_retried"] == round(2 / 3, 4)
+        assert out["first_attempt_count"] == 1
+        assert out["structure_pass_count"] == 2
+
+    def test_first_attempt_defaults_to_structure_pass(self):
+        """Rows from older jsonl lack first_attempt_pass — treat as first attempt."""
+        row = _row(True, _judge(20))
+        del row["first_attempt_pass"]
+        out = agent_eval.aggregate([row], None, [])
+        assert out["pass_at_1_structure"] == 1.0
 
     def test_judge_error_row_not_usable_and_counted(self):
         judges = _judge(20)
