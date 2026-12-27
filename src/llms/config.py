@@ -29,8 +29,8 @@ class Settings:
     """Immutable runtime configuration loaded from environment variables."""
 
     GROQ_API_KEY: str
-    BRAVE_API_KEY: str
-    BRAVE_API_URL: str
+    TAVILY_API_KEY: str
+    TAVILY_API_URL: str
     MODEL_NAME: str
     TEMPERATURE: float
     REASONING_EFFORT: str
@@ -47,9 +47,9 @@ class Settings:
     def load() -> "Settings":
         """Read env vars (with dev defaults) into a Settings instance."""
         groq_api_key = _clean(os.getenv("GROQ_API_KEY", ""))
-        brave_api_key = _clean(os.getenv("BRAVE_API_KEY", ""))
-        brave_api_url = _clean(
-            os.getenv("BRAVE_API_URL", "https://api.search.brave.com/res/v1/web/search")
+        tavily_api_key = _clean(os.getenv("TAVILY_API_KEY", ""))
+        tavily_api_url = _clean(
+            os.getenv("TAVILY_API_URL", "https://api.tavily.com/search")
         )
         postgres_url = _clean(
             os.getenv("POSTGRES_URL", "postgresql://test:test@localhost:5432/test")
@@ -60,8 +60,8 @@ class Settings:
 
         return Settings(
             GROQ_API_KEY=groq_api_key,
-            BRAVE_API_KEY=brave_api_key,
-            BRAVE_API_URL=brave_api_url,
+            TAVILY_API_KEY=tavily_api_key,
+            TAVILY_API_URL=tavily_api_url,
             MODEL_NAME=_clean(os.getenv("MODEL_NAME", "openai/gpt-oss-120b")),
             TEMPERATURE=float(_clean(os.getenv("TEMPERATURE", "0.7"))),
             # "low" cuts ~25% LLM latency vs Groq default; "" = Groq default (medium)

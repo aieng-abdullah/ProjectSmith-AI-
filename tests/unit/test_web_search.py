@@ -1,13 +1,13 @@
-"""Unit tests for Brave Search helpers."""
+"""Unit tests for Tavily Search helpers."""
 
 from unittest.mock import patch
 
 from agents.tools.web_search import (
-    brave_search,
     build_query,
     format_search,
     search_competitors,
     search_pricing,
+    tavily_search,
 )
 
 
@@ -38,19 +38,66 @@ def test_build_query_empty_idea():
     assert build_query("", "cost 2026") == "cost 2026"
 
 
-def test_brave_search_not_configured(monkeypatch):
+def test_tavily_search_keyless_header_when_no_key(monkeypatch):
     monkeypatch.setattr(
         "agents.tools.web_search.settings",
-        type("S", (), {"BRAVE_API_KEY": "", "BRAVE_API_URL": "https://example.com"})(),
+        type("S", (), {"TAVILY_API_KEY": "", "TAVILY_API_URL": "https://example.com"})(),
     )
-    result = brave_search("test query")
-    assert result == {"ok": False, "reason": "not_configured"}
+    captured = {}
+
+    class FakeResp:
+        status_code = 200
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"results": []}
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        captured["headers"] = headers
+        return FakeResp()
+
+    with patch("agents.tools.web_search.httpx.post", side_effect=fake_post):
+        result = tavily_search("q")
+
+    assert result == {"ok": True, "results": []}
+    assert captured["headers"]["X-Tavily-Access-Mode"] == "keyless"
+    assert "Authorization" not in captured["headers"]
 
 
-def test_brave_search_success(monkeypatch):
+def test_tavily_search_bearer_when_key_set(monkeypatch):
     monkeypatch.setattr(
         "agents.tools.web_search.settings",
-        type("S", (), {"BRAVE_API_KEY": "test-key", "BRAVE_API_URL": "https://example.com"})(),
+        type("S", (), {"TAVILY_API_KEY": "tvly-test", "TAVILY_API_URL": "https://example.com"})(),
+    )
+    captured = {}
+
+    class FakeResp:
+        status_code = 200
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"results": []}
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        captured["headers"] = headers
+        return FakeResp()
+
+    with patch("agents.tools.web_search.httpx.post", side_effect=fake_post):
+        result = tavily_search("q")
+
+    assert result["ok"] is True
+    assert captured["headers"]["Authorization"] == "Bearer tvly-test"
+    assert "X-Tavily-Access-Mode" not in captured["headers"]
+
+
+def test_tavily_search_success(monkeypatch):
+    monkeypatch.setattr(
+        "agents.tools.web_search.settings",
+        type("S", (), {"TAVILY_API_KEY": "tvly-test", "TAVILY_API_URL": "https://example.com"})(),
     )
 
     class FakeResp:
@@ -61,44 +108,43 @@ def test_brave_search_success(monkeypatch):
 
         def json(self):
             return {
-                "web": {
-                    "results": [
-                        {"title": "T1", "url": "u1", "description": "s1"},
-                        {"title": "T2", "url": "u2", "description": "s2"},
-                        {"title": "T3", "url": "u3", "description": "s3"},
-                    ]
-                }
+                "results": [
+                    {"title": "T1", "url": "u1", "content": "s1"},
+                    {"title": "T2", "url": "u2", "content": "s2"},
+                    {"title": "T3", "url": "u3", "content": "s3"},
+                ]
             }
 
-    with patch("agents.tools.web_search.httpx.get", return_value=FakeResp()):
-        result = brave_search("q")
+    with patch("agents.tools.web_search.httpx.post", return_value=FakeResp()):
+        result = tavily_search("q")
 
     assert result["ok"] is True
     assert len(result["results"]) == 2  # max 2
     assert result["results"][0]["title"] == "T1"
+    assert result["results"][0]["snippet"] == "s1"
 
 
-def test_brave_search_timeout(monkeypatch):
+def test_tavily_search_timeout(monkeypatch):
     import httpx
 
     monkeypatch.setattr(
         "agents.tools.web_search.settings",
-        type("S", (), {"BRAVE_API_KEY": "test-key", "BRAVE_API_URL": "https://example.com"})(),
+        type("S", (), {"TAVILY_API_KEY": "tvly-test", "TAVILY_API_URL": "https://example.com"})(),
     )
     with patch(
-        "agents.tools.web_search.httpx.get",
+        "agents.tools.web_search.httpx.post",
         side_effect=httpx.TimeoutException("slow"),
     ):
-        result = brave_search("q")
+        result = tavily_search("q")
     assert result == {"ok": False, "reason": "timeout"}
 
 
-def test_brave_search_http_error(monkeypatch):
+def test_tavily_search_http_error(monkeypatch):
     import httpx
 
     monkeypatch.setattr(
         "agents.tools.web_search.settings",
-        type("S", (), {"BRAVE_API_KEY": "test-key", "BRAVE_API_URL": "https://example.com"})(),
+        type("S", (), {"TAVILY_API_KEY": "tvly-test", "TAVILY_API_URL": "https://example.com"})(),
     )
 
     class FakeResp:
@@ -107,15 +153,15 @@ def test_brave_search_http_error(monkeypatch):
         def raise_for_status(self):
             raise httpx.HTTPStatusError("rate limited", request=None, response=self)
 
-    with patch("agents.tools.web_search.httpx.get", return_value=FakeResp()):
-        result = brave_search("q")
+    with patch("agents.tools.web_search.httpx.post", return_value=FakeResp()):
+        result = tavily_search("q")
     assert result == {"ok": False, "reason": "http_error"}
 
 
-def test_brave_search_bad_json_returns_parse_error(monkeypatch):
+def test_tavily_search_bad_json_returns_parse_error(monkeypatch):
     monkeypatch.setattr(
         "agents.tools.web_search.settings",
-        type("S", (), {"BRAVE_API_KEY": "test-key", "BRAVE_API_URL": "https://example.com"})(),
+        type("S", (), {"TAVILY_API_KEY": "tvly-test", "TAVILY_API_URL": "https://example.com"})(),
     )
 
     class FakeResp:
@@ -127,19 +173,19 @@ def test_brave_search_bad_json_returns_parse_error(monkeypatch):
         def json(self):
             raise ValueError("not json")
 
-    with patch("agents.tools.web_search.httpx.get", return_value=FakeResp()):
-        result = brave_search("q")
+    with patch("agents.tools.web_search.httpx.post", return_value=FakeResp()):
+        result = tavily_search("q")
     assert result == {"ok": False, "reason": "parse_error"}
 
 
 def test_search_pricing_query_shape(monkeypatch):
     captured = {}
 
-    def fake_brave(query):
+    def fake_tavily(query):
         captured["query"] = query
         return {"ok": True, "results": []}
 
-    monkeypatch.setattr("agents.tools.web_search.brave_search", fake_brave)
+    monkeypatch.setattr("agents.tools.web_search.tavily_search", fake_tavily)
     search_pricing("My Cool App")
     assert "cost 2026" in captured["query"]
     assert "My Cool App" in captured["query"]
@@ -148,11 +194,11 @@ def test_search_pricing_query_shape(monkeypatch):
 def test_search_competitors_query_shape(monkeypatch):
     captured = {}
 
-    def fake_brave(query):
+    def fake_tavily(query):
         captured["query"] = query
         return {"ok": True, "results": []}
 
-    monkeypatch.setattr("agents.tools.web_search.brave_search", fake_brave)
+    monkeypatch.setattr("agents.tools.web_search.tavily_search", fake_tavily)
     search_competitors("My Cool App")
     assert "competitors alternatives" in captured["query"]
 

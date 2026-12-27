@@ -124,7 +124,7 @@ See `.env.example` for the full list — never commit `.env`.
 | Integration | `tests/integration/test_api_contract.py` | Real graph wiring, auth dependency overridden to `test-user` |
 | Eval | `tests/eval/` | DeepEval **stock** `PatternMatchMetric` + `fixtures.json` only — offline, no Groq, no custom metrics |
 | Bench | `scripts/bench_langsmith.py` | Manual one-shot: completion + p50/p95 latency → `bench_results/` (gitignored); optional LangSmith upload |
-| Agent eval | `scripts/agent_eval.py` | Manual: pass@1 (structure + judge ≥16/20), routing accuracy, Brave tool success, tokens/reasoning share, hallucination rate → `bench_results/agent_eval_*` (gitignored). Judge = Groq, never in CI |
+| Agent eval | `scripts/agent_eval.py` | Manual: pass@1 (structure + judge ≥16/20), routing accuracy, Tavily tool success, tokens/reasoning share, hallucination rate → `bench_results/agent_eval_*` (gitignored). Judge = Groq, never in CI |
 | Root | `tests/test_*.py` | config, model, prompts |
 
 Always: `PYTHONPATH=src python -m pytest tests/ -v`. Coverage target 80% on `agents/`. There is no e2e suite — OAuth + live LLM must be smoke-tested manually after deploy. No LLM-as-judge in CI eval. `/plan` returns `timing` (`total_ms`, `parallel_ms`, `sequential_est_ms`, `overhead_ms`); `/chat/stream` `done` event may include `ttft_ms`.

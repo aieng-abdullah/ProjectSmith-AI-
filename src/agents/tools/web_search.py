@@ -1,4 +1,4 @@
-"""Brave Search API helpers for pricing and competitor context."""
+"""Tavily Search API helpers for pricing and competitor context."""
 
 import logging
 
@@ -35,46 +35,47 @@ def build_query(idea: str, suffix: str, max_len: int = _MAX_QUERY_LEN) -> str:
     return f"{title} {suffix}".strip()
 
 
-def _not_configured() -> dict:
-    """Return uniform failure when BRAVE_API_KEY missing."""
-    return {"ok": False, "reason": "not_configured"}
+def tavily_search(query: str) -> dict:
+    """Call Tavily Search; return uniform {ok, results|reason} dict.
 
-
-def brave_search(query: str) -> dict:
-    """Call Brave Web Search; return uniform {ok, results|reason} dict."""
-    api_key = settings.BRAVE_API_KEY
-    if not api_key:
-        logger.warning("BRAVE_API_KEY not set; search skipped")
-        return _not_configured()
+    Uses Bearer auth when TAVILY_API_KEY set, else keyless mode (free,
+    rate-limited, identical response schema).
+    """
+    headers = {"Content-Type": "application/json"}
+    if settings.TAVILY_API_KEY:
+        headers["Authorization"] = f"Bearer {settings.TAVILY_API_KEY}"
+    else:
+        headers["X-Tavily-Access-Mode"] = "keyless"
 
     try:
-        resp = httpx.get(
-            settings.BRAVE_API_URL,
-            headers={
-                "X-Subscription-Token": api_key,
-                "Accept": "application/json",
+        resp = httpx.post(
+            settings.TAVILY_API_URL,
+            headers=headers,
+            json={
+                "query": query,
+                "max_results": _MAX_RESULTS,
+                "search_depth": "basic",
             },
-            params={"q": query, "count": _MAX_RESULTS},
             timeout=_TIMEOUT_SECONDS,
         )
         resp.raise_for_status()
         data = resp.json()
     except httpx.TimeoutException:
-        logger.warning("Brave search timeout")
+        logger.warning("Tavily search timeout")
         return {"ok": False, "reason": "timeout"}
     except httpx.HTTPStatusError as e:
-        logger.warning("Brave search HTTP %s", e.response.status_code)
+        logger.warning("Tavily search HTTP %s", e.response.status_code)
         return {"ok": False, "reason": "http_error"}
     except Exception:
-        logger.exception("Brave search failed")
+        logger.exception("Tavily search failed")
         return {"ok": False, "reason": "parse_error"}
 
-    raw = data.get("web", {}).get("results", []) or []
+    raw = data.get("results", []) or []
     results = [
         {
             "title": item.get("title", ""),
             "url": item.get("url", ""),
-            "snippet": item.get("description", ""),
+            "snippet": item.get("content", ""),
         }
         for item in raw[:_MAX_RESULTS]
     ]
@@ -95,12 +96,12 @@ def format_search(result: dict) -> str:
 
 
 def search_pricing(idea: str) -> dict:
-    """Search pricing for an idea; returns uniform Brave result dict."""
+    """Search pricing for an idea; returns uniform Tavily result dict."""
     query = build_query(idea, "cost 2026")
-    return brave_search(query)
+    return tavily_search(query)
 
 
 def search_competitors(idea: str) -> dict:
-    """Search competitors for an idea; returns uniform Brave result dict."""
+    """Search competitors for an idea; returns uniform Tavily result dict."""
     query = build_query(idea, "competitors alternatives")
-    return brave_search(query)
+    return tavily_search(query)

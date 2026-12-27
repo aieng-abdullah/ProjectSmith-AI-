@@ -145,7 +145,7 @@ const FAQ = [
   },
   {
     q: "Where does the pricing data come from?",
-    a: "Brave Search results are tagged [search]; anything else is tagged [estimate]. When search is unavailable, all numbers are estimates.",
+    a: "Tavily Search results are tagged [search]; anything else is tagged [estimate]. When search is unavailable, all numbers are estimates.",
   },
   {
     q: "What do I get at the end?",

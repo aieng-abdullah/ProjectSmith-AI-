@@ -92,7 +92,7 @@
 Product promise: turn startup idea into validated plan — stress-test assumptions, phases, costs, edge cases, downloadable PRD. Edge cases + plan must be very good.
 
 ## Decisions
-- Search: **Brave Search API** (free 2k/mo) replaces DuckDuckGo
+- Search: ~~Brave Search API (free 2k/mo)~~ → **Tavily Search API** (Phase S: Brave killed free tier Feb 2026 — $5/mo credit + card required; Tavily = 1k credits/mo no card + keyless fallback)
 - Pipeline: **Hybrid sequential** — Planner first → Cost+EdgeCase parallel (see real plan) → Doc
 - Quality: **Prompts + output contracts + bugfixes** (no Critic agent)
 - New feature: **Live streaming progress** (wire existing unused `/plan/stream`)
@@ -112,7 +112,7 @@ Product promise: turn startup idea into validated plan — stress-test assumptio
 - [x] B3 Cost/Edge prompts receive real plan as `Plan:` input (not truncated conversation)
 - [x] B4 Fault tolerance: planner fails → cost/edge fall back to raw idea; doc degrades gracefully
 
-## Phase C — Brave Search + honest failures
+## Phase C — Brave Search + honest failures (superseded by Phase S — Brave free tier killed Feb 2026)
 - [x] C1 Rewrite `src/agents/tools/web_search.py` → Brave API (`X-Subscription-Token: BRAVE_API_KEY`), 8s timeout, max 2 results
 - [x] C2 Env `BRAVE_API_KEY` optional — missing → `{"ok": false, "reason": "not_configured"}`
 - [x] C3 Query builder: short idea title only (~120 chars), never full transcript
@@ -153,7 +153,7 @@ A → B → C → D → E → F   (each phase independently committable)
 - Search failure: simulate no API key → output says `[estimate]`, no fabricated precise prices
 
 ## Env needed
-- `BRAVE_API_KEY` → https://brave.com/search/api/
+- `TAVILY_API_KEY` → https://www.tavily.com/ (1,000 free credits/mo, no card; empty = keyless mode)
 
 ## Out of scope
 Critic agent, source-citations UI, auth/frontend work (Plan 1 above).
@@ -175,6 +175,16 @@ Goal: measure 4 score families — Task Success/Pass@1, Tool/Routing accuracy, T
 - [x] Docs: architecture.md agent_eval row, contribution.md bullet, AGENTS.md testing note
 - [x] Partial live data: routing deterministic=1.0, fallback=0.9231 (12/13)
 
+## Phase S — Search swap Brave → Tavily (2026-12-27)
+Brave killed free tier Feb 2026 (was 2k/mo → $5/mo credit + credit card required). Tavily: 1,000 free credits/mo, no card, plus keyless mode fallback.
+- [x] S1 `src/agents/tools/web_search.py` → `tavily_search` (POST api.tavily.com/search, Bearer or keyless header, results[].content → snippet); public API unchanged (`search_pricing`/`search_competitors`/`format_search`)
+- [x] S2 `src/llms/config.py`: `BRAVE_*` → `TAVILY_API_KEY`/`TAVILY_API_URL`
+- [x] S3 `.env.example` Tavily placeholders; `.env` gets real key (user-provided)
+- [x] S4 `tests/unit/test_web_search.py` → Tavily mocks (httpx.post, keyless/Bearer header tests)
+- [x] S5 docker-compose + render.yaml TAVILY passthrough (Brave was never passed into Docker)
+- [x] S6 Docs: plan.md decisions, README ×5, contribution, architecture, frontend FAQ, agent_eval docstring
+- [x] S7 Gates: pytest green, `ruff check src/ scripts/` green
+
 ## BLOCKER (why live run pending)
 - Groq free tier: **100 req/day** on `openai/gpt-oss-120b` — exhausted 2026-12-26 (bench 55 + 2 smokes + routing). Post-exhaustion: 1 slot / ~14.4 min (86400/100). Message: `RPD Limit 100 ... try again in 14m24s`.
 
@@ -189,7 +199,7 @@ ruff check src/ scripts/
 - Expected keys: `pass_at_1_structure`, `pass_at_1_usable`, `routing`, `tool_success_rate`, `tokens_per_run_mean`, `reasoning_share_of_completion`, `hallucination_rate`, `wall_p50_ms/p95_ms`, `flags.aborted_rate_limit`
 
 ## Caveats
-- `BRAVE_API_KEY` empty in `.env` → `tool_success_rate` reports `not_configured` (fill key for real Brave numbers)
+- `TAVILY_API_KEY` in `.env` → real `tool_success_rate` (empty → keyless mode, still real; rate-limit shows as `http_error`)
 - Judge only runs on structure_pass rows; `judge_error` rows excluded from usable + hallucination denominators
 - `.env` untouched (REASONING_EFFORT absent → code default `low` applies)
 - Full-run budget: routing 13 + 10×4 pipeline + 10×4 judge = 93/100 — fits one fresh day, little slack; don't run bench same day

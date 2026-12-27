@@ -27,6 +27,8 @@ services:
         value: "0.7"
       - key: REASONING_EFFORT
         value: low
+      - key: TAVILY_API_KEY
+        sync: false # optional; empty = keyless mode (free, rate-limited)
 
   - type: web
     name: projectsmith-frontend

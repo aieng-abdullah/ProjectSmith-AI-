@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Agent eval — pass@1, routing/tool accuracy, token efficiency, judge quality.
 
-Manual, not CI. Requires GROQ_API_KEY (+ BRAVE_API_KEY optional for tool stats).
+Manual, not CI. Requires GROQ_API_KEY (+ TAVILY_API_KEY optional for tool stats).
 Run from repo root:
 
     PYTHONPATH=src python scripts/agent_eval.py --limit 10
 
 Writes bench_results/agent_eval.jsonl + agent_eval_summary.json (gitignored).
 Scores: pass@1_structure, pass@1_usable (structure + judge >=16/20 per section),
-routing accuracy (deterministic / LLM fallback), Brave tool success rate,
+routing accuracy (deterministic / LLM fallback), Tavily tool success rate,
 tokens per run + reasoning share, hallucination rate, wall p50/p95.
 
 Budget: Groq free tier caps gpt-oss-120b at ~100 requests/day (~1 slot/14min
@@ -117,7 +117,7 @@ def eval_routing() -> dict:
 
 
 def install_tool_probes() -> list[dict]:
-    """Wrap Brave search fns where node modules bind them; return shared call log."""
+    """Wrap Tavily search fns where node modules bind them; return shared call log."""
     import agents.node.cost as cost_node
     import agents.node.edge_case as edge_node
     import agents.tools.web_search as ws

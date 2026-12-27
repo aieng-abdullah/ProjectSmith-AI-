@@ -96,7 +96,7 @@ Rules:
 - Unit tests: mock LLM/network. Integration: real graph, auth overridden to `test-user`.
 - **Eval** (`tests/eval/`): DeepEval **stock** metrics only (`PatternMatchMetric` + `assert_test`) over `fixtures.json` (~100 good scenarios). No custom `BaseMetric` subclasses. Never call Groq from eval tests. Threshold 1.0 on sanity, chat style, plan/cost/edge/PRD structure.
 - **Live bench** (manual, not CI): `PYTHONPATH=src python scripts/bench_langsmith.py` with `GROQ_API_KEY` (+ optional `LANGSMITH_API_KEY`). Writes `bench_results/` (gitignored): completion %, p50/p95 plan latency, parallel speedup, fallback recovery (`null` when zero partial failures — recovery path untested by that run).
-- **Agent eval** (manual, not CI): `PYTHONPATH=src python scripts/agent_eval.py --limit 10` with `GROQ_API_KEY`. First-attempt (no retry) pass@1 structure + judge-usable (4 rubric dims × 0–5, ≥16/20 per section), routing accuracy (deterministic triggers vs LLM fallback), Brave tool success rate, tokens + reasoning share, hallucination rate. Optional `--no-judge`, `--skip-routing`. Writes `bench_results/agent_eval_*` (gitignored). The LLM judge never runs in CI.
+- **Agent eval** (manual, not CI): `PYTHONPATH=src python scripts/agent_eval.py --limit 10` with `GROQ_API_KEY`. First-attempt (no retry) pass@1 structure + judge-usable (4 rubric dims × 0–5, ≥16/20 per section), routing accuracy (deterministic triggers vs LLM fallback), Tavily tool success rate, tokens + reasoning share, hallucination rate. Optional `--no-judge`, `--skip-routing`. Writes `bench_results/agent_eval_*` (gitignored). The LLM judge never runs in CI.
 - Keep workspace clean: no untracked scratch files, no running servers left as surprises.
 
 Coverage goal: **80%** on `agents/`.
