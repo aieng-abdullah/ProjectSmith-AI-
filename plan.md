@@ -202,6 +202,7 @@ Groq free tier = 100 req/day blocked full runs. Google AI Studio free tier used 
 - `thinkingConfig` → 400 on lite; omit `thinking_budget` when model contains `lite`
 
 ## FINAL RESULTS — agent eval (2026-12-27, run 3)
+> Full write-up (scores, per-agent stats, hallucination detail, improvement backlog): **`eval_.md`**
 ```bash
 GEMINI_MODEL=gemini-3.5-flash-lite PYTHONPATH=src python scripts/agent_eval.py \
   --limit 25 --cooldown 30 --llm-provider google
