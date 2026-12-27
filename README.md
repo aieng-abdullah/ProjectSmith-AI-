@@ -145,6 +145,7 @@ Web:  NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, FAST_API (api URL
 - Groq API key — free at [console.groq.com](https://console.groq.com)
 - Supabase account — free at [supabase.com](https://supabase.com)
 - Tavily Search API key (optional) — 1,000 free credits/mo, no card at [tavily.com](https://www.tavily.com/); empty key falls back to free keyless mode
+- Google AI Studio key (optional, agent eval only) — `LLM_PROVIDER=google` + `GEMINI_API_KEY`; free tier: flash models cap at 20 req/day, use `GEMINI_MODEL=gemini-3.5-flash-lite` for full runs
 
 ---
 

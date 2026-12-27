@@ -106,6 +106,11 @@ Optional with defaults:
 - `SELF_URL` → `http://localhost:8000` (keep-alive ping target)
 - `SUPABASE_JWT_SECRET` → `""` (HS256 auth; empty → JWKS via `SUPABASE_URL`)
 - `FRONTEND_URL` → `http://localhost:3000` (CORS allowlist, comma-separated ok)
+- `TAVILY_API_KEY` → `""` (web search; empty = Tavily keyless mode, still works)
+- `TAVILY_API_URL` → `https://api.tavily.com/search`
+- `LLM_PROVIDER` → `groq` (`google` = Google AI Studio free tier, agent eval runs)
+- `GEMINI_API_KEY` → `""` (required only when `LLM_PROVIDER=google`)
+- `GEMINI_MODEL` → `gemini-3.5-flash` (eval on free tier: `gemini-3.5-flash-lite` — flash RPD=20, lite bucket fits full run)
 
 All vars are documented in `.env.example` — copy it, fill values, never commit `.env`.
 
@@ -115,7 +120,7 @@ All vars are documented in `.env.example` — copy it, fill values, never commit
 - **Integration tests**: Mocked LLM, real graph execution. Tests API contracts.
 - **Eval tests**: `tests/eval/` — DeepEval **stock** `PatternMatchMetric` only over `fixtures.json` (~100 scenarios). No custom `BaseMetric`. Never call Groq from eval; no LLM-as-judge in CI. Threshold 1.0 (sanity, chat style, plan/cost/edge/PRD structure).
 - **Live bench** (manual): `PYTHONPATH=src python scripts/bench_langsmith.py` — completion %, p50/p95, parallel speedup → `bench_results/` (gitignored). Not run in CI. Optional `LANGSMITH_API_KEY`.
-- **Agent eval** (manual): `PYTHONPATH=src python scripts/agent_eval.py --limit 10` — first-attempt pass@1 (structure + judge ≥16/20), routing accuracy, tool success, tokens, hallucination rate → `bench_results/agent_eval_*` (gitignored). LLM judge never in CI. Flags: `--no-judge`, `--skip-routing`, `--cooldown`.
+- **Agent eval** (manual): `PYTHONPATH=src python scripts/agent_eval.py --limit 10` — first-attempt pass@1 (structure + judge ≥16/20), routing accuracy, tool success, tokens, hallucination rate → `bench_results/agent_eval_*` (gitignored). LLM judge never in CI. Flags: `--no-judge`, `--skip-routing`, `--cooldown`, `--llm-provider google` (Google AI Studio free tier; lite models only hold full-run quota). Latest results recorded in `plan.md` (Plan 3).
 - **No e2e test directory.** E2E requires real LLM + real Supabase + Google OAuth; smoke it manually after deploy.
 - CI (`.github/workflows/ci.yml`) runs with `PYTHONPATH: src`, a Postgres service container, and a PR-diff secret scan (Groq/JWT/private keys).
 - Coverage target: 80% across `agents/` module.

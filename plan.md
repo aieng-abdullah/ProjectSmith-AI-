@@ -185,21 +185,57 @@ Brave killed free tier Feb 2026 (was 2k/mo → $5/mo credit + credit card requir
 - [x] S6 Docs: plan.md decisions, README ×5, contribution, architecture, frontend FAQ, agent_eval docstring
 - [x] S7 Gates: pytest green, `ruff check src/ scripts/` green
 
-## BLOCKER (why live run pending)
-- Groq free tier: **100 req/day** on `openai/gpt-oss-120b` — exhausted 2026-12-26 (bench 55 + 2 smokes + routing). Post-exhaustion: 1 slot / ~14.4 min (86400/100). Message: `RPD Limit 100 ... try again in 14m24s`.
+## Phase G-gemini — LLM provider switch (2026-12-27)
+Groq free tier = 100 req/day blocked full runs. Google AI Studio free tier used for eval; prod default stays `groq`.
+- [x] G1 `requirements.txt` +`langchain-google-genai>=4,<5`
+- [x] G2 `src/llms/config.py`: `LLM_PROVIDER` (default `groq`), `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-3.5-flash`)
+- [x] G3 `src/llms/model.py` `_build_llm()` provider branch — groq path unchanged; google: `thinking_budget=0` **skipped for lite models** (400 invalid argument on thinkingConfig)
+- [x] G4 `scripts/agent_eval.py` `--llm-provider {groq,google}` (sets env before llms imports) + judge branch + flags record provider/model
+- [x] G5 Tests: provider-branch + lite-skip + `_content_to_text` — suite 158 green
+- [x] G6 `.env.example` / compose / render passthrough
+- [x] G7 Fix: Gemini `content` = list[dict] blocks → judge `_content_to_text` normalize (first full run: all 20 judge rows `TypeError`)
+- [x] G8 Commits: `5b80eb2` (switch), `bac5281` (fixes)
 
-## Tomorrow (fresh quota) — START HERE
+### Quota findings (live, 2026-12-27)
+- `gemini-3.5-flash` / `3.6-flash`: free tier **20 req/day** — exhausted, billed under `gemini-3.6-flash` bucket; retry 19h
+- Lite models (`3.5-flash-lite`, `3.1-flash-lite`, `flash-lite-latest`): **separate bucket**, full 25-scenario run + judges fit with no abort
+- `thinkingConfig` → 400 on lite; omit `thinking_budget` when model contains `lite`
+
+## FINAL RESULTS — agent eval (2026-12-27, run 3)
 ```bash
-PYTHONPATH=src python scripts/agent_eval.py --limit 10     # ~93 req, ~25 min
-PYTHONPATH=src python -m pytest tests/ -q                   # must stay 150
+GEMINI_MODEL=gemini-3.5-flash-lite PYTHONPATH=src python scripts/agent_eval.py \
+  --limit 25 --cooldown 30 --llm-provider google
+# ~30 min, no abort, judge_error_rows=0
+```
+| metric | value |
+|---|---|
+| `pass_at_1_structure` | **0.76** (19/25) |
+| `pass_at_1_usable` | **0.76** (19/19 judged rows all ≥16/20) |
+| `hallucination_rate` | **0.4211** (8/19 runs w/ unsupported claims; mean 0.63/run) |
+| `section_mean_totals` (/20) | plan **20.0** · cost **19.58** · edges **19.84** · prd **19.95** |
+| routing | deterministic **1.0** · fallback **0.9231** (12/13) |
+| `tool_success_rate` | **1.0** (50/50 Tavily calls) |
+| `tokens_per_run_mean` | 9465.9 |
+| `wall_p50_ms` / `wall_p95_ms` | 15093 / 19230 |
+| flags | `llm_provider=google`, `model=gemini-3.5-flash-lite`, `aborted_rate_limit=false`, `judge_rate_limited=false` |
+
+Reads: `bench_results/agent_eval_summary.json` + `agent_eval.jsonl` (gitignored). Structure fails = 6/25 first-attempt; every structure-pass row judged usable — pipeline quality good, hallucination (mostly unsourced pricing/market claims) = main gap.
+
+## ~~BLOCKER~~ resolved
+- Groq 100 RPD → bypassed via `--llm-provider google`; Gemini flash 20 RPD → lite bucket holds full run.
+
+## Re-run commands
+```bash
+# full (fresh day or lite quota intact)
+GEMINI_MODEL=gemini-3.5-flash-lite PYTHONPATH=src python scripts/agent_eval.py --limit 25 --cooldown 30 --llm-provider google
+# same-day re-run (routing already scored)
+GEMINI_MODEL=gemini-3.5-flash-lite PYTHONPATH=src python scripts/agent_eval.py --limit 25 --cooldown 30 --llm-provider google --skip-routing
+PYTHONPATH=src python -m pytest tests/ -q    # 158
 ruff check src/ scripts/
 ```
-- Re-runs same day: add `--skip-routing` (routing already scored) → 80 req
-- Output: `bench_results/agent_eval_summary.json` (gitignored)
-- Expected keys: `pass_at_1_structure`, `pass_at_1_usable`, `routing`, `tool_success_rate`, `tokens_per_run_mean`, `reasoning_share_of_completion`, `hallucination_rate`, `wall_p50_ms/p95_ms`, `flags.aborted_rate_limit`
 
 ## Caveats
 - `TAVILY_API_KEY` in `.env` → real `tool_success_rate` (empty → keyless mode, still real; rate-limit shows as `http_error`)
 - Judge only runs on structure_pass rows; `judge_error` rows excluded from usable + hallucination denominators
-- `.env` untouched (REASONING_EFFORT absent → code default `low` applies)
-- Full-run budget: routing 13 + 10×4 pipeline + 10×4 judge = 93/100 — fits one fresh day, little slack; don't run bench same day
+- Judge + pipeline on **lite** model — quality numbers reflect `gemini-3.5-flash-lite`, not Groq gpt-oss-120b; provider/model recorded in `flags`
+- `.env` untouched by agents (REASONING_EFFORT absent → code default `low` applies for groq runs)
