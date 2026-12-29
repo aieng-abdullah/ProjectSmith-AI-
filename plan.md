@@ -239,7 +239,8 @@ ruff check src/ scripts/
 - [x] P1.2 `_safe_run` one retry on empty/error output or exception; `SubAgentResult.attempts`; eval splits `pass_at_1_structure` (pure first attempt) vs `pass_at_1_retried` (eventual) — no masking
 - [x] P1.1 tool probes capture Tavily snippets → `_evidence_from_calls` → judge `Live web-search evidence` block (`[search]` facts verified, not auto-flagged)
 - [x] Tests: retry recovery/attempts, evidence builder, judge prompt injection — suite 169 green
-- [x] Live validation: retry fired (`[cost] attempt 1 failed — retrying once`), `first_attempt=` logged; full re-run **blocked** — lite RPD=500 exhausted same day (reset ~17h51m after 20:10). Corrected scores pending; command in `eval_.md` §7
+- [x] Live validation: retry fired (`[cost] attempt 1 failed — retrying once`), `first_attempt=` logged
+- [x] Full P1 re-run completed **2026-12-29 (run 5)**: `pass_at_1_retried` **0.92**, `pass_at_1_structure` **0.44** (honest; Gemini 503 storms — retry absorbed all), `hallucination_rate` **0.1304** (was 0.4211), usable 0.92, tool 1.0, judge_error 0, no abort → `eval_.md` §1/§2/§7. Plan 3 eval goal: **done**.
 
 ## Caveats
 - `TAVILY_API_KEY` in `.env` → real `tool_success_rate` (empty → keyless mode, still real; rate-limit shows as `http_error`)
