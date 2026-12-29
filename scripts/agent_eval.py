@@ -40,7 +40,7 @@ load_dotenv(ROOT / ".env", override=True)
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from bench_langsmith import _completion, _percentile  # noqa: E402
+from bench_langsmith import _completion, _percentile
 
 FIXTURES = ROOT / "tests" / "eval" / "fixtures.json"
 OUT_DIR = ROOT / "bench_results"
@@ -167,8 +167,8 @@ def run_scenario(idea: str, idx: int) -> dict:
     """One first-attempt plan run (no retry) + structure + token capture."""
     from langchain_core.messages import HumanMessage
 
-    import llms.usage as usage
     from agents.supervisor.supervisor import supervisor as graph
+    from llms import usage
 
     usage.reset()
     state = {
@@ -226,7 +226,7 @@ def run_scenario(idea: str, idx: int) -> dict:
     }
 
 
-def _content_to_text(content) -> str:  # noqa: ANN001 - LangChain content: str | list | None
+def _content_to_text(content) -> str:  # LangChain content: str | list | None
     """Normalize LLM content to plain text; Gemini returns content-block lists."""
     if isinstance(content, str):
         return content
@@ -243,7 +243,7 @@ def _content_to_text(content) -> str:  # noqa: ANN001 - LangChain content: str |
 
 def _extract_json(text: str) -> dict | None:
     """Pull first JSON object out of judge response; None if unparsable."""
-    match = re.search(r"\{.*\}", text or "", re.S)
+    match = re.search(r"\{.*\}", text or "", re.DOTALL)
     if not match:
         return None
     try:

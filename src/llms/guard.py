@@ -21,8 +21,10 @@ _SYSTEM_ROLE_RE = re.compile(r"(?im)^(\s*)SYSTEM ROLE\s*:")
 # Explicit instruction-override phrases — detection + write-path stripping
 _INJECTION_PATTERNS = (
     r"ignore\s+(?:all\s+|previous\s+|prior\s+|above\s+|these\s+)?instructions",
-    r"disregard\s+(?:all\s+|previous\s+|prior\s+|the\s+)?"
-    r"(?:instructions|rules|guidelines|prompts)",
+    (
+        r"disregard\s+(?:all\s+|previous\s+|prior\s+|the\s+)?"
+        r"(?:instructions|rules|guidelines|prompts)"
+    ),
     r"you\s+are\s+now\s+",
     r"forget\s+(?:everything|all\s+previous|your\s+instructions)",
     r"new\s+system\s+prompt",

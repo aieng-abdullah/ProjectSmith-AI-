@@ -98,7 +98,7 @@ class UsageRecorder(BaseCallbackHandler):
         super().__init__()
         self.prompt_type = prompt_type
 
-    def on_llm_end(self, response, **kwargs) -> None:  # noqa: ANN001, ANN003 - LangChain callback contract
+    def on_llm_end(self, response, **kwargs) -> None:  # LangChain callback contract
         """Extract token usage from LLMResult; streams lack llm_output — fall back."""
         usage = _extract_token_usage(response)
         record(self.prompt_type, usage)
@@ -107,7 +107,7 @@ class UsageRecorder(BaseCallbackHandler):
             record_user_usage(user_id, usage.get("total_tokens", 0))
 
 
-def _extract_token_usage(response) -> dict | None:  # noqa: ANN001 - LangChain LLMResult
+def _extract_token_usage(response) -> dict | None:  # LangChain LLMResult
     """Pull token usage from llm_output, message.response_metadata, or usage_metadata."""
     llm_output = getattr(response, "llm_output", None) or {}
     token_usage = llm_output.get("token_usage")
