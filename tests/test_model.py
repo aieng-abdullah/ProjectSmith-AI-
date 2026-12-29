@@ -103,6 +103,8 @@ class TestLLMService:
             model_name="test-model",
             temperature=0.7,
             streaming=True,
+            request_timeout=mock_settings.LLM_TIMEOUT_S,
+            max_tokens=mock_settings.LLM_MAX_TOKENS,
             reasoning_effort="low",
         )
         mock_from_messages.assert_called_once()
@@ -140,6 +142,8 @@ class TestLLMService:
             model_name="test-model",
             temperature=0.7,
             streaming=True,
+            request_timeout=mock_settings.LLM_TIMEOUT_S,
+            max_tokens=mock_settings.LLM_MAX_TOKENS,
         )
 
     def test_generate_yields_chunks(self):
@@ -156,10 +160,14 @@ class TestLLMService:
         result = list(service.generate(state))
 
         assert result == ["chunk1", "chunk2", "chunk3"]
-        mock_chain.stream.assert_called_once_with(
-            {"input": "test input", "messages": [], "ltm_context": ""},
-            config=ANY,
-        )
+        mock_chain.stream.assert_called_once()
+        payload = mock_chain.stream.call_args.args[0]
+        assert payload["messages"] == []
+        assert payload["ltm_context"] == ""
+        # untrusted input is sanitized and wrapped before it reaches the chain
+        assert payload["input"].startswith("<untrusted_input>")
+        assert "test input" in payload["input"]
+        assert mock_chain.stream.call_args.kwargs.get("config") is not None
 
     def test_generate_skips_empty_chunks(self):
         """Test that generate skips empty/falsy chunks."""

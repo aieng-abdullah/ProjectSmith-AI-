@@ -52,3 +52,25 @@ def test_llm_fallback_accepts_plan(monkeypatch):
 
     assert intent == "plan"
     mock_generate.assert_called_once()
+
+
+def test_classify_prompt_includes_plan_verb_rule(monkeypatch):
+    """P2: fallback prompt carries the 'verb plan → plan' rule (target ≥0.95)."""
+    mock_generate = Mock(return_value=iter(["validate"]))
+    monkeypatch.setattr("agents.supervisor.router.llm.generate", mock_generate)
+
+    classify_intent([HumanMessage(content="help me plan my app")])
+
+    state = mock_generate.call_args.args[0]
+    assert "verb 'plan'" in state["user_input"]
+
+
+def test_classify_prompt_wraps_untrusted_content(monkeypatch):
+    """Router content enters the classify prompt as tagged untrusted data."""
+    mock_generate = Mock(return_value=iter(["validate"]))
+    monkeypatch.setattr("agents.supervisor.router.llm.generate", mock_generate)
+
+    classify_intent([HumanMessage(content="some ambiguous message")])
+
+    state = mock_generate.call_args.args[0]
+    assert "<untrusted_input>" in state["user_input"]

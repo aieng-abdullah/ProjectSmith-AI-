@@ -45,6 +45,21 @@ class Settings:
     SUPABASE_JWT_SECRET: str
     SELF_URL: str
     FRONTEND_URL: str
+    LLM_TIMEOUT_S: int
+    LLM_MAX_TOKENS: int
+    USER_DAILY_TOKEN_BUDGET: int
+
+    @staticmethod
+    def _int_env(name: str, default: int) -> int:
+        """Parse an int env var; invalid or missing falls back to default."""
+        raw = _clean(os.getenv(name, ""))
+        try:
+            return int(raw) if raw else default
+        except ValueError:
+            logging.getLogger(__name__).warning(
+                "Invalid %s=%r — using default %d", name, raw, default
+            )
+            return default
 
     @staticmethod
     def load() -> "Settings":
@@ -84,6 +99,12 @@ class Settings:
             SUPABASE_JWT_SECRET=_clean(os.getenv("SUPABASE_JWT_SECRET", "")),
             SELF_URL=_clean(os.getenv("SELF_URL", "http://localhost:8000")),
             FRONTEND_URL=_clean(os.getenv("FRONTEND_URL", "http://localhost:3000")),
+            # Loop/budget caps — kill runaway LLM calls and per-user burn
+            LLM_TIMEOUT_S=Settings._int_env("LLM_TIMEOUT_S", 60),
+            LLM_MAX_TOKENS=Settings._int_env("LLM_MAX_TOKENS", 8192),
+            USER_DAILY_TOKEN_BUDGET=Settings._int_env(
+                "USER_DAILY_TOKEN_BUDGET", 500_000
+            ),
         )
 
 

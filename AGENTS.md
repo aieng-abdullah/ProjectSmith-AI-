@@ -102,6 +102,9 @@ Optional with defaults:
 - `MODEL_NAME` → `openai/gpt-oss-120b`
 - `TEMPERATURE` → `0.7`
 - `REASONING_EFFORT` → `low` (gpt-oss reasoning; `""` = Groq default; `low` ~25% faster)
+- `LLM_TIMEOUT_S` → `60` (per-request LLM timeout, seconds)
+- `LLM_MAX_TOKENS` → `8192` (output cap per LLM call)
+- `USER_DAILY_TOKEN_BUDGET` → `500000` (per-user tokens/day, UTC; over → 429)
 - `FAST_API` → `http://localhost:8000`
 - `SELF_URL` → `http://localhost:8000` (keep-alive ping target)
 - `SUPABASE_JWT_SECRET` → `""` (HS256 auth; empty → JWKS via `SUPABASE_URL`)

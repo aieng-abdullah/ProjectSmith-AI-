@@ -1,6 +1,8 @@
 """Per-prompt-type token usage registry — eval/telemetry read via snapshot()."""
 
 import logging
+from contextvars import ContextVar
+from datetime import datetime, timezone
 from threading import Lock
 
 from langchain_core.callbacks import BaseCallbackHandler
@@ -9,6 +11,13 @@ logger = logging.getLogger(__name__)
 
 _lock = Lock()
 _usage: dict[str, dict[str, int]] = {}
+
+# Per-user daily budget tracking (in-memory, per process — same caveat as slowapi)
+_user_lock = Lock()
+_user_usage: dict[str, tuple[str, int]] = {}  # sub -> (UTC iso date, tokens)
+
+# Current request's user — set by API endpoints, read by UsageRecorder
+_current_user: ContextVar[str | None] = ContextVar("current_user", default=None)
 
 _COUNTER_KEYS = ("prompt_tokens", "completion_tokens", "total_tokens")
 
@@ -42,6 +51,43 @@ def reset() -> None:
     """Clear all accumulated usage (eval runs reset per scenario)."""
     with _lock:
         _usage.clear()
+    with _user_lock:
+        _user_usage.clear()
+
+
+def set_current_user(user_id: str | None) -> None:
+    """Bind token accounting to the calling request's JWT sub (context-local)."""
+    _current_user.set(user_id)
+
+
+def record_user_usage(user_id: str, total_tokens: int) -> None:
+    """Add tokens to the user's UTC-day bucket; rolls over on date change."""
+    if not user_id or not isinstance(total_tokens, (int, float)) or total_tokens <= 0:
+        return
+    today = datetime.now(timezone.utc).date().isoformat()
+    try:
+        with _user_lock:
+            date, total = _user_usage.get(user_id, (today, 0))
+            if date != today:
+                date, total = today, 0
+            _user_usage[user_id] = (date, total + int(total_tokens))
+    except Exception:
+        logger.exception("record_user_usage failed for %s", user_id)
+
+
+def user_tokens_today(user_id: str) -> int:
+    """Tokens recorded for user today (UTC); 0 if none or stale date."""
+    today = datetime.now(timezone.utc).date().isoformat()
+    with _user_lock:
+        date, total = _user_usage.get(user_id, (today, 0))
+    return total if date == today else 0
+
+
+def user_budget_exceeded(user_id: str, budget: int) -> bool:
+    """True when the user's tokens today exceed the daily budget."""
+    if budget <= 0:
+        return False
+    return user_tokens_today(user_id) > budget
 
 
 class UsageRecorder(BaseCallbackHandler):
@@ -54,7 +100,11 @@ class UsageRecorder(BaseCallbackHandler):
 
     def on_llm_end(self, response, **kwargs) -> None:  # noqa: ANN001, ANN003 - LangChain callback contract
         """Extract token usage from LLMResult; streams lack llm_output — fall back."""
-        record(self.prompt_type, _extract_token_usage(response))
+        usage = _extract_token_usage(response)
+        record(self.prompt_type, usage)
+        user_id = _current_user.get()
+        if user_id and usage:
+            record_user_usage(user_id, usage.get("total_tokens", 0))
 
 
 def _extract_token_usage(response) -> dict | None:  # noqa: ANN001 - LangChain LLMResult

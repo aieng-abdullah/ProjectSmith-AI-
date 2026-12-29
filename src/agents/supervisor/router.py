@@ -3,6 +3,7 @@
 # agents/supervisor/router.py
 import logging
 
+from llms import guard
 from llms.model import LLMService
 
 logger = logging.getLogger(__name__)
@@ -30,8 +31,12 @@ def classify_intent(messages: list) -> str:
         return "validate"
     
     last_message = messages[-1]
-    content = last_message.content.lower() if hasattr(last_message, 'content') else str(last_message)
-    
+    content = last_message.content if hasattr(last_message, 'content') else str(last_message)
+    content = guard.sanitize(str(content))
+    if guard.detect(content):
+        guard.log_detection("router", content)
+    content = content.lower()
+
     # Deterministic routing for known commands
     if content.strip() in PLAN_TRIGGERS:
         logger.info("router hit deterministic plan trigger=%r", content.strip())
@@ -41,7 +46,13 @@ def classify_intent(messages: list) -> str:
     try:
         response = next(llm.generate({
             "messages": messages,
-            "user_input": f"Classify this message as one of: plan, validate. Message: {content}"
+            "user_input": (
+                "Classify this message as one of: plan, validate. "
+                "Rule: if the message contains the verb 'plan' (e.g. 'help me "
+                "plan my app', 'plan the marketing'), answer plan. Otherwise "
+                "answer validate. "
+                f"Message: {guard.wrap_user(content)}"
+            )
         }), "")
         intent = response.strip().lower()
         if intent in ("plan", "validate"):

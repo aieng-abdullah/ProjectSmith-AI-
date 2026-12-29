@@ -12,8 +12,10 @@ from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_groq import ChatGroq
 
 from agents.state import AgentState
+from llms import guard
 from llms.config import settings
 from llms.prompts import (
+    GUARD_BLOCK,
     advisor_prompt,
     chat_prompt,
     cost_prompt,
@@ -64,6 +66,8 @@ class LLMService:
                 "temperature": settings.TEMPERATURE,
                 "streaming": self.streaming,
                 "max_retries": 2,
+                "timeout": settings.LLM_TIMEOUT_S,
+                "max_output_tokens": settings.LLM_MAX_TOKENS,
             }
             # lite models reject thinkingConfig (400 invalid argument)
             if "lite" not in settings.GEMINI_MODEL.lower():
@@ -74,6 +78,8 @@ class LLMService:
             model_name=settings.MODEL_NAME,
             temperature=settings.TEMPERATURE,
             streaming=self.streaming,
+            request_timeout=settings.LLM_TIMEOUT_S,
+            max_tokens=settings.LLM_MAX_TOKENS,
             **(
                 {"reasoning_effort": settings.REASONING_EFFORT}
                 if settings.REASONING_EFFORT
@@ -96,7 +102,7 @@ class LLMService:
             raise ValueError(f"Invalid prompt type: '{prompt_type}'")
 
         return ChatPromptTemplate.from_messages([
-            ("system", templates[prompt_type] + "\n\n{ltm_context}"),
+            ("system", templates[prompt_type] + GUARD_BLOCK + "\n\n{ltm_context}"),
             MessagesPlaceholder(variable_name="messages"),
             ("human", "{input}"),
         ])
@@ -104,12 +110,18 @@ class LLMService:
     def generate(self, state: AgentState):
         """Yield streamed chunks; on failure yield an error marker, never raise."""
         try:
+            raw_input = state["user_input"]
             ltm = state.get("ltm_context", "")
 
+            if guard.detect(raw_input):
+                guard.log_detection(f"generate:{self.prompt_type}", raw_input)
+            if ltm and guard.detect(ltm):
+                guard.log_detection(f"ltm:{self.prompt_type}", ltm)
+
             payload = {
-                "input":       state["user_input"],
+                "input":       guard.wrap_user(guard.sanitize(raw_input)),
                 "messages":    state.get("messages", []),
-                "ltm_context": ltm,
+                "ltm_context": guard.wrap_memory(guard.sanitize(ltm)) if ltm else "",
             }
 
             for chunk in self.chain.stream(

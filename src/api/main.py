@@ -23,6 +23,7 @@ from slowapi.util import get_remote_address
 from agents.supervisor.supervisor import supervisor as graph
 from api.auth import get_claims, require_user
 from api.pdf import generate_pdf
+from llms import usage
 from llms.config import settings
 from memory.ltm import get_profile, init_ltm, list_memories
 from memory.ltm_manager import load_memories, summarize_and_save
@@ -34,6 +35,9 @@ MAX_MESSAGE_CHARS = 20_000
 MAX_CONVERSATION_CHARS = 20_000
 MAX_EXPORT_SECTION_CHARS = 100_000
 MAX_EXPORT_TOTAL_CHARS = 400_000
+
+# LangGraph step cap — real graph depth is ~4 (planner → parallel → doc)
+GRAPH_RECURSION_LIMIT = 15
 
 
 def _rate_key(request: Request) -> str:
@@ -165,14 +169,23 @@ def _validate_export_sizes(req: ExportRequest) -> None:
 
 
 def make_config(user_id: str, thread_id: str) -> dict:
-    """Build LangGraph config with LTM context injected."""
+    """Build LangGraph config with LTM context injected and a step cap."""
     ltm_context = load_memories(user_id, "advisor")
     return {
         "configurable": {
             "thread_id": thread_id,
             "ltm_context": ltm_context,
-        }
+        },
+        "recursion_limit": GRAPH_RECURSION_LIMIT,
     }
+
+
+def _enforce_token_budget(user_id: str) -> None:
+    """Bind token accounting to this user and reject over-budget requests."""
+    usage.set_current_user(user_id)
+    if usage.user_budget_exceeded(user_id, settings.USER_DAILY_TOKEN_BUDGET):
+        logger.warning("Token budget exceeded | user=%s", user_id)
+        raise HTTPException(status_code=429, detail="Daily token budget exceeded")
 
 
 def base_state(user_input: str) -> dict:
@@ -240,6 +253,7 @@ def chat(req: ChatRequest, request: Request, user_id: str = Depends(require_user
     Uses chat_state so router goes to chat_node with prior context when sent.
     """
     _validate_turn_sizes(req.message, req.conversation)
+    _enforce_token_budget(user_id)
     config = make_config(user_id, req.thread_id)
     try:
         result = graph.invoke(chat_state(req.message, req.conversation), config=config)
@@ -264,11 +278,13 @@ def chat_stream(
     Blocking /chat stays available as the non-streaming fallback.
     """
     _validate_turn_sizes(req.message, req.conversation)
+    _enforce_token_budget(user_id)
     config = make_config(user_id, req.thread_id)
     state = chat_state(req.message, req.conversation)
 
     def generate():
         """Yield NDJSON token deltas from chat_node's stream writer."""
+        usage.set_current_user(user_id)
         parts: list[str] = []
         start = time.perf_counter()
         ttft_ms: float | None = None
@@ -318,6 +334,7 @@ def plan(req: PlanRequest, request: Request, user_id: str = Depends(require_user
     Returns plan, cost, edges, and prd in a single response.
     """
     _validate_turn_sizes(req.message, req.conversation)
+    _enforce_token_budget(user_id)
     config = make_config(user_id, req.thread_id)
     context = req.conversation if req.conversation else req.message
 
@@ -387,11 +404,13 @@ def plan_stream(
     Blocking /plan stays available as the non-streaming fallback.
     """
     _validate_turn_sizes(req.message, req.conversation)
+    _enforce_token_budget(user_id)
     config = make_config(user_id, req.thread_id)
     context = req.conversation if req.conversation else req.message
 
     def generate():
         """Yield one NDJSON progress event per supervisor stream writer call."""
+        usage.set_current_user(user_id)
         for event in graph.stream(
             plan_state(context), config=config, stream_mode="custom"
         ):
@@ -406,6 +425,7 @@ def save_memory(req: SaveRequest, user_id: str = Depends(require_user)):
     Saves a session conversation to long-term memory.
     Called at session end (logout or new project).
     """
+    _enforce_token_budget(user_id)
     try:
         msgs = [
             (
