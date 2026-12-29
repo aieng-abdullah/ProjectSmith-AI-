@@ -6,10 +6,12 @@ export default function Reveal({
   children,
   className = "",
   delay = 0,
+  style,
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
+  style?: React.CSSProperties;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -31,12 +33,21 @@ export default function Reveal({
     return () => observer.disconnect();
   }, []);
 
-  const style: CSSProperties | undefined = delay
+  const baseClassName = "reveal reveal-enhanced";
+  const finalClassName = className
+    ? `${baseClassName} ${className}`
+    : baseClassName;
+
+  const delayStyle: React.CSSProperties | undefined = delay
     ? { animationDelay: `${delay}ms` }
     : undefined;
 
   return (
-    <div ref={ref} className={`reveal ${className}`} style={style}>
+    <div
+      ref={ref}
+      className={finalClassName}
+      style={delayStyle}
+    >
       {children}
     </div>
   );

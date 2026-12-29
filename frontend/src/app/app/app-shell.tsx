@@ -2,10 +2,21 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 import { createClient } from "@/lib/supabase/client";
 import { apiFetch, type PlanResult } from "@/lib/api";
 import { streamChat, streamPlan, type StreamEvent } from "@/lib/stream";
 import { Markdown } from "@/components/markdown";
+
+const ChatScene = dynamic(() => import("@/components/chat-scene"), {
+  ssr: false,
+});
+
+const SUGGESTIONS = [
+  "SaaS invoicing tool for freelancers",
+  "Marketplace for local artisans",
+  "AI resume coach for junior devs",
+];
 
 const PLAN_TRIGGERS = [
   "plan it",
@@ -110,6 +121,7 @@ export default function AppShell({ email }: { email: string }) {
   const [memories, setMemories] = useState<string[]>([]);
   const [streamError, setStreamError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const active = threads.find((t) => t.id === activeId) ?? null;
 
@@ -424,8 +436,12 @@ export default function AppShell({ email }: { email: string }) {
   ];
 
   return (
-    <div className="flex h-screen bg-background text-foreground">
-      <aside className="flex w-72 shrink-0 flex-col border-r border-white/10 bg-surface/40">
+    <div className="flex h-screen text-foreground">
+      <div className="scene-layer">
+        <ChatScene className="scene-canvas" />
+      </div>
+
+      <aside className="flex w-72 shrink-0 flex-col border-r border-white/10 bg-surface/70 backdrop-blur-sm">
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
           <span className="text-base font-medium tracking-tight">
             ProjectSmith <span className="text-cta">AI</span>
@@ -495,6 +511,39 @@ export default function AppShell({ email }: { email: string }) {
         </header>
 
         <div className="chat-scroll flex-1 space-y-4 overflow-y-auto px-6 py-4">
+          {active && active.messages.length === 0 && !busy && (
+            <div className="flex h-full flex-col items-center justify-center gap-7 text-center animate-fade-in">
+              <div className="glass-effect rounded-2xl border border-white/10 bg-background/70 px-8 py-7">
+                <p className="text-sm font-medium uppercase tracking-wider text-cta">
+                  ProjectSmith Lab
+                </p>
+                <h2 className="mt-3 text-2xl font-medium tracking-tight text-foreground md:text-3xl">
+                  Describe your idea. Stress-test it.
+                </h2>
+                <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-body">
+                  Type anything below — or pick a starter. When ready, type
+                  &ldquo;plan it&rdquo; to run the planner, cost, edge-case and
+                  PRD agents live.
+                </p>
+                <div className="mt-6 flex flex-wrap justify-center gap-2">
+                  {SUGGESTIONS.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => {
+                        setInput(s);
+                        inputRef.current?.focus();
+                      }}
+                      className="rounded-full border border-white/10 px-4 py-2 text-xs text-body transition hover:border-cta hover:text-cta md:text-sm"
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
           {active?.messages.map((m, i) => (
             <div
               key={i}
@@ -590,6 +639,7 @@ export default function AppShell({ email }: { email: string }) {
         >
           <div className="input-shell mx-auto flex max-w-3xl gap-3 rounded-xl border border-white/10 bg-surface px-3 py-2">
             <input
+              ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Describe your idea... type 'plan it' when ready"
