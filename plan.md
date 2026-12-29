@@ -92,7 +92,7 @@
 Product promise: turn startup idea into validated plan — stress-test assumptions, phases, costs, edge cases, downloadable PRD. Edge cases + plan must be very good.
 
 ## Decisions
-- Search: **Brave Search API** (free 2k/mo) replaces DuckDuckGo
+- Search: ~~Brave Search API (free 2k/mo)~~ → **Tavily Search API** (Phase S: Brave killed free tier Feb 2026 — $5/mo credit + card required; Tavily = 1k credits/mo no card + keyless fallback)
 - Pipeline: **Hybrid sequential** — Planner first → Cost+EdgeCase parallel (see real plan) → Doc
 - Quality: **Prompts + output contracts + bugfixes** (no Critic agent)
 - New feature: **Live streaming progress** (wire existing unused `/plan/stream`)
@@ -112,7 +112,7 @@ Product promise: turn startup idea into validated plan — stress-test assumptio
 - [x] B3 Cost/Edge prompts receive real plan as `Plan:` input (not truncated conversation)
 - [x] B4 Fault tolerance: planner fails → cost/edge fall back to raw idea; doc degrades gracefully
 
-## Phase C — Brave Search + honest failures
+## Phase C — Brave Search + honest failures (superseded by Phase S — Brave free tier killed Feb 2026)
 - [x] C1 Rewrite `src/agents/tools/web_search.py` → Brave API (`X-Subscription-Token: BRAVE_API_KEY`), 8s timeout, max 2 results
 - [x] C2 Env `BRAVE_API_KEY` optional — missing → `{"ok": false, "reason": "not_configured"}`
 - [x] C3 Query builder: short idea title only (~120 chars), never full transcript
@@ -153,7 +153,97 @@ A → B → C → D → E → F   (each phase independently committable)
 - Search failure: simulate no API key → output says `[estimate]`, no fabricated precise prices
 
 ## Env needed
-- `BRAVE_API_KEY` → https://brave.com/search/api/
+- `TAVILY_API_KEY` → https://www.tavily.com/ (1,000 free credits/mo, no card; empty = keyless mode)
 
 ## Out of scope
 Critic agent, source-citations UI, auth/frontend work (Plan 1 above).
+
+---
+---
+
+# Plan 3 — Agent Eval (session 2026-12-26, resume point)
+
+Goal: measure 4 score families — Task Success/Pass@1, Tool/Routing accuracy, Trajectory/token efficiency, Hallucination/guardrails. Judge = manual script, never CI (decision 1a).
+
+## Done this session (uncommitted — 14 modified + 4 new files)
+- [x] Bench diagnosis: doc agent = 73% of p50 (med 33.9s); cost/edge med 2-3s; graph overhead ≈0; latency variance = Groq congestion (same call 3.4s→31.9s)
+- [x] `REASONING_EFFORT=low` default (`src/llms/config.py`, `src/llms/model.py`) — measured ~25% faster/call; wired `.env.example`, compose, render, README, AGENTS
+- [x] Fallback tests: edge-fail→PRD, all-fail→PRD (real DocAgent), partial-context DocAgent; bench `fallback_recovery_rate` → `null` when 0 partials
+- [x] `src/llms/usage.py` — token usage registry + `UsageRecorder(BaseCallbackHandler)`; streaming fallback chain llm_output → response_metadata → usage_metadata (live-verified: 898 tokens)
+- [x] `scripts/agent_eval.py` — pass@1 (no retry), routing eval (7 triggers + 10 chat + 3 chat_bad labels via `\bplan\b` rule), Brave tool probes (monkeypatched), tokens, judge (4 dims × 0-5, ≥16/20 usable, 1 JSON retry, skip on structure_fail), rate-limit abort (all-agents-fail heuristic)
+- [x] Tests: `tests/test_usage.py`, `tests/unit/test_agent_eval.py` — suite 150 green, `ruff check src/ scripts/` green
+- [x] Docs: architecture.md agent_eval row, contribution.md bullet, AGENTS.md testing note
+- [x] Partial live data: routing deterministic=1.0, fallback=0.9231 (12/13)
+
+## Phase S — Search swap Brave → Tavily (2026-12-27)
+Brave killed free tier Feb 2026 (was 2k/mo → $5/mo credit + credit card required). Tavily: 1,000 free credits/mo, no card, plus keyless mode fallback.
+- [x] S1 `src/agents/tools/web_search.py` → `tavily_search` (POST api.tavily.com/search, Bearer or keyless header, results[].content → snippet); public API unchanged (`search_pricing`/`search_competitors`/`format_search`)
+- [x] S2 `src/llms/config.py`: `BRAVE_*` → `TAVILY_API_KEY`/`TAVILY_API_URL`
+- [x] S3 `.env.example` Tavily placeholders; `.env` gets real key (user-provided)
+- [x] S4 `tests/unit/test_web_search.py` → Tavily mocks (httpx.post, keyless/Bearer header tests)
+- [x] S5 docker-compose + render.yaml TAVILY passthrough (Brave was never passed into Docker)
+- [x] S6 Docs: plan.md decisions, README ×5, contribution, architecture, frontend FAQ, agent_eval docstring
+- [x] S7 Gates: pytest green, `ruff check src/ scripts/` green
+
+## Phase G-gemini — LLM provider switch (2026-12-27)
+Groq free tier = 100 req/day blocked full runs. Google AI Studio free tier used for eval; prod default stays `groq`.
+- [x] G1 `requirements.txt` +`langchain-google-genai>=4,<5`
+- [x] G2 `src/llms/config.py`: `LLM_PROVIDER` (default `groq`), `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-3.5-flash`)
+- [x] G3 `src/llms/model.py` `_build_llm()` provider branch — groq path unchanged; google: `thinking_budget=0` **skipped for lite models** (400 invalid argument on thinkingConfig)
+- [x] G4 `scripts/agent_eval.py` `--llm-provider {groq,google}` (sets env before llms imports) + judge branch + flags record provider/model
+- [x] G5 Tests: provider-branch + lite-skip + `_content_to_text` — suite 158 green
+- [x] G6 `.env.example` / compose / render passthrough
+- [x] G7 Fix: Gemini `content` = list[dict] blocks → judge `_content_to_text` normalize (first full run: all 20 judge rows `TypeError`)
+- [x] G8 Commits: `5b80eb2` (switch), `bac5281` (fixes)
+
+### Quota findings (live, 2026-12-27)
+- `gemini-3.5-flash` / `3.6-flash`: free tier **20 req/day** — exhausted, billed under `gemini-3.6-flash` bucket; retry 19h
+- Lite models (`3.5-flash-lite`, `3.1-flash-lite`, `flash-lite-latest`): **separate bucket**, full 25-scenario run + judges fit with no abort
+- `thinkingConfig` → 400 on lite; omit `thinking_budget` when model contains `lite`
+
+## FINAL RESULTS — agent eval (2026-12-27, run 3)
+> Full write-up (scores, per-agent stats, hallucination detail, improvement backlog): **`eval_.md`**
+```bash
+GEMINI_MODEL=gemini-3.5-flash-lite PYTHONPATH=src python scripts/agent_eval.py \
+  --limit 25 --cooldown 30 --llm-provider google
+# ~30 min, no abort, judge_error_rows=0
+```
+| metric | value |
+|---|---|
+| `pass_at_1_structure` | **0.76** (19/25) |
+| `pass_at_1_usable` | **0.76** (19/19 judged rows all ≥16/20) |
+| `hallucination_rate` | **0.4211** (8/19 runs w/ unsupported claims; mean 0.63/run) |
+| `section_mean_totals` (/20) | plan **20.0** · cost **19.58** · edges **19.84** · prd **19.95** |
+| routing | deterministic **1.0** · fallback **0.9231** (12/13) |
+| `tool_success_rate` | **1.0** (50/50 Tavily calls) |
+| `tokens_per_run_mean` | 9465.9 |
+| `wall_p50_ms` / `wall_p95_ms` | 15093 / 19230 |
+| flags | `llm_provider=google`, `model=gemini-3.5-flash-lite`, `aborted_rate_limit=false`, `judge_rate_limited=false` |
+
+Reads: `bench_results/agent_eval_summary.json` + `agent_eval.jsonl` (gitignored). Structure fails = 6/25 first-attempt; every structure-pass row judged usable — pipeline quality good, hallucination (mostly unsourced pricing/market claims) = main gap.
+
+## ~~BLOCKER~~ resolved
+- Groq 100 RPD → bypassed via `--llm-provider google`; Gemini flash 20 RPD → lite bucket holds full run.
+
+## Re-run commands
+```bash
+# full (fresh day or lite quota intact)
+GEMINI_MODEL=gemini-3.5-flash-lite PYTHONPATH=src python scripts/agent_eval.py --limit 25 --cooldown 30 --llm-provider google
+# same-day re-run (routing already scored)
+GEMINI_MODEL=gemini-3.5-flash-lite PYTHONPATH=src python scripts/agent_eval.py --limit 25 --cooldown 30 --llm-provider google --skip-routing
+PYTHONPATH=src python -m pytest tests/ -q    # 169
+ruff check src/ scripts/
+```
+
+## Phase P1 — eval hardening (2026-12-27, `a0bd71e`)
+- [x] P1.2 `_safe_run` one retry on empty/error output or exception; `SubAgentResult.attempts`; eval splits `pass_at_1_structure` (pure first attempt) vs `pass_at_1_retried` (eventual) — no masking
+- [x] P1.1 tool probes capture Tavily snippets → `_evidence_from_calls` → judge `Live web-search evidence` block (`[search]` facts verified, not auto-flagged)
+- [x] Tests: retry recovery/attempts, evidence builder, judge prompt injection — suite 169 green
+- [x] Live validation: retry fired (`[cost] attempt 1 failed — retrying once`), `first_attempt=` logged
+- [x] Full P1 re-run completed **2026-12-29 (run 5)**: `pass_at_1_retried` **0.92**, `pass_at_1_structure` **0.44** (honest; Gemini 503 storms — retry absorbed all), `hallucination_rate` **0.1304** (was 0.4211), usable 0.92, tool 1.0, judge_error 0, no abort → `eval_.md` §1/§2/§7. Plan 3 eval goal: **done**.
+
+## Caveats
+- `TAVILY_API_KEY` in `.env` → real `tool_success_rate` (empty → keyless mode, still real; rate-limit shows as `http_error`)
+- Judge only runs on structure_pass rows; `judge_error` rows excluded from usable + hallucination denominators
+- Judge + pipeline on **lite** model — quality numbers reflect `gemini-3.5-flash-lite`, not Groq gpt-oss-120b; provider/model recorded in `flags`
+- `.env` untouched by agents (REASONING_EFFORT absent → code default `low` applies for groq runs)

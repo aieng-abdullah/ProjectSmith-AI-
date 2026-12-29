@@ -6,6 +6,7 @@ Connects the LangGraph agent (graph), short-term config, and long-term memory (L
 import asyncio
 import json
 import logging
+import time
 from contextlib import asynccontextmanager
 
 import httpx
@@ -22,11 +23,21 @@ from slowapi.util import get_remote_address
 from agents.supervisor.supervisor import supervisor as graph
 from api.auth import get_claims, require_user
 from api.pdf import generate_pdf
+from llms import usage
 from llms.config import settings
 from memory.ltm import get_profile, init_ltm, list_memories
 from memory.ltm_manager import load_memories, summarize_and_save
 
 logger = logging.getLogger(__name__)
+
+# Input size caps — reject oversized payloads before they hit the LLM/graph.
+MAX_MESSAGE_CHARS = 20_000
+MAX_CONVERSATION_CHARS = 20_000
+MAX_EXPORT_SECTION_CHARS = 100_000
+MAX_EXPORT_TOTAL_CHARS = 400_000
+
+# LangGraph step cap — real graph depth is ~4 (planner → parallel → doc)
+GRAPH_RECURSION_LIMIT = 15
 
 
 def _rate_key(request: Request) -> str:
@@ -137,18 +148,44 @@ class ExportRequest(BaseModel):
     idea: str = "project"
 
 
+def _validate_turn_sizes(message: str, conversation: str) -> None:
+    """Reject oversized chat/plan input with 400 (never 500)."""
+    if len(message) > MAX_MESSAGE_CHARS:
+        raise HTTPException(status_code=400, detail="message too long")
+    if len(conversation) > MAX_CONVERSATION_CHARS:
+        raise HTTPException(status_code=400, detail="conversation too long")
+
+
+def _validate_export_sizes(req: ExportRequest) -> None:
+    """Reject oversized PDF export payloads with 400."""
+    sections = (req.plan, req.cost, req.edges, req.prd, req.idea)
+    if any(len(s) > MAX_EXPORT_SECTION_CHARS for s in sections):
+        raise HTTPException(status_code=400, detail="export section too long")
+    if sum(len(s) for s in sections) > MAX_EXPORT_TOTAL_CHARS:
+        raise HTTPException(status_code=400, detail="export payload too large")
+
+
 # ─── Helpers ───────────────────────────────────────────────────────────────────
 
 
 def make_config(user_id: str, thread_id: str) -> dict:
-    """Build LangGraph config with LTM context injected."""
+    """Build LangGraph config with LTM context injected and a step cap."""
     ltm_context = load_memories(user_id, "advisor")
     return {
         "configurable": {
             "thread_id": thread_id,
             "ltm_context": ltm_context,
-        }
+        },
+        "recursion_limit": GRAPH_RECURSION_LIMIT,
     }
+
+
+def _enforce_token_budget(user_id: str) -> None:
+    """Bind token accounting to this user and reject over-budget requests."""
+    usage.set_current_user(user_id)
+    if usage.user_budget_exceeded(user_id, settings.USER_DAILY_TOKEN_BUDGET):
+        logger.warning("Token budget exceeded | user=%s", user_id)
+        raise HTTPException(status_code=429, detail="Daily token budget exceeded")
 
 
 def base_state(user_input: str) -> dict:
@@ -215,11 +252,15 @@ def chat(req: ChatRequest, request: Request, user_id: str = Depends(require_user
     Single conversational turn.
     Uses chat_state so router goes to chat_node with prior context when sent.
     """
+    _validate_turn_sizes(req.message, req.conversation)
+    _enforce_token_budget(user_id)
     config = make_config(user_id, req.thread_id)
     try:
         result = graph.invoke(chat_state(req.message, req.conversation), config=config)
         response = result["messages"][-1].content if result.get("messages") else ""
         return {"response": response}
+    except HTTPException:
+        raise
     except Exception:
         logger.exception("/chat failed")
         raise HTTPException(status_code=500, detail="Internal server error")
@@ -236,12 +277,17 @@ def chat_stream(
     then {"node":"chat","status":"done","data":{"text": full}} at the end.
     Blocking /chat stays available as the non-streaming fallback.
     """
+    _validate_turn_sizes(req.message, req.conversation)
+    _enforce_token_budget(user_id)
     config = make_config(user_id, req.thread_id)
     state = chat_state(req.message, req.conversation)
 
     def generate():
         """Yield NDJSON token deltas from chat_node's stream writer."""
+        usage.set_current_user(user_id)
         parts: list[str] = []
+        start = time.perf_counter()
+        ttft_ms: float | None = None
         try:
             for event in graph.stream(
                 state, config=config, stream_mode="custom"
@@ -249,16 +295,21 @@ def chat_stream(
                 if event.get("node") == "chat" and event.get("status") == "delta":
                     text = str((event.get("data") or {}).get("text", ""))
                     if text:
+                        if ttft_ms is None:
+                            ttft_ms = round((time.perf_counter() - start) * 1000, 2)
                         parts.append(text)
                 yield json.dumps(event, default=str) + "\n"
-            yield json.dumps(
-                {
-                    "node": "chat",
-                    "status": "done",
-                    "data": {"text": "".join(parts)},
-                },
-                default=str,
-            ) + "\n"
+            done = {
+                "node": "chat",
+                "status": "done",
+                "data": {"text": "".join(parts)},
+            }
+            if ttft_ms is not None:
+                done["data"]["ttft_ms"] = ttft_ms
+                done["data"]["total_ms"] = round(
+                    (time.perf_counter() - start) * 1000, 2
+                )
+            yield json.dumps(done, default=str) + "\n"
         except Exception:
             logger.exception("/chat/stream failed")
             yield json.dumps(
@@ -282,17 +333,60 @@ def plan(req: PlanRequest, request: Request, user_id: str = Depends(require_user
     Frontend passes full conversation as context.
     Returns plan, cost, edges, and prd in a single response.
     """
+    _validate_turn_sizes(req.message, req.conversation)
+    _enforce_token_budget(user_id)
     config = make_config(user_id, req.thread_id)
     context = req.conversation if req.conversation else req.message
 
     try:
+        start = time.perf_counter()
         result = graph.invoke(plan_state(context), config=config)
+        total_ms = round((time.perf_counter() - start) * 1000, 2)
+        agents = {
+            name: {
+                "success": bool((result.get(key) or {}).get("success")),
+                "latency_ms": (result.get(key) or {}).get("latency_ms"),
+            }
+            for name, key in (
+                ("planner", "planner_result"),
+                ("cost", "cost_result"),
+                ("edge_case", "edge_case_result"),
+                ("doc", "doc_result"),
+            )
+        }
+        agent_latencies = [
+            a["latency_ms"] for a in agents.values() if a.get("latency_ms") is not None
+        ]
+        cost_ms = agents["cost"]["latency_ms"] or 0.0
+        edge_ms = agents["edge_case"]["latency_ms"] or 0.0
+        parallel_ms = max(cost_ms, edge_ms)
+        sequential_est_ms = cost_ms + edge_ms
+        overhead_ms = round(
+            total_ms - sum(agent_latencies), 2
+        ) if agent_latencies else None
+        timing = {
+            "total_ms": total_ms,
+            "parallel_ms": parallel_ms,
+            "sequential_est_ms": sequential_est_ms,
+            "overhead_ms": overhead_ms,
+        }
+        logger.info(
+            "plan_run total_ms=%s overhead_ms=%s parallel_ms=%s agents=%s",
+            total_ms,
+            overhead_ms,
+            parallel_ms,
+            {k: v["latency_ms"] for k, v in agents.items()},
+        )
         return {
             "plan": result.get("plan", ""),
             "cost": result.get("cost", ""),
             "edges": result.get("edges", ""),
             "prd": result.get("prd", ""),
+            "agents": agents,
+            "timing": timing,
         }
+    except HTTPException:
+        raise
     except Exception:
         logger.exception("/plan failed")
         raise HTTPException(status_code=500, detail="Internal server error")
@@ -309,11 +403,14 @@ def plan_stream(
     {"node": "planner"|"cost"|"edge_case"|"doc", "status": "started"|"done", "data"}.
     Blocking /plan stays available as the non-streaming fallback.
     """
+    _validate_turn_sizes(req.message, req.conversation)
+    _enforce_token_budget(user_id)
     config = make_config(user_id, req.thread_id)
     context = req.conversation if req.conversation else req.message
 
     def generate():
         """Yield one NDJSON progress event per supervisor stream writer call."""
+        usage.set_current_user(user_id)
         for event in graph.stream(
             plan_state(context), config=config, stream_mode="custom"
         ):
@@ -328,6 +425,7 @@ def save_memory(req: SaveRequest, user_id: str = Depends(require_user)):
     Saves a session conversation to long-term memory.
     Called at session end (logout or new project).
     """
+    _enforce_token_budget(user_id)
     try:
         msgs = [
             (
@@ -363,9 +461,12 @@ def plan_export(
     req: ExportRequest, request: Request, user_id: str = Depends(require_user)
 ):
     """Render the four result sections as a downloadable PDF."""
+    _validate_export_sizes(req)
     logger.info("PDF export | user=%s", user_id)
     try:
         pdf_bytes = generate_pdf(req.plan, req.cost, req.edges, req.prd, req.idea)
+    except HTTPException:
+        raise
     except Exception:
         logger.exception("/plan/export failed")
         raise HTTPException(status_code=500, detail="Internal server error")

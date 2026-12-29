@@ -59,7 +59,9 @@ supervisor (classify intent)
 |------|------|------|
 | `SupervisorState` | `src/agents/supervisor_state.py` | Graph state: `idea`, `intent`, per-agent `SubAgentResult` slots, `plan`/`cost`/`edges`/`prd` |
 | `AgentState` | `src/agents/state.py` | Node-level: `messages`, `user_input`, `ready_to_plan`, plan fields |
-| `SubAgentResult` | `src/agents/supervisor_state.py` | `{agent_name, output, success, error}` — used by all sub-agents |
+| `SubAgentResult` | `src/agents/supervisor_state.py` | `{agent_name, output, success, error, latency_ms}` — used by all sub-agents |
+
+`success` = non-empty output and no exception (runtime header validators were removed; structure is checked offline by DeepEval fixtures in `tests/eval/`). `latency_ms` is filled by `BaseSubAgent._safe_run` for the `/plan` `agents` scorecard.
 
 ## HTTP surface
 
@@ -70,7 +72,7 @@ All data endpoints require `Authorization: Bearer <Supabase access token>`. Iden
 | GET | `/` | Health |
 | POST | `/chat` | Blocking chat → `{"response"}` |
 | POST | `/chat/stream` | NDJSON token deltas + final `done` |
-| POST | `/plan` | Blocking 4-section plan |
+| POST | `/plan` | Blocking 4-section plan + `agents` scorecard + `timing` |
 | POST | `/plan/stream` | NDJSON per-node progress events |
 | POST | `/plan/export` | PDF download |
 | GET/POST | `/memory`, `/memory/save` | LTM read/write for JWT sub only |
@@ -118,11 +120,31 @@ See `.env.example` for the full list — never commit `.env`.
 
 | Suite | Location | Notes |
 |-------|----------|-------|
-| Unit | `tests/unit/` | Mocked LLM/agents, no network |
+| Unit | `tests/unit/` | Mocked LLM/agents, no network; includes `test_security.py` |
 | Integration | `tests/integration/test_api_contract.py` | Real graph wiring, auth dependency overridden to `test-user` |
+| Eval | `tests/eval/` | DeepEval **stock** `PatternMatchMetric` + `fixtures.json` only — offline, no Groq, no custom metrics |
+| Bench | `scripts/bench_langsmith.py` | Manual one-shot: completion + p50/p95 latency → `bench_results/` (gitignored); optional LangSmith upload |
+| Agent eval | `scripts/agent_eval.py` | Manual: pass@1 (structure + judge ≥16/20), routing accuracy, Tavily tool success, tokens/reasoning share, hallucination rate → `bench_results/agent_eval_*` (gitignored). `--llm-provider google` runs judge + pipeline on Gemini free tier; never in CI |
 | Root | `tests/test_*.py` | config, model, prompts |
 
-Always: `PYTHONPATH=src python -m pytest tests/ -v`. Coverage target 80% on `agents/`. There is no e2e suite — OAuth + live LLM must be smoke-tested manually after deploy.
+Always: `PYTHONPATH=src python -m pytest tests/ -v`. Coverage target 80% on `agents/`. There is no e2e suite — OAuth + live LLM must be smoke-tested manually after deploy. No LLM-as-judge in CI eval. `/plan` returns `timing` (`total_ms`, `parallel_ms`, `sequential_est_ms`, `overhead_ms`); `/chat/stream` `done` event may include `ttft_ms`.
+
+### Latest live bench (2026-12-26, 10 scenarios + 1 aborted retry)
+
+| Metric | Value |
+|--------|-------|
+| completion_rate | 1.0 (10/10 structure-complete) |
+| p50 total | 46.5 s |
+| p95 total | 52.8 s |
+| mean parallel speedup (cost∥edge) | 25.5 % |
+| partial_fail | 0 → `fallback_recovery_rate` = `null` (untested by this run) |
+
+Interpretation:
+
+- **doc agent dominates** — median 33.9 s ≈ 73 % of p50; planner ~2.7 s, cost/edge med 2–3 s. Serial chain is planner → max(cost, edge) → doc; graph overhead ≈ 0.
+- **Speedup metric only covers the cost∥edge slice** (~6 s of ~46 s) — bounded at ~50 % by construction; 25.5 % means cost/edge latencies are unequal (one ~3× the other).
+- **Latency variance is Groq free-tier congestion**, not app code: identical live calls measured 3.4 s and 31.9 s back-to-back. Cost/edge 4–6× spikes come from the same source.
+- **`REASONING_EFFORT=low`** (added after this run, now default) measured ~25 % faster per LLM call vs Groq's default reasoning — re-run bench to refresh these numbers.
 
 ## Related docs
 

@@ -94,6 +94,75 @@ def test_cost_failure_still_produces_prd(monkeypatch):
     assert result["prd"] == "prd"
 
 
+def test_edge_failure_still_produces_prd(monkeypatch):
+    monkeypatch.setattr(
+        PlannerAgent,
+        "_safe_run",
+        lambda self, idea, context: _fake_result("planner", "plan"),
+    )
+    monkeypatch.setattr(
+        CostAgent, "_safe_run", lambda self, idea, context: _fake_result("cost", "cost")
+    )
+    monkeypatch.setattr(
+        EdgeCaseAgent,
+        "_safe_run",
+        lambda self, idea, context: {
+            "agent_name": "edge_case",
+            "output": "",
+            "success": False,
+            "error": "boom",
+        },
+    )
+    monkeypatch.setattr(
+        DocAgent, "_safe_run", lambda self, idea, context: _fake_result("doc", "prd")
+    )
+
+    state = {
+        "messages": [HumanMessage(content="plan it")],
+        "idea": "build x",
+        "context": "some context",
+    }
+
+    result = supervisor.invoke(state, config={"configurable": {"thread_id": "test-edge-fail"}})
+
+    assert result["edge_case_result"]["success"] is False
+    assert result["doc_result"]["success"] is True
+    assert result["prd"] == "prd"
+
+
+def test_all_subagents_fail_doc_still_produces_prd(monkeypatch):
+    """Worst case: planner + cost + edge all fail; real DocAgent still emits a PRD."""
+    def _fail(self, idea, context):
+        return {
+            "agent_name": self.name,
+            "output": "",
+            "success": False,
+            "error": "boom",
+        }
+
+    monkeypatch.setattr(PlannerAgent, "_safe_run", _fail)
+    monkeypatch.setattr(CostAgent, "_safe_run", _fail)
+    monkeypatch.setattr(EdgeCaseAgent, "_safe_run", _fail)
+    monkeypatch.setattr(
+        "agents.sub_agents.doc_agent.doc_node",
+        lambda state: {"prd": "RECOVERED PRD"},
+    )
+
+    state = {
+        "messages": [HumanMessage(content="plan it")],
+        "idea": "build x",
+        "context": "some context",
+    }
+
+    result = supervisor.invoke(state, config={"configurable": {"thread_id": "test-all-fail"}})
+
+    assert result["planner_result"]["success"] is False
+    assert result["cost_result"]["success"] is False
+    assert result["edge_case_result"]["success"] is False
+    assert result["doc_result"]["success"] is True
+    assert result["prd"] == "RECOVERED PRD"
+
+
 def test_run_doc_receives_structured_context(monkeypatch):
     captured = {}
 

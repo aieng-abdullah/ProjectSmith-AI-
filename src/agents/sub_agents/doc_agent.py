@@ -5,34 +5,23 @@ from agents.node.doc_node import doc_node
 from agents.state import AgentState
 from agents.sub_agents.base import BaseSubAgent
 from agents.supervisor_state import SubAgentResult
-from llms.validate import build_retry_note, validate_headers
-
-REQUIRED_HEADERS = [
-    "## Summary",
-    "## Problem",
-    "## Assumptions",
-    "## Requirements",
-    "## Phases",
-    "## Cost",
-    "## Risks",
-    "## Non-goals",
-    "## Open questions",
-]
 
 
 class DocAgent(BaseSubAgent):
-    """Wraps doc_node; accepts structured dict, validates 9-section PRD."""
+    """Wraps doc_node; accepts structured dict context; success = clean PRD output."""
 
     name = "doc"
 
-    def run(self, idea: str, context: dict) -> SubAgentResult:
-        """Build AgentState from structured context, gate on 9-section PRD."""
+    def run(self, idea: str, context) -> SubAgentResult:
+        """Build AgentState from structured context and run doc node."""
         if not isinstance(context, dict):
             return SubAgentResult(
                 agent_name=self.name,
                 output="",
                 success=False,
                 error="DocAgent context must be a dict with plan/cost/edges",
+                latency_ms=None,
+                attempts=1,
             )
 
         plan = context.get("plan", "")
@@ -51,17 +40,12 @@ class DocAgent(BaseSubAgent):
         )
         result = doc_node(state)
         output = result.get("prd", "")
-
-        ok, missing = validate_headers(output, REQUIRED_HEADERS)
-        if not ok:
-            state["retry_note"] = build_retry_note(missing)
-            result = doc_node(state)
-            output = result.get("prd", "")
-            ok, missing = validate_headers(output, REQUIRED_HEADERS)
-
+        ok = bool(output.strip()) and "[Error:" not in output
         return SubAgentResult(
             agent_name=self.name,
             output=output,
             success=ok,
-            error=None if ok else f"missing headers: {', '.join(missing)}",
+            error=None if ok else "empty or error doc output",
+            latency_ms=None,
+            attempts=1,
         )

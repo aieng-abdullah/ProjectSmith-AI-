@@ -9,4 +9,6 @@
 # parse "Z" suffix — the replace must stay until runtime moves to 3.11+.
 # SIM114 (combine if branches): explicit elif chain in
 # supervisor.route_from_supervisor is clearer than one long or-condition.
-ignore = ["BLE001", "FURB162", "SIM114"]
+# UP017 (datetime.UTC alias): CI runtime is Python 3.10 — UTC alias needs
+# 3.11+, timezone.utc must stay until the runtime moves to 3.11+.
+ignore = ["BLE001", "FURB162", "SIM114", "UP017"]

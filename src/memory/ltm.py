@@ -10,6 +10,26 @@ from supabase import create_client
 
 logger = logging.getLogger(__name__)
 
+# Persistence caps — single source for LTM write limits (ltm_manager truncates to these)
+MAX_SUMMARY_CHARS = 2_000
+MAX_FACTS_CHARS = 1_500
+
+
+def _valid_memory_text(text: str, max_chars: int) -> bool:
+    """Reject non-str, empty, or oversized memory content at the write boundary."""
+    if not isinstance(text, str):
+        logger.warning("LTM write rejected: non-str type=%s", type(text).__name__)
+        return False
+    if not text.strip():
+        logger.warning("LTM write rejected: empty content")
+        return False
+    if len(text) > max_chars:
+        logger.warning(
+            "LTM write rejected: %d chars > cap %d", len(text), max_chars
+        )
+        return False
+    return True
+
 
 def _create_client():
     """Return Supabase client, or None if unconfigured/failed (never raises)."""
@@ -43,7 +63,9 @@ def init_ltm():
 
 
 def save_summary(user_id: str, persona: str, summary: str) -> bool:
-    """Insert a summary row; False if unconfigured or insert fails."""
+    """Insert a summary row; False if invalid, unconfigured, or insert fails."""
+    if not _valid_memory_text(summary, MAX_SUMMARY_CHARS):
+        return False
     if client is None:
         logger.warning("Skipping save_summary because Supabase is not configured")
         return False
@@ -65,7 +87,9 @@ def save_summary(user_id: str, persona: str, summary: str) -> bool:
 
 
 def save_fact(user_id: str, persona: str, facts: str) -> bool:
-    """Insert a fact row; False if unconfigured or insert fails."""
+    """Insert a fact row; False if invalid, unconfigured, or insert fails."""
+    if not _valid_memory_text(facts, MAX_FACTS_CHARS):
+        return False
     if client is None:
         logger.warning("Skipping save_fact because Supabase is not configured")
         return False

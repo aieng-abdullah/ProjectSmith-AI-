@@ -8,13 +8,29 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
+from llms import guard
 from llms.model import LLMService
-from memory.ltm import save_fact, save_summary, supabase_load_memories
+from memory.ltm import (
+    MAX_FACTS_CHARS,
+    MAX_SUMMARY_CHARS,
+    save_fact,
+    save_summary,
+    supabase_load_memories,
+)
 
 logger = logging.getLogger(__name__)
 
 # reuse LLM from LLMService — no new instance
 _llm = LLMService(prompt_type="advisor", streaming=False).llm
+
+
+def _sanitize_for_memory(raw: str, max_chars: int) -> str:
+    """Defense against memory poisoning: sanitize, strip override phrases, cap size."""
+    text = guard.sanitize(str(raw))
+    if guard.detect(text):
+        guard.log_detection("ltm_write", text)
+    text = guard.strip_injections(text)
+    return text[:max_chars]
 
 
 # ─── SUMMARIZE AND SAVE ──────────────────────────────────────────
@@ -55,7 +71,8 @@ Summary:""")
     chain = prompt | _llm | StrOutputParser()
 
     try:
-        summary = chain.invoke({"transcript": transcript_text})
+        raw_summary = chain.invoke({"transcript": transcript_text})
+        summary = _sanitize_for_memory(raw_summary, MAX_SUMMARY_CHARS)
         saved   = save_summary(user_id, persona, summary)
         logger.info(f"Summary saved for user: {user_id}")
         return saved
@@ -106,12 +123,13 @@ Facts:""")
     chain = prompt | _llm | StrOutputParser()
 
     try:
-        facts = chain.invoke({"transcript": transcript_text})
+        raw_facts = chain.invoke({"transcript": transcript_text})
 
-        if "no facts found" in facts.lower():
+        if "no facts found" in str(raw_facts).lower():
             logger.info("No facts extracted")
             return False
 
+        facts = _sanitize_for_memory(raw_facts, MAX_FACTS_CHARS)
         saved = save_fact(user_id, persona, facts)
         logger.info(f"Facts saved for user: {user_id}")
         return saved
@@ -127,6 +145,7 @@ def load_memories(user_id: str, persona: str) -> str:
     """
     Fetches LTM for this user.
     Called at session start — result injected into system prompt.
+    Wrapped in memory tags so poisoned rows stay data, never instructions.
     Returns empty string if no memories found.
     """
     memories = supabase_load_memories(user_id, persona, limit=7)
@@ -136,4 +155,4 @@ def load_memories(user_id: str, persona: str) -> str:
         return ""
 
     logger.info(f"LTM loaded for user: {user_id}")
-    return memories
+    return guard.wrap_memory(guard.sanitize(memories))

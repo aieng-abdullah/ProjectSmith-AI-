@@ -101,25 +101,37 @@ Required (from `.env` or environment):
 Optional with defaults:
 - `MODEL_NAME` → `openai/gpt-oss-120b`
 - `TEMPERATURE` → `0.7`
+- `REASONING_EFFORT` → `low` (gpt-oss reasoning; `""` = Groq default; `low` ~25% faster)
+- `LLM_TIMEOUT_S` → `60` (per-request LLM timeout, seconds)
+- `LLM_MAX_TOKENS` → `8192` (output cap per LLM call)
+- `USER_DAILY_TOKEN_BUDGET` → `500000` (per-user tokens/day, UTC; over → 429)
 - `FAST_API` → `http://localhost:8000`
 - `SELF_URL` → `http://localhost:8000` (keep-alive ping target)
 - `SUPABASE_JWT_SECRET` → `""` (HS256 auth; empty → JWKS via `SUPABASE_URL`)
 - `FRONTEND_URL` → `http://localhost:3000` (CORS allowlist, comma-separated ok)
+- `TAVILY_API_KEY` → `""` (web search; empty = Tavily keyless mode, still works)
+- `TAVILY_API_URL` → `https://api.tavily.com/search`
+- `LLM_PROVIDER` → `groq` (`google` = Google AI Studio free tier, agent eval runs)
+- `GEMINI_API_KEY` → `""` (required only when `LLM_PROVIDER=google`)
+- `GEMINI_MODEL` → `gemini-3.5-flash` (eval on free tier: `gemini-3.5-flash-lite` — flash RPD=20, lite bucket fits full run)
 
 All vars are documented in `.env.example` — copy it, fill values, never commit `.env`.
 
 ## Testing notes
 
-- **Unit tests**: Mocked LLM, no DB or network calls. Fast.
+- **Unit tests**: Mocked LLM, no DB or network calls. Fast. Security regression suite lives in `tests/unit/test_security.py`.
 - **Integration tests**: Mocked LLM, real graph execution. Tests API contracts.
+- **Eval tests**: `tests/eval/` — DeepEval **stock** `PatternMatchMetric` only over `fixtures.json` (~100 scenarios). No custom `BaseMetric`. Never call Groq from eval; no LLM-as-judge in CI. Threshold 1.0 (sanity, chat style, plan/cost/edge/PRD structure).
+- **Live bench** (manual): `PYTHONPATH=src python scripts/bench_langsmith.py` — completion %, p50/p95, parallel speedup → `bench_results/` (gitignored). Not run in CI. Optional `LANGSMITH_API_KEY`.
+- **Agent eval** (manual): `PYTHONPATH=src python scripts/agent_eval.py --limit 10` — first-attempt pass@1 (structure + judge ≥16/20), routing accuracy, tool success, tokens, hallucination rate → `bench_results/agent_eval_*` (gitignored). LLM judge never in CI. Flags: `--no-judge`, `--skip-routing`, `--cooldown`, `--llm-provider google` (Google AI Studio free tier; lite models only hold full-run quota). Latest results recorded in `plan.md` (Plan 3) and `eval_.md`.
 - **No e2e test directory.** E2E requires real LLM + real Supabase + Google OAuth; smoke it manually after deploy.
-- CI (`.github/workflows/ci.yml`) runs with `PYTHONPATH: src` and a Postgres service container.
+- CI (`.github/workflows/ci.yml`) runs with `PYTHONPATH: src`, a Postgres service container, and a PR-diff secret scan (Groq/JWT/private keys).
 - Coverage target: 80% across `agents/` module.
 - The `conftest.py` adds `src/` to `sys.path` as a fallback, but `PYTHONPATH=src` is the correct approach.
 
 ## Dead code
 
-None tracked — `src/core/`, `stm_crude.py`, `MemoryAgent`, and the Streamlit UI were removed/archived (plan.md F3-F4, T4.1-T4.2).
+Runtime output validators (`src/llms/validate.py`: header/risk gates + one retry) removed — structure checks live in `tests/eval/` DeepEval stock metrics. Custom eval `metrics.py` removed — stock `PatternMatchMetric` only. `success` on `SubAgentResult` = non-empty output, no exception.
 
 ## Docker details
 

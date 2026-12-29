@@ -94,25 +94,54 @@ def test_doc_agent_rejects_non_dict_context():
     assert result["output"] == ""
 
 
-def test_planner_retry_on_missing_headers(monkeypatch):
-    calls = {"n": 0}
-    bad = "no headers here"
-    good = VALID_PLAN
-
-    def fake_generate(*args, **kwargs):
-        calls["n"] += 1
-        return iter([bad if calls["n"] == 1 else good])
-
-    monkeypatch.setattr(planner_node._service, "generate", fake_generate)
-    result = PlannerAgent().run("idea", "context")
-    assert calls["n"] == 2  # one retry
-    assert result["success"] is True
-
-
-def test_planner_fails_after_retry_still_bad(monkeypatch):
+def test_doc_agent_partial_context_still_succeeds(monkeypatch):
+    """Cost/edge empty (upstream failure) — doc must still assemble PRD."""
     monkeypatch.setattr(
-        planner_node._service, "generate", lambda *a, **k: iter(["still bad"])
+        doc_node.llm, "generate", lambda *args, **kwargs: iter([VALID_PRD])
+    )
+    result = DocAgent().run(
+        "idea",
+        {"plan": VALID_PLAN, "cost": "", "edges": ""},
+    )
+    assert result["success"] is True
+    assert result["output"] == VALID_PRD
+
+
+def test_planner_empty_output_fails(monkeypatch):
+    monkeypatch.setattr(
+        planner_node._service, "generate", lambda *a, **k: iter([""])
     )
     result = PlannerAgent().run("idea", "context")
     assert result["success"] is False
     assert result["error"] is not None
+
+
+def test_sub_agents_fail_on_error_marker(monkeypatch):
+    """LLMService [Error: ...] marker is non-empty but not a real output."""
+    marker = "\n[Error: Model response interrupted.]"
+    monkeypatch.setattr(
+        "agents.sub_agents.planner_agent.planner_node",
+        lambda state: {"plan": marker},
+    )
+    monkeypatch.setattr(
+        "agents.sub_agents.cost_agent.cost_node",
+        lambda state: {"cost": marker},
+    )
+    monkeypatch.setattr(
+        "agents.sub_agents.edge_case_agent.edge_case_node",
+        lambda state: {"edges": marker},
+    )
+    monkeypatch.setattr(
+        "agents.sub_agents.doc_agent.doc_node",
+        lambda state: {"prd": marker},
+    )
+
+    results = [
+        PlannerAgent().run("idea", "context"),
+        CostAgent().run("idea", "plan text"),
+        EdgeCaseAgent().run("idea", "plan text"),
+        DocAgent().run("idea", {"plan": "p", "cost": "c", "edges": "e"}),
+    ]
+    for result in results:
+        assert result["success"] is False, result["agent_name"]
+        assert result["error"] is not None, result["agent_name"]

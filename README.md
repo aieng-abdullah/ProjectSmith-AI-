@@ -52,7 +52,7 @@ the result as PDF or Markdown.
 - **Conversational idea validation** — challenges assumptions and pushes for specifics before any planning begins
 - **Hybrid planning pipeline** — Planner first, then Cost + Edge Cases in parallel (both see the real plan), then PRD assembly
 - **Live streaming progress** — `/plan/stream` emits per-agent `started`/`done` NDJSON events; the UI shows status chips per agent
-- **Honest numbers** — Brave Search grounds pricing when configured; every cost line is tagged `[search]` or `[estimate]`, never fabricated
+- **Honest numbers** — Tavily Search grounds pricing when configured; every cost line is tagged `[search]` or `[estimate]`, never fabricated
 - **Output contracts** — required-section validation with one retry per agent (min 6 scored risks, 9-section PRD, cost arithmetic)
 - **Auth + multi-tenant API** — Supabase Google OAuth; identity from JWT `sub`, per-user rate limits, IDOR closed
 - **Dual memory system** — STM (in-memory per session) and LTM (cross-session summaries via Supabase)
@@ -144,7 +144,8 @@ Web:  NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, FAST_API (api URL
 - Docker and Docker Compose (optional)
 - Groq API key — free at [console.groq.com](https://console.groq.com)
 - Supabase account — free at [supabase.com](https://supabase.com)
-- Brave Search API key (optional) — free tier at [brave.com/search/api](https://brave.com/search/api/)
+- Tavily Search API key (optional) — 1,000 free credits/mo, no card at [tavily.com](https://www.tavily.com/); empty key falls back to free keyless mode
+- Google AI Studio key (optional, agent eval only) — `LLM_PROVIDER=google` + `GEMINI_API_KEY`; free tier: flash models cap at 20 req/day, use `GEMINI_MODEL=gemini-3.5-flash-lite` for full runs
 
 ---
 
@@ -170,6 +171,7 @@ SUPABASE_JWT_SECRET=your_supabase_jwt_secret
 FRONTEND_URL=http://localhost:3000
 MODEL_NAME=openai/gpt-oss-120b
 TEMPERATURE=0.7
+REASONING_EFFORT=low
 ```
 
 Frontend — copy `frontend/.env.local.example` to `frontend/.env.local`:
@@ -272,7 +274,7 @@ src/
 │   ├── state.py               # AgentState TypedDict (node inputs)
 │   ├── supervisor_state.py    # SupervisorState + SubAgentResult
 │   ├── tools/
-│   │   └── web_search.py      # Brave Search helpers
+│   │   └── web_search.py      # Tavily Search helpers
 │   └── node/                  # node logic wrapped by sub-agents
 ├── llms/
 │   ├── config.py              # Settings from .env
@@ -307,7 +309,7 @@ legacy/streamlit/              # Archived Streamlit UI (not built, not maintaine
 | Rate limiting | slowapi |
 | Short-term memory | LangGraph MemorySaver |
 | Long-term memory | Supabase PostgreSQL |
-| Web search | Brave Search API |
+| Web search | Tavily Search API |
 | PDF export | fpdf2 |
 | Containerization | Docker + Docker Compose |
 
@@ -339,7 +341,7 @@ Coverage target: **80%** across `agents/` module. CI runs pytest (with Postgres 
 
 1. **Token-level streaming** — `/plan/stream` emits per-agent status events today; streaming partial agent text (first paragraph while the next agent runs) needs per-agent callbacks and SSE.
 2. **LTM retrieval-augmented generation** — replace naive concatenation of past summaries with pgvector semantic search (top-3 relevant memories per prompt).
-3. **Granular error telemetry** — structured logs to Sentry/DataDog, exponential backoff for transient Brave/Groq failures, per-agent cached fallbacks.
+3. **Granular error telemetry** — structured logs to Sentry/DataDog, exponential backoff for transient Tavily/Groq failures, per-agent cached fallbacks.
 
 ---
 

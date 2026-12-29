@@ -111,6 +111,25 @@ const STATS = [
   },
 ];
 
+const FAQ = [
+  {
+    q: "Is this a substitute for a business advisor?",
+    a: "No. ProjectSmith is an ideation tool. Always validate AI-generated plans with qualified experts before acting.",
+  },
+  {
+    q: "Where does the pricing data come from?",
+    a: "Tavily Search results are tagged [search]; anything else is tagged [estimate]. When search is unavailable, all numbers are estimates.",
+  },
+  {
+    q: "What do I get at the end?",
+    a: "A full plan, cost breakdown, edge-case analysis, and a 9-section PRD — streamable live and downloadable as PDF or Markdown.",
+  },
+  {
+    q: "Is my data private?",
+    a: "Sessions are tied to your Google account. Long-term memory is stored per-user and can be cleared from the sidebar.",
+  },
+];
+
 const TESTIMONIALS = [
   {
     quote:
@@ -138,29 +157,10 @@ const TESTIMONIALS = [
   },
 ];
 
-const FAQ = [
-  {
-    q: "Is this a substitute for a business advisor?",
-    a: "No. ProjectSmith is an ideation tool. Always validate AI-generated plans with qualified experts before acting.",
-  },
-  {
-    q: "Where does the pricing data come from?",
-    a: "Brave Search results are tagged [search]; anything else is tagged [estimate]. When search is unavailable, all numbers are estimates.",
-  },
-  {
-    q: "What do I get at the end?",
-    a: "A full plan, cost breakdown, edge-case analysis, and a 9-section PRD — streamable live and downloadable as PDF or Markdown.",
-  },
-  {
-    q: "Is my data private?",
-    a: "Sessions are tied to your Google account. Long-term memory is stored per-user and can be cleared from the sidebar.",
-  },
-];
-
 function MockCard({ kind }: { kind: "planner" | "agents" | "prd" }) {
   if (kind === "planner") {
     return (
-      <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-surface p-5 text-left transition duration-300 hover:border-white/20 md:p-7">
+      <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-surface p-5 text-left hover-lift transition duration-300 hover:border-white/20 md:p-7">
         <div className="card-orb" style={{ background: "#ff6b3e" }} />
         <div className="relative">
           <div className="font-mono text-xs text-cta">planner</div>
@@ -178,7 +178,7 @@ function MockCard({ kind }: { kind: "planner" | "agents" | "prd" }) {
   }
   if (kind === "agents") {
     return (
-      <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-surface p-5 text-left transition duration-300 hover:border-white/20 md:p-7">
+      <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-surface p-5 text-left hover-lift transition duration-300 hover:border-white/20 md:p-7">
         <div className="card-orb" style={{ background: "#2a9d9f" }} />
         <div className="relative">
           <div className="flex flex-wrap gap-2">
@@ -203,7 +203,7 @@ function MockCard({ kind }: { kind: "planner" | "agents" | "prd" }) {
     );
   }
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-surface p-5 text-left transition duration-300 hover:border-white/20 md:p-7">
+    <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-surface p-5 text-left hover-lift transition duration-300 hover:border-white/20 md:p-7">
       <div className="card-orb" style={{ background: "#2a9d9f" }} />
       <div className="relative">
         <div className="font-mono text-xs text-cta">PRD</div>
@@ -213,7 +213,7 @@ function MockCard({ kind }: { kind: "planner" | "agents" | "prd" }) {
           <div>3 Assumptions</div>
           <div className="text-muted">6 more sections</div>
         </div>
-        <div className="btn-primary mt-4 !px-3 !py-1.5 !text-xs">
+        <div className="btn-primary mt-4 !px-3 !py-1.5 text-xs">
           Download PDF
         </div>
       </div>
@@ -224,17 +224,23 @@ function MockCard({ kind }: { kind: "planner" | "agents" | "prd" }) {
 export default function LandingPage() {
   return (
     <main className="bg-background text-foreground">
-      <header className="sticky top-0 z-50 bg-background/90 backdrop-blur">
-        <div className="relative mx-auto flex max-w-container items-center justify-between gap-6 px-6 py-3.5 md:px-8 lg:px-12">
+      <header
+        className="sticky top-0 z-50 bg-background/90 backdrop-blur glass-effect border-b border-white/10"
+      >
+        <div
+          className="relative mx-auto flex max-w-container items-center justify-between gap-6 px-6 py-3.5 md:px-8 lg:px-12"
+        >
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-2 text-white no-underline transition hover:opacity-90"
+            className="flex shrink-0 items-center gap-2 text-white no-underline hover-lift transition hover:opacity-90"
           >
             <span className="text-lg font-medium tracking-tight">
               ProjectSmith <span className="text-cta">AI</span>
             </span>
           </Link>
-          <nav className="hidden flex-1 items-center justify-end gap-0.5 md:flex md:gap-1 lg:gap-2">
+          <nav
+            className="hidden flex-1 items-center justify-end gap-0.5 md:flex md:gap-1 lg:gap-2"
+          >
             {[
               { href: "#how", label: "How it works" },
               { href: "#features", label: "Features" },
@@ -243,31 +249,39 @@ export default function LandingPage() {
               <a
                 key={item.href}
                 href={item.href}
-                className="rounded-md px-2 py-1.5 text-xs font-medium text-white no-underline transition hover:text-cta md:px-3 md:text-sm"
+                className="relative rounded-md px-2 py-1.5 text-xs font-medium text-white no-underline hover-lift transition hover:text-cta md:px-3 md:text-sm"
               >
                 {item.label}
+                <span
+                  className="absolute right-1 top-1/2 -translate-y-1/2 w-1 h-1 rounded-full bg-cta opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                ></span>
               </a>
             ))}
             <Link
               href="/login"
-              className="btn-primary ml-2 !px-4 !py-2 !text-xs lg:!px-5 lg:!py-2.5 lg:!text-sm"
+              className="btn-enhanced btn-primary px-4 py-2 text-xs lg:!px-5 lg:py-2.5 lg:!text-sm"
             >
               Get started
             </Link>
           </nav>
-          <Link href="/login" className="btn-primary !px-4 !py-2 !text-xs md:hidden">
+          <Link href="/login" className="btn-primary px-4 py-2 text-xs md:hidden">
             Get started
           </Link>
         </div>
       </header>
 
       <div className="relative overflow-x-hidden">
-        <div className="pointer-events-none absolute left-1/2 top-[22%] z-0 h-[85vh] w-[min(160vw,2000px)] -translate-x-1/2 -translate-y-1/2 hero-glow" />
+        <div
+          className="pointer-events-none absolute left-1/2 top-[22%] z-0 h-[85vh] w-[min(160vw,2000px)] -translate-x-1/2 -translate-y-1/2 hero-glow"
+        />
 
         <section className="relative z-10 pt-12 pb-16 lg:pt-20 lg:pb-24">
           <div className="mx-auto max-w-container px-6 lg:px-8">
             <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-0">
-              <Reveal className="flex-1 lg:w-2/3 lg:pr-8">
+              <Reveal
+                className="reveal-enhanced from-left"
+                style={{ animationDelay: "0ms" }}
+              >
                 <p className="mb-2 text-sm font-medium uppercase tracking-wider text-cta">
                   AI planning studio
                 </p>
@@ -282,17 +296,28 @@ export default function LandingPage() {
                   it happens.
                 </p>
               </Reveal>
-              <div className="hidden h-24 w-px bg-white/10 lg:block" />
+              <div
+                className="hidden h-24 w-px bg-white/10 lg:block"
+                aria-hidden="true"
+              />
               <Reveal
                 delay={140}
-                className="flex flex-col gap-4 lg:w-1/3 lg:items-center lg:pl-8"
+                className="reveal-enhanced from-right"
               >
-                <Link href="/login" className="btn-primary w-full">
-                  Start planning
-                </Link>
-                <a href="#how" className="btn-secondary w-full">
-                  See how it works
-                </a>
+                <div className="flex flex-col gap-4 lg:w-1/3 lg:items-center lg:pl-8">
+                  <Link
+                    href="/login"
+                    className="btn-enhanced btn-primary w-full"
+                  >
+                    Start planning
+                  </Link>
+                  <a
+                    href="#how"
+                    className="btn-secondary w-full"
+                  >
+                    See how it works
+                  </a>
+                </div>
               </Reveal>
             </div>
           </div>
@@ -318,7 +343,9 @@ export default function LandingPage() {
             <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map((f, i) => (
                 <Reveal key={f.title} delay={(i % 3) * 80}>
-                  <div className="group relative h-full overflow-hidden rounded-2xl border border-white/10 bg-surface p-5 transition duration-300 hover:-translate-y-1 hover:border-white/20 md:p-7">
+                  <div
+                    className="group relative h-full overflow-hidden rounded-2xl border border-white/10 bg-surface p-5 hover-lift transition duration-300 hover:-translate-y-1 hover:border-white/20 md:p-7"
+                  >
                     <div className="card-orb" style={{ background: f.orb }} />
                     <div className="relative">
                       <span className="font-mono text-xs text-cta">{f.n}</span>
@@ -481,7 +508,7 @@ export default function LandingPage() {
             {[...TESTIMONIALS, ...TESTIMONIALS].map((t, i) => (
               <figure
                 key={i}
-                className="relative w-80 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-surface p-5 text-left transition duration-300 hover:border-white/20 md:p-7"
+                className="relative w-80 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-surface p-5 text-left hover-lift transition duration-300 hover:border-white/20 md:p-7"
               >
                 <blockquote className="text-sm leading-relaxed text-body">
                   &ldquo;{t.quote}&rdquo;
